@@ -1,0 +1,829 @@
+[
+ {
+  "id": "6.1.1-01",
+  "obj": "6.1.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. runs a legacy third-party service named LegacySvc.exe on Server1. The vendor no longer provides updates, and the binary was not compiled with support for address space layout randomization. You need Windows to relocate the images that this process loads to random memory addresses, without changing other processes.\n\nWhich exploit protection mitigation should you enable for LegacySvc.exe?",
+  "choices": [
+   "Force randomization for images (Mandatory ASLR)",
+   "Randomize memory allocations (Bottom-up ASLR)",
+   "Control flow guard (CFG)",
+   "Data Execution Prevention (DEP)"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Mandatory ASLR forcibly relocates images that were not compiled with /DYNAMICBASE, and it can be set for one executable, which matches both constraints in the scenario.",
+   "Incorrect: Bottom-up ASLR randomizes virtual memory allocations such as heaps and stacks. It does not relocate loaded images. Use it to make allocation addresses unpredictable.",
+   "Incorrect: CFG validates the targets of indirect function calls and depends on checks added at compile time. It does not move images in memory. Use it against function pointer overwrites.",
+   "Incorrect: DEP stops code from running in memory that was not marked executable, such as the heap or stack. It does not randomize addresses. Use it against injected shellcode."
+  ],
+  "explanation": "Exploit protection applies memory mitigations to the whole system or to single executables. Mandatory ASLR forces relocation of images that were not built with /DYNAMICBASE, which is what legacy binaries need.",
+  "ref": "https://learn.microsoft.com/defender-endpoint/exploit-protection-reference"
+ },
+ {
+  "id": "6.1.1-02",
+  "obj": "6.1.1",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Litware, Inc. plans to block dynamically generated code in an app named App1.exe on Server1. Before enforcement, you must record which actions of App1.exe would be blocked, without blocking them.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\nSet-ProcessMitigation [[1]] App1.exe -Enable [[2]]\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-Name",
+     "-System",
+     "-PolicyFilePath"
+    ],
+    "why": [
+     "Correct: -Name scopes the mitigation to the specified executable, so only App1.exe is affected.",
+     "Incorrect: -System applies a mitigation to the whole device and takes no executable name. Arbitrary Code Guard is also available at app level only.",
+     "Incorrect: -PolicyFilePath imports an exploit protection XML file. Use it to apply an exported configuration, not to set one mitigation for one app."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "DynamicCode",
+     "AuditDynamicCode",
+     "AuditChildProcess"
+    ],
+    "why": [
+     "Incorrect: DynamicCode enforces Arbitrary Code Guard and blocks dynamic code immediately, which the requirement forbids for this phase.",
+     "Correct: AuditDynamicCode turns on Arbitrary Code Guard in audit mode, so violations are logged but not blocked.",
+     "Incorrect: AuditChildProcess audits the Do not allow child processes mitigation. Use it to learn whether an app starts other processes."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Set-ProcessMitigation takes a scope (-Name for one app, -System for the device) and a mitigation. Several mitigations have a separate audit cmdlet value, such as AuditDynamicCode for Arbitrary Code Guard, that logs violations without blocking.",
+  "ref": "https://learn.microsoft.com/defender-endpoint/customize-exploit-protection"
+ },
+ {
+  "id": "6.1.1-03",
+  "obj": "6.1.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. configured exploit protection mitigations for several apps on a reference server and exported the settings to an XML file. You need to apply the same settings to 60 domain-joined servers and keep them applied centrally.\n\nWhat should you do?",
+  "choices": [
+   "Enable the Group Policy setting Use a common set of exploit protection settings and point it to the XML file on a share.",
+   "Copy the XML file to each server and import it once by running Set-ProcessMitigation with the -PolicyFilePath parameter.",
+   "Import the XML file into an AppLocker policy in a Group Policy Object that is linked to the server organizational unit.",
+   "Convert the XML file to a binary policy with ConvertFrom-CIPolicy and deploy the output file through Group Policy."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: this Administrative Templates setting under Microsoft Defender Exploit Guard takes a path to the exported XML and applies it to every computer in scope of the GPO.",
+   "Incorrect: this import applies the settings immediately but only on the machine where it runs, and nothing reapplies them centrally. It suits a single server or a test machine.",
+   "Incorrect: AppLocker XML holds rules that allow or deny executables, scripts, and installers. It has a different schema and configures no memory mitigations. Use it for application restrictions.",
+   "Incorrect: ConvertFrom-CIPolicy compiles App Control for Business policy XML into a binary. It does not accept exploit protection XML. Use it when you deploy code integrity policies."
+  ],
+  "explanation": "Exploit protection settings are exported as XML. Group Policy distributes that file through the setting Use a common set of exploit protection settings, and every target must be able to reach the file.",
+  "ref": "https://learn.microsoft.com/defender-endpoint/import-export-exploit-protection-emet-xml"
+ },
+ {
+  "id": "6.1.1-04",
+  "obj": "6.1.1",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Woodgrove Bank deploys exploit protection settings to Server1 by using a GPO that references an XML file. An app on Server1 now crashes because of one of the deployed mitigations. You remove the GPO link and refresh Group Policy, but the mitigation remains active after the app restarts.\n\nWhat should you do to restore the default mitigation settings on Server1?",
+  "choices": [
+   "Apply an XML file that contains the default settings, for example by running Set-ProcessMitigation with the -PolicyFilePath parameter.",
+   "Restart Server1 so that the registry entries created by the removed Group Policy setting are discarded during startup.",
+   "Set the Group Policy setting Use a common set of exploit protection settings to Not Configured in a new higher-priority GPO.",
+   "Run Get-ProcessMitigation with the -RegistryConfigFilePath parameter to reload the previous settings from the registry."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: settings from the XML stay in the registry after the policy is removed, so they must be overwritten by applying a reset or clean configuration.",
+   "Incorrect: the mitigation options are persistent registry values, so a restart keeps them. A restart is useful when a system-level mitigation has been changed and must take effect.",
+   "Incorrect: Not Configured means the GPO delivers no value, which is the same situation as after removing the link. Nothing rewrites the existing per-app entries.",
+   "Incorrect: Get-ProcessMitigation with this parameter exports the current configuration to a file. It reads settings and changes nothing. Use it to create the XML for deployment."
+  ],
+  "explanation": "Exploit protection settings written from an XML file are stored per executable in the registry. Removing the policy does not revert them; you must apply a new configuration, such as a reset XML file or an export from a clean device.",
+  "ref": "https://learn.microsoft.com/defender-endpoint/exploit-protection-reference"
+ },
+ {
+  "id": "6.1.2-01",
+  "obj": "6.1.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Relecloud wants to control which drivers and applications can run on servers that run Windows Server 2025. The control must cover kernel-mode drivers as well as user-mode code, and it must apply to the computer regardless of which user signs in.\n\nWhich technology should you use?",
+  "choices": [
+   "App Control for Business",
+   "AppLocker",
+   "Exploit protection",
+   "Microsoft Defender SmartScreen"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: App Control policies apply to the whole device and control both kernel-mode drivers and user-mode applications.",
+   "Incorrect: AppLocker restricts user-mode apps, scripts, and installers and does not control kernel drivers. It fits when different users on a shared server need different rules.",
+   "Incorrect: exploit protection applies memory mitigations to processes that are already allowed to run. It does not decide which files can start. Use it to harden a vulnerable app.",
+   "Incorrect: SmartScreen checks the reputation of downloaded files and visited sites and warns or blocks. It is not an allow list for drivers. Use it against phishing and malicious downloads."
+  ],
+  "explanation": "App Control for Business is the code integrity based application control of Windows and covers drivers and user-mode code per device. AppLocker works on user-mode apps and can target users and groups.",
+  "ref": "https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/appcontrol-and-applocker-overview"
+ },
+ {
+  "id": "6.1.2-02",
+  "obj": "6.1.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Tailspin Toys enforces an App Control for Business base policy on its servers. The finance team needs one additional line-of-business app on a subset of the servers. You must allow the app without editing or redeploying the base policy.\n\nWhat should you create?",
+  "choices": [
+   "A supplemental policy that references the base policy and contains rules for the app",
+   "A second base policy that contains rules for the app and is deployed alongside the first",
+   "An AppLocker allow rule for the app in a Group Policy Object for those servers",
+   "A merged policy made from the base policy and the app rules that replaces the base policy"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: a supplemental policy expands the allow list of a base policy that permits supplements, so only the servers that receive it can run the extra app.",
+   "Incorrect: with multiple base policies an app must be allowed by each of them, so the second one cannot widen the first. Use two bases when you want to intersect restrictions.",
+   "Incorrect: AppLocker rules are evaluated separately and cannot override an App Control block. Use AppLocker to add user-specific restrictions on top of App Control.",
+   "Incorrect: merging produces a changed base policy that must be redeployed, which the requirement rules out. Merging fits when you maintain one combined policy."
+  ],
+  "explanation": "The multiple policy format lets a base policy that has the Allow Supplemental Policies option be expanded by supplemental policies. A supplemental policy adds allow rules without changing the base policy.",
+  "ref": "https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/deploy-multiple-appcontrol-policies"
+ },
+ {
+  "id": "6.1.2-03",
+  "obj": "6.1.2",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Proseware, Inc. wants to introduce application control on Server1, which runs Windows Server 2025. You must build a base policy from the software that is installed on Server1, evaluate the policy without blocking anything, and then review the results.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `ConvertFrom-CIPolicy` to compile the policy XML file into a binary policy file.",
+   "Run `Set-RuleOption -FilePath .\\policy.xml -Option 3 -Delete` against the XML file.",
+   "Run `New-CIPolicy` with `-ScanPath`, `-UserPEs`, and `-MultiplePolicyFormat` to create a policy XML file.",
+   "Run `CiTool --update-policy` against the binary file, and then review CodeIntegrity event ID 3076.",
+   "Run `Set-RuleOption -FilePath .\\policy.xml -Option 3` to enable the audit mode rule option.",
+   "Run `Set-ProcessMitigation -PolicyFilePath .\\policy.xml` to apply the XML file."
+  ],
+  "answer": [
+   2,
+   4,
+   0,
+   3
+  ],
+  "rationale": [
+   "Step 3: the compiled .cip file is built from the final XML, so it follows the scan and the rule option change and precedes activation.",
+   "Incorrect: deleting option 3 removes audit mode and turns the policy into an enforced policy. That is the later step after audit events have been reviewed.",
+   "Step 1: New-CIPolicy scans the reference system and writes the XML that the other steps modify, compile, and deploy.",
+   "Step 4: CiTool is included in Windows Server 2025 and activates the binary policy. Event 3076 lists files that would have been blocked.",
+   "Step 2: option 3 is Enabled:Audit Mode. It must be written to the XML before the file is compiled.",
+   "Incorrect: Set-ProcessMitigation imports exploit protection XML, not App Control policies. Use it to deploy process mitigations."
+  ],
+  "explanation": "A policy starts as XML generated from a reference system, gets its rule options set, is compiled to binary, and is then activated. Rule option 3 puts it in audit mode, where CodeIntegrity event 3076 records what enforcement would block.",
+  "ref": "https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/create-appcontrol-policy-using-reference-computer"
+ },
+ {
+  "id": "6.1.2-04",
+  "obj": "6.1.2",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Adventure Works runs App Control for Business on servers. Software is installed by the company's software distribution tool, and new versions of internally developed applications are released weekly. You need files that the tool installs to run without new file rules for each release, and trust must depend on the tool that installed the files.\n\nWhich App Control capability should you configure?",
+  "choices": [
+   "Managed installer",
+   "Intelligent Security Graph authorization",
+   "Hash-level file rules",
+   "FilePath rules for the installation folders"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: with rule option 13 and the distribution tool designated as managed installer, the files it installs are authorized automatically, including new versions.",
+   "Incorrect: this option allows files with a good cloud reputation, whoever installed them, and does not reliably cover internal releases. It fits environments where users install software themselves.",
+   "Incorrect: a hash rule matches one exact binary, so every weekly release would need new rules. Hash rules fit unsigned files that rarely change.",
+   "Incorrect: path rules trust any file placed in the folder, no matter how it arrived, and do not apply to kernel drivers. Use them for admin-only folders when provenance does not matter."
+  ],
+  "explanation": "A managed installer marks files written by a designated deployment process so that App Control trusts them when rule option 13 is enabled. It suits centrally managed software that changes often.",
+  "ref": "https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/design/configure-authorized-apps-deployed-with-a-managed-installer"
+ },
+ {
+  "id": "6.1.3-01",
+  "obj": "6.1.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Northwind Traders is concerned that malware with administrative rights on a member server could read NTLM password hashes and Kerberos ticket-granting tickets from memory and reuse them on other servers. The signed-in secrets must be isolated from the rest of the operating system by virtualization-based security.\n\nWhat should you enable?",
+  "choices": [
+   "Credential Guard",
+   "Remote Credential Guard",
+   "Memory integrity (HVCI)",
+   "LSA protection (RunAsPPL)"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Credential Guard moves the derived credentials into the isolated LSA process (LSAIso.exe), which even an administrator in the normal operating system cannot read.",
+   "Incorrect: Remote Credential Guard keeps credentials off the remote host during an RDP session by sending Kerberos requests back to the client. It does not isolate secrets of services and users on the server itself.",
+   "Incorrect: memory integrity also uses virtualization-based security, but it checks the integrity of kernel-mode code. It does not move credentials out of LSASS. Use it against malicious drivers.",
+   "Incorrect: LSA protection runs LSASS as a protected process to block untrusted code from reading it. It does not use a virtualization-isolated container, which the scenario requires."
+  ],
+  "explanation": "Credential Guard uses virtualization-based security to keep NTLM hashes, Kerberos TGTs, and stored domain credentials in an isolated LSA process, which blocks pass-the-hash and pass-the-ticket attacks.",
+  "ref": "https://learn.microsoft.com/windows/security/identity-protection/credential-guard/"
+ },
+ {
+  "id": "6.1.3-02",
+  "obj": "6.1.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Wide World Importers wants to enable Credential Guard on 200 member servers by using Group Policy. Administrators must be able to turn Credential Guard off later from a central location without physical access to the servers.\n\nWhich value should you select for the Credential Guard Configuration option of the Turn On Virtualization Based Security setting?",
+  "choices": [
+   "Enabled without lock",
+   "Enabled with UEFI lock",
+   "Disabled",
+   "Not Configured"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: without UEFI lock the configuration can be reversed by changing the policy and restarting, which works remotely.",
+   "Incorrect: the UEFI lock stores the setting in EFI variables, and removing it requires someone at the console to confirm the change. Choose it when tamper resistance matters more than remote control.",
+   "Incorrect: Disabled turns Credential Guard off, so the servers would not be protected. Use it to override default enablement where an application is incompatible.",
+   "Incorrect: Not Configured leaves the state to the operating system default, so older servers would not get Credential Guard. It fits when you accept the default behavior of each OS version."
+  ],
+  "explanation": "Credential Guard can be enabled with or without UEFI lock. With the lock, the configuration is stored in firmware and removing it requires physical presence; without the lock, policy or registry changes can disable it remotely.",
+  "ref": "https://learn.microsoft.com/windows/security/identity-protection/credential-guard/configure"
+ },
+ {
+  "id": "6.1.3-03",
+  "obj": "6.1.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Contoso, Ltd. upgraded its Hyper-V hosts to Windows Server 2025. The hosts are domain members. Since the upgrade, live migration that is configured to use CredSSP fails. You must keep credential isolation enabled on the hosts.\n\nWhat should you do?",
+  "choices": [
+   "Configure live migration to use Kerberos with constrained delegation.",
+   "Disable Credential Guard on the source hosts by setting LsaCfgFlags to 0.",
+   "Trust the destination hosts for unconstrained Kerberos delegation in Active Directory.",
+   "Enable Remote Credential Guard on the destination hosts for RDP connections."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: constrained delegation is compatible with Credential Guard, so live migration works again while the secrets stay isolated.",
+   "Incorrect: this would restore CredSSP behavior but removes the credential isolation that must be kept. It is an option when an app cannot work with any compatible protocol.",
+   "Incorrect: Credential Guard blocks unconstrained delegation, so migrations would still fail. Unconstrained delegation also exposes tickets broadly and should be replaced by constrained forms.",
+   "Incorrect: Remote Credential Guard protects credentials in Remote Desktop sessions. It does not change how live migration authenticates. Use it for administrators who connect to hosts over RDP."
+  ],
+  "explanation": "Windows Server 2025 enables Credential Guard by default on domain members that are not domain controllers. CredSSP can then use only supplied credentials, so live migration should use Kerberos constrained delegation.",
+  "ref": "https://learn.microsoft.com/windows/security/identity-protection/credential-guard/considerations-known-issues"
+ },
+ {
+  "id": "6.1.3-04",
+  "obj": "6.1.3",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Fourth Coffee deploys new servers that run Windows Server 2025 on hardware that meets the Credential Guard requirements. No Credential Guard policy or registry value is configured on the new installations. Server1 is a domain member, DC1 is a domain controller, and Server2 runs Windows Server 2022 with Credential Guard explicitly disabled and will be upgraded.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "Credential Guard is enabled by default on Server1.",
+   "Credential Guard is enabled by default on DC1.",
+   "Server2 has Credential Guard enabled after the upgrade to Windows Server 2025."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Yes: Server1 meets the hardware requirements, is domain-joined, is not a domain controller, and has no explicit setting, so default enablement applies without UEFI lock.",
+   "No: default enablement excludes domain controllers. Enabling it there is also not recommended, because it adds no protection to the directory database and can break applications.",
+   "No: a device on which Credential Guard was explicitly disabled before the upgrade keeps it disabled. Default enablement does not overwrite existing settings."
+  ],
+  "explanation": "Default enablement applies to Windows Server 2025 devices that meet the requirements, are domain-joined, are not domain controllers, and have no explicit disable setting. An explicit disable setting survives the upgrade.",
+  "ref": "https://learn.microsoft.com/windows/security/identity-protection/credential-guard/"
+ },
+ {
+  "id": "6.1.4-01",
+  "obj": "6.1.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. users sign in to Remote Desktop Session Host servers. Users can currently bypass the warning that appears when they run an unrecognized program that was downloaded from the internet. You must prevent the bypass by using Group Policy.\n\nWhat should you configure?",
+  "choices": [
+   "Explorer: Configure Windows Defender SmartScreen, set to Warn and prevent bypass",
+   "Explorer: Configure Windows Defender SmartScreen, set to Warn",
+   "Microsoft Edge: Prevent bypassing SmartScreen prompts for sites",
+   "Explorer: Configure App Install Control, set to allow apps from the Store only"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: this setting governs the check for apps and files that are opened in Windows, and the selected option removes the ability to run the file anyway.",
+   "Incorrect: the Warn option turns SmartScreen on but lets users choose to run the program after the warning, which is the behavior you must stop.",
+   "Incorrect: this setting stops users from continuing to a flagged website in Edge. It does not affect programs that are run from disk. Use it against phishing sites.",
+   "Incorrect: App Install Control restricts where downloaded apps can be installed from. It does not change whether users can override SmartScreen warnings for files."
+  ],
+  "explanation": "The Explorer SmartScreen policy controls reputation checks for apps and files in Windows. Selecting Warn and prevent bypass stops users from running a file after the warning.",
+  "ref": "https://learn.microsoft.com/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/available-settings"
+ },
+ {
+  "id": "6.1.4-02",
+  "obj": "6.1.4",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Adatum Corporation manages Microsoft Edge and Windows on its servers by using Group Policy. You have three requirements for Microsoft Defender SmartScreen.\n\nWhich setting should you configure for each requirement? To answer, drag the appropriate settings to the correct requirements. Each setting may be used once, more than once, or not at all.",
+  "choices": [
+   "Edge: Configure Microsoft Defender SmartScreen",
+   "Edge: Prevent bypassing prompts for sites",
+   "Edge: Prevent bypassing warnings about downloads",
+   "Explorer: Configure Windows Defender SmartScreen"
+  ],
+  "targets": [
+   "Users must not continue to a website that Edge flags as malicious",
+   "Users must not keep an unverified file that Edge warns about while downloading",
+   "Users must not be able to turn SmartScreen off in Edge"
+  ],
+  "answer": [
+   1,
+   2,
+   0
+  ],
+  "rationale": [
+   "The site override setting is what removes the option to continue past a warning page for a flagged website.",
+   "The download override setting is separate from the site setting and blocks users from keeping files that SmartScreen could not verify.",
+   "Enabling the Edge SmartScreen setting turns the feature on and users cannot switch it off; the bypass settings alone do not force it on."
+  ],
+  "notes": [
+   "Turns SmartScreen in Edge on or off and locks the choice. Use it to force the feature to be active.",
+   "Stops users from ignoring warnings about potentially malicious websites. Use it against phishing and malware sites.",
+   "Stops users from ignoring warnings about unverified downloads. Use it to block risky files at download time.",
+   "Controls reputation checks for apps and files run from Windows, not sites in Edge. Use it for files opened from Explorer."
+  ],
+  "explanation": "Edge has one setting that turns SmartScreen on and separate settings that block bypass for sites and for downloads. The Explorer setting covers files that are run in Windows outside the browser.",
+  "ref": "https://learn.microsoft.com/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/available-settings"
+ },
+ {
+  "id": "6.1.4-03",
+  "obj": "6.1.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Contoso, Ltd. requires Microsoft Defender SmartScreen in Microsoft Edge on its servers to stay on, but the security team allows users to continue past warnings for websites during a pilot. You find that some users have switched SmartScreen off in edge://settings.\n\nWhat should you do?",
+  "choices": [
+   "Enable the Edge policy Configure Microsoft Defender SmartScreen.",
+   "Enable the Edge policy Prevent bypassing SmartScreen prompts for sites.",
+   "Enable the Explorer policy Configure Windows Defender SmartScreen.",
+   "Disable the Edge policy Configure Microsoft Defender SmartScreen."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: with this policy enabled SmartScreen is on and users cannot turn it off, while warning pages can still be bypassed because no override block is set.",
+   "Incorrect: this removes the option to continue past site warnings, which the pilot must keep, and it does not by itself turn a disabled SmartScreen back on. Use it after the pilot.",
+   "Incorrect: the Explorer policy controls reputation checks for apps and files in Windows. It does not manage the SmartScreen toggle inside Edge.",
+   "Incorrect: a disabled policy turns SmartScreen off and prevents users from turning it on. That is the opposite of the requirement."
+  ],
+  "explanation": "SmartScreen is on by default in Edge, but users can turn it off unless policy prevents that. Enabling the Configure Microsoft Defender SmartScreen policy forces it on without changing the override behavior.",
+  "ref": "https://learn.microsoft.com/deployedge/microsoft-edge-security-smartscreen"
+ },
+ {
+  "id": "6.1.4-04",
+  "obj": "6.1.4",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Humongous Insurance hardens jump servers with Group Policy. Users must not be able to (1) continue to websites that SmartScreen in Microsoft Edge flags, or (2) run a flagged program that they already copied to the server and start from File Explorer.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "Enable Edge: Prevent bypassing Windows Defender SmartScreen prompts for sites.",
+   "Set Explorer: Configure Windows Defender SmartScreen to Warn and prevent bypass.",
+   "Enable Edge: Prevent bypassing of SmartScreen warnings about downloads.",
+   "Set Explorer: Configure App Install Control to show app recommendations.",
+   "Enable Edge: Configure Microsoft Defender SmartScreen and keep override settings unset."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: this blocks users from ignoring the warning page for a potentially malicious website, which covers requirement 1.",
+   "Correct: the Explorer setting covers programs started from File Explorer, and the prevent bypass option covers requirement 2.",
+   "Incorrect: this applies while Edge downloads a file. The program in requirement 2 is already on the server and is started from File Explorer. Add it when downloads in Edge must be blocked.",
+   "Incorrect: App Install Control recommends or restricts app sources for downloaded installers. It does not stop users from overriding a SmartScreen warning.",
+   "Incorrect: this keeps SmartScreen on in Edge but users can still continue past warnings, so requirement 1 is not met."
+  ],
+  "explanation": "Edge site warnings and Windows app and file warnings are controlled by different policies. Blocking override must be configured in each place where users could otherwise continue.",
+  "ref": "https://learn.microsoft.com/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/available-settings"
+ },
+ {
+  "id": "6.1.5-01",
+  "obj": "6.1.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a domain group named Contractors. Members of the group are also members of local groups that grant Remote Desktop access on file servers. You must use Group Policy to stop the members from signing in to these servers through Remote Desktop, while they keep access to file shares.\n\nWhich user rights assignment should you configure for Contractors?",
+  "choices": [
+   "Deny log on through Remote Desktop Services",
+   "Deny access to this computer from the network",
+   "Deny log on locally",
+   "Deny log on as a batch job"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: this right blocks the RDP logon type only and overrides any allow that comes from group membership, so file share access is unaffected.",
+   "Incorrect: this blocks network logons, including connections to file shares, which the contractors must keep. Use it to stop accounts from reaching a server over the network.",
+   "Incorrect: this blocks interactive logon at the console and does not govern Remote Desktop sessions. Use it for accounts that must not sign in at the physical or virtual console.",
+   "Incorrect: this prevents the accounts from running scheduled tasks. It has no effect on Remote Desktop. Use it for accounts that must not run background jobs."
+  ],
+  "explanation": "Logon rights are assigned per logon type. A deny right takes precedence over the matching allow right, so it blocks one access path without touching others.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/remote/deny-user-permissions-to-logon-to-rd-session-host"
+ },
+ {
+  "id": "6.1.5-02",
+  "obj": "6.1.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank links a new GPO to the Servers organizational unit. The GPO sets an account lockout threshold of five attempts. Testing shows that domain user accounts are not locked out after five failed attempts on the servers, although the GPO is applied.\n\nWhat should you do to lock out all domain user accounts after five failed attempts?",
+  "choices": [
+   "Configure the lockout threshold in a GPO that is linked to the domain.",
+   "Set the OU-linked GPO to Enforced so that it overrides other GPOs.",
+   "Enable loopback processing in Replace mode in the OU-linked GPO.",
+   "Link the existing GPO to each child OU under the Servers organizational unit."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: domain controllers take account policies for domain accounts from the domain-level GPOs, so this setting applies to the domain accounts.",
+   "Incorrect: Enforced changes precedence between GPOs but an OU-linked account policy still governs only local accounts. Use Enforced to stop lower GPOs from overriding settings.",
+   "Incorrect: loopback processing changes which user settings apply on a computer. Account policies are computer settings evaluated by domain controllers. Use loopback for kiosk or RDS hosts.",
+   "Incorrect: linking lower in the hierarchy still affects only local accounts on those computers. Additional links help when a setting must reach computers in other OUs."
+  ],
+  "explanation": "Account policies for domain accounts are read from GPOs linked at the domain. The same settings in an OU-linked GPO affect only the local accounts of the computers that receive it.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/group-policy-application-rules-for-domain-controller"
+ },
+ {
+  "id": "6.1.5-03",
+  "obj": "6.1.5",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Contoso, Ltd. must ensure that domain controllers accept only NTLMv2 responses and refuse LM and NTLM. You configure the security option Network security: LAN Manager authentication level in a GPO.\n\nWhich value should you select?",
+  "choices": [
+   "Send NTLMv2 response only. Refuse LM and NTLM",
+   "Send NTLMv2 response only. Refuse LM",
+   "Send NTLMv2 response only",
+   "Send NTLM response only"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: this is the only level at which domain controllers reject both LM and NTLM and accept NTLMv2 alone.",
+   "Incorrect: clients send NTLMv2, but domain controllers still accept NTLM. It is a useful intermediate step while legacy NTLM clients are being removed.",
+   "Incorrect: this changes what clients send, while domain controllers continue to accept LM, NTLM, and NTLMv2. It does not meet the refusal requirement.",
+   "Incorrect: clients use NTLM and domain controllers accept LM, NTLM, and NTLMv2. It weakens authentication and suits legacy interoperability at most."
+  ],
+  "explanation": "The LAN Manager authentication level defines what clients send and what domain controllers accept. Only the highest level makes domain controllers refuse both LM and NTLM.",
+  "ref": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-localpoliciessecurityoptions"
+ },
+ {
+  "id": "6.1.6-01",
+  "obj": "6.1.6",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Tailspin Toys has a new server named Server1 that runs Windows Server 2025 and is not joined to a domain. The OSConfig module is installed. You need to apply the recommended Windows Server security baseline for the role of Server1.\n\nWhich scenario should you apply by using Set-OSConfigDesiredConfiguration with the -Default parameter?",
+  "choices": [
+   "SecurityBaseline/WindowsServer/2025/WorkgroupMember",
+   "SecurityBaseline/WindowsServer/2025/MemberServer",
+   "SecurityBaseline/WindowsServer/2025/DomainController",
+   "SecuredCore"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Server1 is not domain-joined, and the workgroup member scenario is the baseline designed for that role.",
+   "Incorrect: the member server scenario targets domain-joined servers that are not domain controllers. Use it after a server has joined the domain.",
+   "Incorrect: this scenario applies settings for servers that hold the AD DS domain controller role. Server1 is a standalone server.",
+   "Incorrect: the Secured-core scenario configures hardware-backed protections such as virtualization-based security. It is not the role-based Windows Server security baseline."
+  ],
+  "explanation": "OSConfig baselines are role specific: domain controller, member server, and workgroup member. Choose the scenario that matches the current role of the server.",
+  "ref": "https://learn.microsoft.com/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines"
+ },
+ {
+  "id": "6.1.6-02",
+  "obj": "6.1.6",
+  "difficulty": "medium",
+  "type": "order",
+  "stem": "Litware, Inc. has a domain member server named Server1 that runs Windows Server 2025 and has internet access. The OSConfig module is not installed. You must apply the member server security baseline and then confirm the compliance state after the changes take effect.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer -Default`.",
+   "Run `Get-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer`.",
+   "Run `Install-Module -Name Microsoft.OSConfig -Scope AllUsers -Repository PSGallery -Force`.",
+   "Run `Remove-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer`.",
+   "Run `Restart-Computer` to restart Server1.",
+   "Run `Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/DomainController -Default`."
+  ],
+  "answer": [
+   2,
+   0,
+   4,
+   1
+  ],
+  "rationale": [
+   "Step 2: this applies the member server baseline and requires the module to be installed first.",
+   "Step 4: this reads the settings and their compliance status, which is meaningful after the restart has made the changes effective.",
+   "Step 1: the OSConfig cmdlets come from this module, so nothing else can run before it is installed.",
+   "Incorrect: this removes the baseline assignment. Use it when you want to stop managing the baseline, not while deploying it.",
+   "Step 3: applying a security baseline requires a restart before the changes take effect.",
+   "Incorrect: this is the baseline for domain controllers. Server1 is a member server, so it would get settings for the wrong role."
+  ],
+  "explanation": "OSConfig is delivered as a PowerShell module. Install it, apply the role-matching scenario, restart because applying a baseline requires it, and then query the desired configuration to read compliance.",
+  "ref": "https://learn.microsoft.com/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines"
+ },
+ {
+  "id": "6.1.6-03",
+  "obj": "6.1.6",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Northwind Traders applied the OSConfig member server baseline to Server1. An application requires a different value for the AuditDetailedFileShare setting. An administrator changed the value with a local tool, but the baseline value returns. You must keep the baseline applied, including drift control for the other settings.\n\nWhat should you do?",
+  "choices": [
+   "Run Set-OSConfigDesiredConfiguration for the scenario with the -Setting and -Value parameters.",
+   "Run Remove-OSConfigDesiredConfiguration for the scenario and set the value again with the local tool.",
+   "Edit the value in a local Group Policy Object and run gpupdate with the force parameter.",
+   "Reapply the scenario by running Set-OSConfigDesiredConfiguration with the -Default parameter."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: this changes the desired value inside OSConfig, so drift control enforces the new value while the other baseline settings stay managed.",
+   "Incorrect: removing the scenario ends drift control for every setting, which the requirement forbids. It also does not guarantee that previous values return.",
+   "Incorrect: a second configuration source with a different value conflicts with drift control, so the value keeps changing between sources. Keep one source per setting.",
+   "Incorrect: -Default writes the baseline default values again, which restores the value the application cannot use. Use it to reset to the baseline."
+  ],
+  "explanation": "OSConfig protects applied baseline values from drift, so local changes are reverted. A supported customization changes the desired value itself, and drift control then maintains the new value.",
+  "ref": "https://learn.microsoft.com/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines"
+ },
+ {
+  "id": "6.1.7-01",
+  "obj": "6.1.7",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Relecloud uses Windows LAPS with Windows Server Active Directory. You must also back up the Directory Services Restore Mode (DSRM) password of each domain controller.\n\nWhich requirement should you meet in addition to configuring the DSRM password backup policy setting?",
+  "choices": [
+   "Password encryption must be enabled.",
+   "Passwords must be backed up to Microsoft Entra ID.",
+   "Encrypted password history must be set to 12.",
+   "Automatic account management must be enabled."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: DSRM password backup works only with encrypted passwords stored in Active Directory.",
+   "Incorrect: DSRM passwords cannot be stored in Microsoft Entra ID. Entra ID backup applies to local administrator passwords of Entra joined or hybrid joined devices.",
+   "Incorrect: password history is optional and defaults to 0. It keeps older passwords, for example for restoring old images, but it is not a prerequisite.",
+   "Incorrect: automatic account management creates and manages a local account on devices. The DSRM account on a domain controller is not configured through it."
+  ],
+  "explanation": "Windows LAPS can back up DSRM passwords only to Windows Server Active Directory and only when password encryption is enabled, which needs a domain functional level of Windows Server 2016 or later.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/laps/laps-concepts-overview"
+ },
+ {
+  "id": "6.1.7-02",
+  "obj": "6.1.7",
+  "difficulty": "medium",
+  "type": "order",
+  "stem": "Proseware, Inc. has never used Windows LAPS. The member servers are in an organizational unit named Servers. You must configure the environment so that the local administrator passwords are backed up to Active Directory, and then retrieve the password of Server1 as a domain administrator.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `Set-LapsADComputerSelfPermission -Identity Servers`.",
+   "Run `Get-LapsAADPassword` to read the password of Server1.",
+   "Run `Update-LapsADSchema`.",
+   "Run `Get-LapsADPassword -Identity Server1 -AsPlainText`.",
+   "Deploy a LAPS GPO to the OU with BackupDirectory set to Active Directory and let Server1 process it.",
+   "Run `Set-LapsADAuditing` on the domain root to create the password attributes."
+  ],
+  "answer": [
+   2,
+   0,
+   4,
+   3
+  ],
+  "rationale": [
+   "Step 2: computers in the OU need permission to write their password to the attributes that the schema update added.",
+   "Incorrect: this cmdlet reads passwords from Microsoft Entra ID. The passwords here are backed up to Active Directory, so it is the wrong directory.",
+   "Step 1: the LAPS schema attributes must exist in the forest before permissions can be set on them or passwords stored.",
+   "Step 4: the password can be read only after the server has processed the policy and written it to Active Directory.",
+   "Step 3: this tells the servers to manage and back up the password, which succeeds because schema and permissions are ready.",
+   "Incorrect: Set-LapsADAuditing configures auditing of LAPS attribute access. It does not create attributes, and auditing is not required to store or read a password."
+  ],
+  "explanation": "The forest schema must contain the LAPS attributes, computers need permission to write their own password, and a policy must tell them to back it up to Active Directory. Only after a processing cycle is there a password to read.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-windows-server-active-directory"
+ },
+ {
+  "id": "6.1.7-03",
+  "obj": "6.1.7",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Fabrikam, Inc. uses Windows LAPS with encrypted passwords in Active Directory. The Helpdesk group was granted read permission on the Servers organizational unit by using Set-LapsADReadPasswordPermission. Helpdesk members can query the password attributes but cannot see the clear-text password of newly rotated accounts.\n\nWhat should you do?",
+  "choices": [
+   "Set the ADPasswordEncryptionPrincipal policy setting to the Helpdesk group and rotate the passwords.",
+   "Run Set-LapsADResetPasswordPermission on the Servers organizational unit for the Helpdesk group.",
+   "Run Set-LapsADComputerSelfPermission on the Servers organizational unit for the Helpdesk group.",
+   "Set the PostAuthenticationActions policy setting so that the password resets after use."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the decryptor is fixed at the moment of encryption, so the policy must name Helpdesk and the password must be encrypted again by a rotation.",
+   "Incorrect: this grants permission to set the password expiration time, which forces a rotation. It does not grant decryption. Use it for staff who must expire passwords.",
+   "Incorrect: this permission lets computer objects in the OU update their own passwords. It is not a way to give users access to passwords.",
+   "Incorrect: this controls what happens after the managed account is used to sign in. It does not change who can decrypt stored passwords."
+  ],
+  "explanation": "Query permission and decryption permission are separate. The principal that can decrypt is set by ADPasswordEncryptionPrincipal when the device encrypts the password, and the default is Domain Admins.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-windows-server-active-directory"
+ },
+ {
+  "id": "6.1.8-01",
+  "obj": "6.1.8",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. wants to enable Defender for Servers on an Azure subscription. The security team requires endpoint detection and response, file integrity monitoring, and just-in-time VM access.\n\nWhich configuration should you choose?",
+  "choices": [
+   "Defender for Servers Plan 2",
+   "Defender for Servers Plan 1",
+   "Foundational cloud security posture management",
+   "Defender Cloud Security Posture Management"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Plan 2 contains everything in Plan 1 and adds file integrity monitoring and just-in-time VM access.",
+   "Incorrect: Plan 1 provides endpoint detection and response but not file integrity monitoring or just-in-time access. It fits when endpoint protection is enough.",
+   "Incorrect: the free posture management gives recommendations and secure score. It does not include endpoint detection, file integrity monitoring, or just-in-time access.",
+   "Incorrect: this paid posture plan adds capabilities such as attack path analysis. It is not the server workload protection plan and does not provide the listed server features."
+  ],
+  "explanation": "Plan 1 focuses on endpoint detection and response through Defender for Endpoint. Plan 2 adds features such as file integrity monitoring, just-in-time access, and agentless scanning.",
+  "ref": "https://learn.microsoft.com/azure/defender-for-cloud/defender-for-servers-overview"
+ },
+ {
+  "id": "6.1.8-02",
+  "obj": "6.1.8",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank has 40 on-premises Windows Server computers. The servers must receive the full feature set of Defender for Servers Plan 2 that is available to on-premises machines, and they must appear as Azure resources for policy management.\n\nWhat should you do first?",
+  "choices": [
+   "Onboard the servers to Azure as Azure Arc-enabled servers.",
+   "Install the Defender for Endpoint agent on the servers directly.",
+   "Install the Azure Monitor Agent on the servers and link a workspace.",
+   "Add the servers to a Windows Admin Center gateway that is registered with Azure."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Arc gives each server an Azure resource, which Defender for Servers needs for full Plan 2 functionality.",
+   "Incorrect: direct onboarding provides Plan 1 functionality plus limited extras and creates no Arc resource. It fits servers that cannot run the Arc agent.",
+   "Incorrect: the Azure Monitor Agent collects logs and metrics and on non-Azure machines it itself relies on Azure Arc. It does not onboard servers to Defender for Servers.",
+   "Incorrect: registering a gateway lets Windows Admin Center use Azure services, but the managed servers do not become Azure resources. Use it for central administration of the servers."
+  ],
+  "explanation": "On-premises machines should be onboarded as Azure Arc-enabled servers for full Defender for Servers functionality. Installing only the Defender for Endpoint agent gives a reduced feature set and no Azure resource.",
+  "ref": "https://learn.microsoft.com/azure/defender-for-cloud/tutorial-enable-servers-plan"
+ },
+ {
+  "id": "6.1.8-03",
+  "obj": "6.1.8",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Tailspin Toys has Defender for Servers Plan 1 enabled on a subscription. You must be able to configure just-in-time VM access for an Azure VM named VM1. VM1 was deployed by using Azure Resource Manager, its network interface and subnet have no network security group, and no Azure Firewall protects its virtual network.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "Upgrade the subscription to Defender for Servers Plan 2.",
+   "Associate a network security group with VM1 or its subnet.",
+   "Onboard VM1 as an Azure Arc-enabled server.",
+   "Enable file integrity monitoring for the subscription.",
+   "Attach an Azure Firewall that is managed by Azure Firewall Manager."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: just-in-time VM access requires Plan 2, and the subscription has Plan 1.",
+   "Correct: JIT needs a network security group or Azure Firewall on which to place its rules; VM1 has neither.",
+   "Incorrect: VM1 is already a native Azure VM, so Arc adds nothing. Arc is used for on-premises and other cloud servers.",
+   "Incorrect: file integrity monitoring tracks changes to files and registry keys. It is unrelated to opening management ports on request.",
+   "Incorrect: JIT does not support VMs protected by firewalls controlled by Azure Firewall Manager. A classic-rules Azure Firewall would be a valid alternative to an NSG."
+  ],
+  "explanation": "Just-in-time access is a Plan 2 feature that works by managing deny and allow rules in a network security group or Azure Firewall. A VM without either is listed as unsupported.",
+  "ref": "https://learn.microsoft.com/azure/defender-for-cloud/enable-just-in-time-access"
+ },
+ {
+  "id": "6.1.9-01",
+  "obj": "6.1.9",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adatum Corporation deploys firewall rules to servers by using Group Policy. Local administrators on the servers add their own inbound rules, and these rules must no longer take effect. Rules from Group Policy must continue to apply.\n\nWhat should you configure for each firewall profile in the GPO?",
+  "choices": [
+   "Set Apply local firewall rules to No.",
+   "Set Inbound connections to Block all connections.",
+   "Set Apply local connection security rules to No.",
+   "Set Display a notification to No."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: this disables local rule merge, so inbound rules created by local administrators are ignored while GPO rules still apply.",
+   "Incorrect: this blocks inbound traffic even when a rule allows it, including the rules from Group Policy. Use it during an active incident to shut a server off.",
+   "Incorrect: this ignores locally defined IPsec rules and leaves local firewall rules in effect. Use it when local admins must not change authentication requirements.",
+   "Incorrect: this only suppresses the prompt that is shown when a program is blocked. Existing and new local rules still apply."
+  ],
+  "explanation": "Rule merging controls whether locally created rules are combined with rules from Group Policy. Turning local merge off leaves the centrally deployed rules in effect.",
+  "ref": "https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/rules"
+ },
+ {
+  "id": "6.1.9-02",
+  "obj": "6.1.9",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Northwind Traders wants domain member servers to accept inbound connections from domain members that authenticate by using IPsec, and to refuse unauthenticated inbound connections. The servers must still be able to start connections to devices that cannot authenticate, such as network printers.\n\nWhich connection security rule requirement should you configure?",
+  "choices": [
+   "Require authentication for inbound and request it for outbound connections",
+   "Require authentication for both inbound and outbound connections",
+   "Request authentication for both inbound and outbound connections",
+   "Do not authenticate, configured as an authentication exemption rule"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: unauthenticated inbound traffic is refused, while outbound connections fall back to clear communication when the peer cannot authenticate.",
+   "Incorrect: outbound connections to the printers would fail because those devices cannot authenticate. Use it between servers that all support IPsec.",
+   "Incorrect: unauthenticated inbound connections would still be accepted. It is the usual first phase while you test a rollout.",
+   "Incorrect: an exemption rule excludes listed computers from IPsec requirements. It enforces nothing on inbound traffic. Use it for devices that must reach isolated servers."
+  ],
+  "explanation": "Domain isolation uses connection security rules that require authentication for inbound traffic and only request it for outbound traffic, so members can still reach devices that cannot authenticate.",
+  "ref": "https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/configure-with-command-line"
+ },
+ {
+  "id": "6.1.9-03",
+  "obj": "6.1.9",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Humongous Insurance isolates a database server. A connection security rule that uses Kerberos computer authentication is already deployed to the server and its clients. On the server you must allow inbound TCP port 1433 only from computers in a specific security group, and the traffic must be encrypted. $computerSddl holds the SDDL string of the group.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\nNew-NetFirewallRule -DisplayName \"SQL isolated\" -Direction Inbound -Protocol TCP -LocalPort 1433 -Action Allow -Authentication [[1]] -Encryption [[2]] [[3]] $computerSddl\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "NotRequired",
+     "Required",
+     "NoEncap"
+    ],
+    "why": [
+     "Incorrect: without required authentication the firewall cannot identify the remote computer, so a group restriction cannot be enforced.",
+     "Correct: Required means the connection must be authenticated by IPsec before the rule allows it.",
+     "Incorrect: NoEncap authenticates without protecting packets, which is incompatible with the encryption requirement. It is used when network devices must inspect traffic."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "NotRequired",
+     "Required"
+    ],
+    "why": [
+     "Incorrect: NotRequired allows authenticated traffic in clear text, so database data could be read on the network.",
+     "Correct: Required makes the rule match only IPsec traffic that is encrypted, which meets the confidentiality requirement."
+    ]
+   },
+   {
+    "label": "Box 3",
+    "options": [
+     "-RemoteMachine",
+     "-RemoteUser",
+     "-RemoteAddress"
+    ],
+    "why": [
+     "Correct: -RemoteMachine takes an SDDL string that lists the computers or computer groups allowed to connect.",
+     "Incorrect: -RemoteUser restricts by user identity and needs user authentication, but the scenario restricts by computer and uses computer authentication only.",
+     "Incorrect: -RemoteAddress filters by IP addresses or ranges and does not accept a security descriptor. Use it for subnet based restrictions."
+    ]
+   }
+  ],
+  "answer": [
+   1,
+   1,
+   0
+  ],
+  "explanation": "Server isolation layers a firewall rule on an IPsec connection security rule. The firewall rule requires authenticated and encrypted traffic and limits it to computers or users listed in an SDDL string.",
+  "ref": "https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/configure-with-command-line"
+ }
+]

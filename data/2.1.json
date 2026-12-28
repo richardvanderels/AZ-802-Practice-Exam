@@ -1,0 +1,731 @@
+[
+ {
+  "id": "2.1.1-01",
+  "obj": "2.1.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has 40 servers on-premises. A team of five administrators must manage the servers from a browser by using one shared Windows Admin Center installation that is not on a domain controller.\n\nWhich installation type should you use?",
+  "choices": [
+   "A gateway server installation on a dedicated member server.",
+   "A local client installation on each administrator computer.",
+   "An installation on one of the domain controllers.",
+   "The Windows Admin Center extension on one Azure virtual machine."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Windows Admin Center can run as a local client, a gateway server, on a managed server, or as a failover cluster. A shared gateway server serves a team from one place.",
+  "rationale": [
+   "Correct: a gateway server installation is the shared deployment, where several administrators connect with a browser and the gateway manages the servers over PowerShell remoting and WMI.",
+   "Incorrect: a local client installation runs on a Windows client for the person using it, so there would be five separate installations instead of one shared one. It suits a single administrator or a test.",
+   "Incorrect: Windows Admin Center is not supported on a domain controller, and the stem excludes it. Domain controllers can be managed from a gateway that runs on another machine.",
+   "Incorrect: the Azure portal experience is installed on an individual Azure VM to manage that VM. It does not provide a shared gateway for on-premises servers. Use it for cloud hosted machines."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/manage/windows-admin-center/plan/installation-options"
+ },
+ {
+  "id": "2.1.1-02",
+  "obj": "2.1.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a Windows Server VM in Azure. Administrators must manage the operating system of the VM from the Azure portal without deploying a separate Windows Admin Center gateway.\n\nWhat should you do first?",
+  "choices": [
+   "Deploy an Azure Bastion host in the virtual network of the VM.",
+   "Install the Windows Admin Center extension on the virtual machine.",
+   "Install a Windows Admin Center gateway on an on-premises server.",
+   "Install the Azure Connected Machine agent on the virtual machine."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Windows Admin Center in the Azure portal is installed as an extension on each Azure VM and requires a supported Windows Server version, memory and outbound connectivity.",
+  "rationale": [
+   "Incorrect: Azure Bastion provides RDP and SSH sessions from the portal. It does not provide the Windows Admin Center management tools. Use it for desktop or shell access without public IPs.",
+   "Correct: in the Azure portal, Windows Admin Center is delivered as a VM extension that is installed per virtual machine, after which you connect to it from the VM page.",
+   "Incorrect: a gateway is the self-managed deployment that you browse to directly. The stem rules out a separate gateway. It suits on-premises servers managed from one place.",
+   "Incorrect: the Connected Machine agent is for servers outside Azure, to project them as Azure Arc-enabled servers. An Azure VM is already an Azure resource and does not need it."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/manage/windows-admin-center/azure/manage-vm"
+ },
+ {
+  "id": "2.1.1-03",
+  "obj": "2.1.1",
+  "difficulty": "medium",
+  "type": "multi",
+  "stem": "Litware, Inc. installed Windows Admin Center in the Azure portal on a VM. A user named User1 must be able to connect to the VM through Windows Admin Center. User1 has no role assignments. You must follow the principle of least privilege.\n\nWhich two roles should you assign to User1? Each correct answer presents part of the solution.",
+  "choices": [
+   "Contributor on the virtual machine resource.",
+   "Virtual Machine User Login on the virtual machine resource.",
+   "Owner on the resource group that holds the VM.",
+   "Reader on the virtual machine resource.",
+   "Windows Admin Center Administrator Login on the VM."
+  ],
+  "answer": [
+   3,
+   4
+  ],
+  "explanation": "Installing the extension needs Owner or Contributor. Connecting needs Reader plus Windows Admin Center Administrator Login, which is a role with data actions.",
+  "rationale": [
+   "Incorrect: Contributor is enough to install the extension but does not by itself grant sign-in, and it gives far more than a connecting user needs. Assign it to whoever installs the extension.",
+   "Incorrect: this role is for Microsoft Entra sign-in to the VM operating system as a standard user. It does not grant access to Windows Admin Center. Use it for Entra based RDP or SSH.",
+   "Incorrect: Owner can install the extension and manage access, but does not automatically include Windows Admin Center sign-in and breaks least privilege. Use it for delegated administration.",
+   "Correct: connecting from the portal requires the user to read the VM and its related resources, and Reader is the least privileged built-in role that allows this.",
+   "Correct: this role carries the data action that lets the user sign in to Windows Admin Center on the machine, and it is required even for users with management plane roles."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/manage/windows-admin-center/azure/manage-vm"
+ },
+ {
+  "id": "2.1.1-04",
+  "obj": "2.1.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank wants helpdesk staff to use a Windows Admin Center gateway to view the configuration and events of a server. The staff must not be able to change settings and must not be local administrators of the server.\n\nWhat should you configure?",
+  "choices": [
+   "The gateway administrators list on the Windows Admin Center access settings.",
+   "Role-based access control on the server and the Hyper-V Administrators group.",
+   "Role-based access control on the server and the Windows Admin Center Readers group.",
+   "The gateway users list on the Windows Admin Center access settings."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Windows Admin Center role-based access control offers Administrators, Readers and Hyper-V Administrators. It is implemented with a JEA endpoint on each managed server.",
+  "rationale": [
+   "Incorrect: gateway administrators can change gateway settings, such as the authentication method. It does not create read-only rights on servers. Use it for people who manage the gateway.",
+   "Incorrect: the Hyper-V Administrators role can change virtual machines and virtual switches, so it is not read-only. Use it for virtualization operators without full administrator rights.",
+   "Correct: after role-based access control is applied to the managed server, members of its Windows Admin Center Readers group can view information through a restricted endpoint without changing it.",
+   "Incorrect: gateway users can sign in to the gateway, but that grants no rights on managed servers. It controls who can use the gateway, not what they can do on a server."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/manage/windows-admin-center/plan/user-access-options"
+ },
+ {
+  "id": "2.1.1-05",
+  "obj": "2.1.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Tailspin Toys runs a Windows Admin Center gateway on a domain member server. Users are prompted for credentials again when they connect to managed servers. You must enable single sign-on from the gateway to Server1.\n\nWhich configuration should you use?",
+  "choices": [
+   "Server1 added to the TrustedHosts list of the Windows Admin Center gateway.",
+   "A JEA endpoint on Server1 that runs commands as a virtual account.",
+   "Resource-based constrained delegation on the Server1 computer account.",
+   "CredSSP with the client role enabled on every user computer."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "A gateway on Windows Server needs Kerberos delegation for single sign-on. Resource-based constrained delegation is set on each managed server with Set-ADComputer.",
+  "rationale": [
+   "Incorrect: TrustedHosts allows NTLM connections to computers that cannot be authenticated with Kerberos, such as workgroup machines. It does not pass the user's identity on.",
+   "Incorrect: JEA limits what connecting users can run and under which account. It does not enable single sign-on from the gateway. Use it to delegate limited tasks.",
+   "Correct: configuring Server1 to trust the gateway computer account with PrincipalsAllowedToDelegateToAccount lets the gateway pass the user identity to Server1 without prompting.",
+   "Incorrect: CredSSP delegates credentials from a client to a server and caches them there. Browsers connecting to the gateway do not use it for this hop. It serves specific second-hop cases."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/manage/windows-admin-center/configure/user-access-control"
+ },
+ {
+  "id": "2.1.1-06",
+  "obj": "2.1.1",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Relecloud needs a highly available Windows Admin Center deployment on a new two-node failover cluster that will use the deployment script that Microsoft provides.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Install a CA-issued certificate on every node of the cluster.",
+   "Install a local client installation on each node and join the nodes to a gateway list.",
+   "Run the `Deploy-GatewayV2Ha` deployment script with the cluster settings.",
+   "Create a Network Load Balancing cluster for port 443 on both nodes.",
+   "Create the failover cluster and add a Cluster Shared Volume."
+  ],
+  "answer": [
+   4,
+   0,
+   2
+  ],
+  "explanation": "Windows Admin Center high availability is an active-passive gateway on a failover cluster with a Cluster Shared Volume and a certificate on every node.",
+  "rationale": [
+   "Step 2: each node has to present the same trusted certificate for the gateway service name, and the script is given its thumbprint, so the certificate comes before the script.",
+   "Incorrect: a local client installation runs on a Windows client for one user and cannot be clustered. High availability uses a gateway service on a failover cluster.",
+   "Step 3: with the cluster, volume and certificate in place, the script installs the gateway and creates the clustered service.",
+   "Incorrect: the high availability option is an active-passive failover cluster, not Network Load Balancing. NLB suits stateless services such as web farms.",
+   "Step 1: the high availability deployment keeps its data on a Cluster Shared Volume, so the cluster and the volume must exist before the script can run."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/manage/windows-admin-center/deploy/high-availability"
+ },
+ {
+  "id": "2.1.1-07",
+  "obj": "2.1.1",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Proseware, Inc. manages an on-premises Windows Server 2022 machine that is connected to Azure Arc. Administrators will use Windows Admin Center in the Azure portal to manage it. The server has no public IP address.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "The solution requires an inbound firewall rule from the internet to the server.",
+   "The server must be able to make outbound HTTPS connections to Azure service endpoints.",
+   "A connecting user needs the Windows Admin Center Administrator Login role for the server."
+  ],
+  "answer": [
+   1,
+   2
+  ],
+  "explanation": "Windows Admin Center for Arc-enabled servers needs no inbound ports, uses outbound connectivity and controls sign-in with Azure role assignments.",
+  "rationale": [
+   "No: for Azure Arc-enabled servers the connection runs through a reverse proxy that the agent reaches outbound, so no inbound ports have to be opened.",
+   "Yes: the extension and agent need outbound access, for example to the Windows Admin Center service and Azure Relay endpoints.",
+   "Yes: connecting requires Reader and the Windows Admin Center Administrator Login role; other roles alone do not grant sign-in."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/manage/windows-admin-center/azure/manage-arc-hybrid-machines"
+ },
+ {
+  "id": "2.1.2-01",
+  "obj": "2.1.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adatum Corporation has a management computer and a server named Server1 in the same Active Directory domain. You must run one script block on Server1 and on 20 other servers at the same time from the management computer.\n\nWhich cmdlet should you use?",
+  "choices": [
+   "Start-Process",
+   "Enable-PSRemoting",
+   "Invoke-Command",
+   "Enter-PSSession"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "PowerShell remoting offers Enter-PSSession for one interactive session and Invoke-Command for running commands on many computers.",
+  "rationale": [
+   "Incorrect: Start-Process starts a program on the local computer and does not use PowerShell remoting to reach a list of servers. Use it to launch local executables.",
+   "Incorrect: Enable-PSRemoting configures the local computer to receive remote commands. It does not run a script block on other computers. Use it during initial setup of a target.",
+   "Correct: Invoke-Command accepts a list of computer names and a script block and runs it on the computers in parallel, 32 at a time by default.",
+   "Incorrect: Enter-PSSession opens one interactive session with a single computer, so it cannot run a block on many servers at once. Use it for interactive troubleshooting of one server."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/invoke-command"
+ },
+ {
+  "id": "2.1.2-02",
+  "obj": "2.1.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Northwind Traders has a management computer in a domain and a server named Server1 in a workgroup. WinRM on Server1 uses only HTTP. You must connect with Enter-PSSession by using a local account of Server1.\n\nWhat should you do on the management computer?",
+  "choices": [
+   "Configure resource-based constrained delegation on the computer account of Server1.",
+   "Add Server1 to the WinRM TrustedHosts list and specify the Credential parameter.",
+   "Run Enable-PSRemoting on the management computer and then connect again.",
+   "Enable the CredSSP client role on the management computer for Server1."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "To connect to a workgroup computer you need HTTPS transport or a TrustedHosts entry, plus explicit credentials.",
+  "rationale": [
+   "Incorrect: delegation settings apply to computer accounts in Active Directory, and a workgroup server has none. Use it for second-hop access between domain members.",
+   "Correct: without Kerberos and HTTPS the client has to trust the target explicitly and supply credentials, so it can authenticate with NTLM.",
+   "Incorrect: Enable-PSRemoting configures a computer to receive remote commands. It does not let this client trust a workgroup target. Run it on the computer that you connect to.",
+   "Incorrect: CredSSP delegates credentials for a second hop. It does not replace the trust needed to authenticate to a workgroup computer. Use it when a session must reach a third resource."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_remote_troubleshooting"
+ },
+ {
+  "id": "2.1.2-03",
+  "obj": "2.1.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Contoso, Ltd. connects from a management computer to Server1, and a script on Server1 must read a share on Server2. Credentials must not be stored or cached on Server1. The administrators do not have domain administrator rights but can manage the computer accounts.\n\nWhat should you configure?",
+  "choices": [
+   "Kerberos constrained delegation on the computer account of Server1.",
+   "Resource-based constrained delegation on Server2 for the Server1 account.",
+   "Unconstrained Kerberos delegation on the computer account of Server1.",
+   "CredSSP with the server role enabled on Server1 and the client role on the source."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "For the second hop, resource-based constrained delegation is configured on the back-end computer with PrincipalsAllowedToDelegateToAccount.",
+  "rationale": [
+   "Incorrect: classic constrained delegation is configured on the middle server and requires domain administrator rights. It suits single-domain cases managed by domain admins.",
+   "Correct: the resource server lists which accounts may delegate to it. It needs no domain administrator rights and no credential is cached on the intermediate server.",
+   "Incorrect: unconstrained delegation lets Server1 act as the user against any service, which is a high risk and needs domain administrator rights to set. It is not recommended.",
+   "Incorrect: CredSSP sends the credentials to Server1 and caches them there, which the stem forbids. It is an option only where caching on the intermediate server is acceptable."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/scripting/security/remoting/ps-remoting-second-hop"
+ },
+ {
+  "id": "2.1.2-04",
+  "obj": "2.1.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. must let support staff restart one service on Server1 by using PowerShell remoting. The staff must not be administrators, and they must be able to run only the approved commands.\n\nWhat should you use?",
+  "choices": [
+   "Membership of the support staff in Remote Management Users on Server1.",
+   "A CredSSP configuration that delegates an administrator credential to Server1.",
+   "An execution policy of RemoteSigned on Server1 for the support staff.",
+   "A Just Enough Administration endpoint with a role capability for the task."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "JEA provides role-based, least privilege remoting through session configuration files and role capability files.",
+  "rationale": [
+   "Incorrect: this group allows remote connections to Server1 but does not limit which commands run and does not grant the right to restart services. Use it to allow remoting for non-admins.",
+   "Incorrect: CredSSP forwards credentials and does not restrict commands. Staff would need an administrator password, which breaks the requirement. It addresses the second hop.",
+   "Incorrect: execution policy controls which script files may run and is not a security boundary for commands. It does not give rights to restart a service.",
+   "Correct: JEA publishes a constrained endpoint that exposes only the listed commands and can run them under a virtual account, so users need no administrator membership."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/scripting/security/remoting/jea/session-configurations"
+ },
+ {
+  "id": "2.1.2-05",
+  "obj": "2.1.2",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Woodgrove Bank has created a JEA role capability file in a PowerShell module on Server1. You must publish an endpoint named Helpdesk on Server1.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `Register-PSSessionConfiguration -Name Helpdesk -Path .\\Helpdesk.pssc`.",
+   "Run `Enter-PSSession -ComputerName Server1 -ConfigurationName Helpdesk`.",
+   "Run `New-PSRoleCapabilityFile -Path .\\Helpdesk.pssc`.",
+   "Add the `RoleDefinitions` entry to the file, then run `Test-PSSessionConfigurationFile`.",
+   "Run `New-PSSessionConfigurationFile -SessionType RestrictedRemoteServer -Path .\\Helpdesk.pssc`."
+  ],
+  "answer": [
+   4,
+   3,
+   0
+  ],
+  "explanation": "A JEA endpoint is built from a .pssc file that is created, completed with role definitions, tested and registered.",
+  "rationale": [
+   "Step 3: registering the tested file creates the endpoint that users connect to with the ConfigurationName parameter.",
+   "Incorrect: this connects to an endpoint that already exists. It is how a user consumes the endpoint after registration, not a publishing step.",
+   "Incorrect: this cmdlet creates role capability files with the psrc extension, not session configuration files, and the stem states the role capability already exists.",
+   "Step 2: role definitions map security groups to role capabilities, and testing validates the file before it is used to create an endpoint.",
+   "Step 1: the session configuration file is created first, because it is the file that is then edited, tested and registered."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/scripting/security/remoting/jea/session-configurations"
+ },
+ {
+  "id": "2.1.2-06",
+  "obj": "2.1.2",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Tailspin Toys defines a JEA endpoint. Commands must run under a temporary account that is a member of the local Administrators group on a member server, the session must allow no PowerShell language elements, and each session must be recorded to a folder.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\nNew-PSSessionConfigurationFile -Path .\\Ops.pssc `\n    -SessionType [[1]] `\n    [[2]] $true `\n    [[3]] 'C:\\Transcripts'\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "RestrictedRemoteServer",
+     "Default",
+     "Empty"
+    ],
+    "why": [
+     "Correct: this session type uses the NoLanguage mode and a small set of default cmdlets, which is the starting point for JEA.",
+     "Incorrect: the Default session type gives a full PowerShell session with all commands and language features, so it does not restrict language elements. Use it for ordinary endpoints.",
+     "Incorrect: an Empty session has no modules or commands until you add them and does not by itself set up the JEA baseline commands. Use it to build a session from nothing."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-MountUserDrive",
+     "-GroupManagedServiceAccount",
+     "-RunAsVirtualAccount"
+    ],
+    "why": [
+     "Incorrect: MountUserDrive creates a user drive for copying files into the session. It does not change the account that runs the commands.",
+     "Incorrect: this parameter takes the name of a gMSA rather than a Boolean value, and is used when commands need network resources.",
+     "Correct: a virtual account is a temporary account that exists for the session and is a local administrator on a member server by default."
+    ]
+   },
+   {
+    "label": "Box 3",
+    "options": [
+     "-ModulesToImport",
+     "-ScriptsToProcess",
+     "-TranscriptDirectory"
+    ],
+    "why": [
+     "Incorrect: ModulesToImport lists modules that are loaded into the session. It does not record anything.",
+     "Incorrect: ScriptsToProcess runs scripts when the session starts. It is not the recording feature.",
+     "Correct: this setting writes a transcript of every session into the specified folder."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   2,
+   2
+  ],
+  "explanation": "RestrictedRemoteServer, RunAsVirtualAccount and TranscriptDirectory are the core session configuration settings for a locked-down, audited JEA endpoint.",
+  "ref": "https://learn.microsoft.com/powershell/scripting/security/remoting/jea/session-configurations"
+ },
+ {
+  "id": "2.1.2-07",
+  "obj": "2.1.2",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Relecloud plans to use CredSSP so that a session from Client1 to Server1 can access a file share on Server2 with the credentials of User1.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "You must enable the CredSSP client role on Client1 and the server role on Server1.",
+   "The credentials of User1 are cached on Server1 during the session.",
+   "CredSSP works for User1 when the account is a member of Protected Users."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "CredSSP solves the second hop at the cost of credential exposure on the intermediate server and needs configuration on client and server.",
+  "rationale": [
+   "Yes: CredSSP has to be configured on both ends of the first hop, the client that delegates and the server that receives the credentials.",
+   "Yes: CredSSP passes the credentials to the intermediate server, which is why a compromise of Server1 exposes them.",
+   "No: members of the Protected Users group cannot have their credentials delegated through CredSSP, so the second hop fails for such accounts."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/scripting/security/remoting/ps-remoting-second-hop"
+ },
+ {
+  "id": "2.1.3-01",
+  "obj": "2.1.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Proseware, Inc. installed OpenSSH Server on Server1, which runs Windows Server 2022. The SSH service is stopped and does not start after a restart. It must start now and at every boot.\n\nWhat should you do?",
+  "choices": [
+   "Start the WinRM service and set its startup type to Automatic.",
+   "Add the OpenSSH.Client capability and set the sshd startup type to Manual.",
+   "Start the sshd service and set its startup type to Automatic.",
+   "Start the ssh-agent service and set its startup type to Automatic."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "On Windows Server 2022, OpenSSH Server is an optional capability. After installation, start sshd and set it to start automatically.",
+  "rationale": [
+   "Incorrect: WinRM serves PowerShell remoting over WS-Management and is unrelated to the SSH listener. Configure it for WinRM based remoting.",
+   "Incorrect: the client capability provides the ssh command for outbound connections, and Manual startup would not start the server at boot. Use it on administrator workstations.",
+   "Correct: sshd is the OpenSSH Server service. Starting it serves connections now, and Automatic startup makes it run after each restart.",
+   "Incorrect: ssh-agent holds private keys for the client side. It does not accept incoming connections. Configure it on computers that use key authentication as clients."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/administration/openssh/openssh_install_firstuse"
+ },
+ {
+  "id": "2.1.3-02",
+  "obj": "2.1.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adatum Corporation must add the OpenSSH Server feature to a computer that runs Windows Server 2019 by using PowerShell. The computer has access to Windows Update.\n\nWhich command should you run?",
+  "choices": [
+   "Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0",
+   "Get-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0",
+   "Enable-PSRemoting -SkipNetworkProfileCheck -Force",
+   "Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Use Get-WindowsCapability to find OpenSSH capabilities and Add-WindowsCapability to install them on Windows Server 2019 and 2022.",
+  "rationale": [
+   "Incorrect: this installs the client tools used to make outbound SSH connections, not the server that accepts them. Use it on the connecting computer.",
+   "Incorrect: this only reports whether the capability is installed and changes nothing. Use it to check state before or after installation.",
+   "Incorrect: this configures WinRM based PowerShell remoting and installs no SSH component. Use it to prepare a computer for WS-Management remoting.",
+   "Correct: OpenSSH is delivered as a Windows capability on this version, and this command installs the server capability in the running operating system."
+  ],
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/system-management-components/cant-install-openssh-features"
+ },
+ {
+  "id": "2.1.3-03",
+  "obj": "2.1.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Northwind Traders configured OpenSSH Server on Server1. An administrator account that is a member of the local Administrators group must sign in with a public key. The key in the .ssh\\authorized_keys file of the profile is ignored.\n\nWhich file should contain the public key?",
+  "choices": [
+   "C:\\Windows\\System32\\OpenSSH\\authorized_keys",
+   "C:\\Users\\Administrator\\.ssh\\known_hosts",
+   "C:\\ProgramData\\ssh\\administrators_authorized_keys",
+   "C:\\ProgramData\\ssh\\sshd_config"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Standard users keep keys in their profile; administrators use administrators_authorized_keys under ProgramData with a restrictive access control list.",
+  "rationale": [
+   "Incorrect: that folder holds the OpenSSH binaries, and the server does not read user keys from it. Keys go in the profile file for standard users.",
+   "Incorrect: known_hosts stores the host keys of servers that a client has connected to. It is a client side file and grants no access to Server1.",
+   "Correct: for members of the Administrators group the default configuration reads keys from this shared file, which must be accessible only to Administrators and SYSTEM.",
+   "Incorrect: sshd_config holds the server settings, not public keys. Edit it to change authentication methods or the Match block for administrators."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/administration/openssh/openssh_keymanagement"
+ },
+ {
+  "id": "2.1.3-04",
+  "obj": "2.1.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Contoso, Ltd. wants users to get PowerShell instead of the Command Prompt when they open an SSH session to a Windows server that runs OpenSSH Server.\n\nWhat should you configure?",
+  "choices": [
+   "The AllowGroups line in the sshd_config file.",
+   "The PowerShell session configuration named Microsoft.PowerShell.",
+   "The DefaultShell string value under HKLM\\SOFTWARE\\OpenSSH.",
+   "The Subsystem powershell line in the sshd_config file."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "The default shell for Windows OpenSSH is set in the registry; the PowerShell subsystem is a separate feature for remoting over SSH.",
+  "rationale": [
+   "Incorrect: AllowGroups limits which groups can sign in. It has no effect on which shell starts. Use it to restrict SSH access.",
+   "Incorrect: session configurations control WinRM endpoints and are not read by the SSH server. Change them for WS-Management remoting.",
+   "Correct: OpenSSH on Windows reads this registry value to decide which shell to start for a session, so pointing it at PowerShell changes the default.",
+   "Incorrect: the subsystem line lets PowerShell remoting run over SSH from New-PSSession. It does not change the shell of an interactive SSH sign-in."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/administration/openssh/openssh-server-configuration"
+ },
+ {
+  "id": "2.1.3-05",
+  "obj": "2.1.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank has an on-premises server that is connected to Azure Arc. Administrators must connect to it with SSH from anywhere. The server must not have a public IP address or open inbound ports.\n\nWhat should you use?",
+  "choices": [
+   "An Azure Bastion host connected to the on-premises network.",
+   "SSH access through Azure Arc with the az ssh arc command.",
+   "A Just Enough Administration endpoint published over WinRM.",
+   "A port forwarding rule on the edge firewall to port 22."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "SSH for Arc-enabled servers works without public IP addresses or open ports, using the Connected Machine agent and a connectivity endpoint.",
+  "rationale": [
+   "Incorrect: Azure Bastion connects to virtual machines in Azure virtual networks over their private IP and needs network connectivity to the target. It suits Azure VMs.",
+   "Correct: Azure Arc provides a connectivity endpoint through which the agent relays SSH traffic, so no public address or inbound rule is needed.",
+   "Incorrect: JEA restricts what a PowerShell remoting user can do. It does not provide SSH or reach a server without network connectivity.",
+   "Incorrect: forwarding opens an inbound port on a public address, which the stem excludes. It is a traditional way to publish a service."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/ssh-arc-overview"
+ },
+ {
+  "id": "2.1.3-06",
+  "obj": "2.1.3",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Fabrikam, Inc. must load a passphrase-protected SSH private key into the authentication agent on a Windows workstation. The key pair already exists, the public key is on the server, and the ssh-agent service has its default configuration.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `Get-Service ssh-agent | Set-Service -StartupType Automatic`.",
+   "Run `ssh-add $env:USERPROFILE\\.ssh\\id_ecdsa`.",
+   "Run `Start-Service sshd`.",
+   "Run `ssh-keygen -t ecdsa` again.",
+   "Run `Start-Service ssh-agent`.",
+   "Run `ssh-add $env:USERPROFILE\\.ssh\\id_ecdsa.pub`."
+  ],
+  "answer": [
+   0,
+   4,
+   1
+  ],
+  "explanation": "The ssh-agent service is disabled by default. Change its startup type, start it, and then add the private key.",
+  "rationale": [
+   "Step 1: the agent service is disabled by default, and a disabled service cannot be started, so the startup type has to change first.",
+   "Step 3: loading the private key into the running agent asks for the passphrase and keeps the key available for later sessions.",
+   "Incorrect: sshd is the SSH server service that accepts incoming connections. The workstation only needs the agent for outbound connections.",
+   "Incorrect: the stem states the key pair exists, and a new pair would not match the public key on the server. Use it to create a first key pair.",
+   "Step 2: the agent has to be running before it can accept a private key.",
+   "Incorrect: the file with the pub extension is the public key. The agent needs the private key to sign authentication requests."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/administration/openssh/openssh_keymanagement"
+ },
+ {
+  "id": "2.1.3-07",
+  "obj": "2.1.3",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Tailspin Toys runs OpenSSH Server on Windows Server and edits sshd_config. The file contains `AllowGroups contoso\\sshadmins` and `DenyUsers contoso\\user1`. User1 is a member of sshadmins.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "User1 can sign in with SSH.",
+   "Another member of sshadmins who is not listed in DenyUsers can sign in with SSH.",
+   "A change to sshd_config takes effect without any restart of the sshd service."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The directives are processed in the order DenyUsers, AllowUsers, DenyGroups, AllowGroups, and sshd must be restarted to apply changes.",
+  "rationale": [
+   "No: DenyUsers is processed before the allow directives, so the explicit denial of User1 wins over the group membership.",
+   "Yes: AllowGroups permits members of the listed group, and no deny directive matches that account.",
+   "No: the service reads the configuration when it starts, so sshd has to be restarted after the file is changed."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/administration/openssh/openssh-server-configuration"
+ },
+ {
+  "id": "2.1.4-01",
+  "obj": "2.1.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. installed a new Server Core computer. You must enable Remote Desktop and require Network Level Authentication by using the built-in text menu.\n\nWhat should you use?",
+  "choices": [
+   "The Remote Desktop Session Host role service",
+   "SConfig, the Remote Desktop option",
+   "Server Manager, the Local Server page",
+   "The System Properties dialog box, the Remote tab"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Server Core is configured locally through SConfig, which includes enabling Remote Desktop with or without Network Level Authentication.",
+  "rationale": [
+   "Incorrect: installing that role service provides multi-user sessions with licensing and is not needed to allow administrative connections. Use it for hosting user desktops.",
+   "Correct: SConfig provides a menu option for Remote Desktop on Server Core, where you can enable it and choose whether Network Level Authentication is required.",
+   "Incorrect: Server Manager is a graphical console that is not available locally on Server Core. It can be used from another computer with a desktop experience.",
+   "Incorrect: that graphical dialog is part of the Desktop Experience and cannot be opened on Server Core. Use it on a full installation."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/administration/server-core/server-core-sconfig"
+ },
+ {
+  "id": "2.1.4-02",
+  "obj": "2.1.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adatum Corporation enabled Remote Desktop on Server1. A user named User1 is not an administrator and must be able to connect to Server1 with Remote Desktop.\n\nWhat should you do?",
+  "choices": [
+   "Install the Remote Desktop Licensing role service on Server1.",
+   "Add User1 to the Remote Desktop Users group on Server1.",
+   "Add User1 to the Remote Management Users group on Server1.",
+   "Add User1 to the local Administrators group on Server1."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Administrators can connect by default; other users need membership of Remote Desktop Users.",
+  "rationale": [
+   "Incorrect: licensing manages client access licenses for Remote Desktop Services hosts. It grants no user the right to connect.",
+   "Correct: members of this local group are allowed to sign in through Remote Desktop without receiving administrative rights.",
+   "Incorrect: that group grants access to management protocols such as WinRM and PowerShell remoting, not Remote Desktop sign-in.",
+   "Incorrect: this allows Remote Desktop but also grants full control of the server, far more than required. Use it for people who administer the server."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access"
+ },
+ {
+  "id": "2.1.4-03",
+  "obj": "2.1.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Contoso, Ltd. helpdesk staff connect with Remote Desktop to servers that might be compromised. The staff are local administrators on the servers. Their credentials must not be sent to the remote server.\n\nWhich connection option should you use?",
+  "choices": [
+   "Remote Credential Guard mode",
+   "Network Level Authentication",
+   "A Remote Desktop Gateway connection",
+   "Restricted Admin mode"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Restricted Admin is recommended for helpdesk scenarios against potentially compromised hosts because no credentials are sent. Connections to other resources use the host identity.",
+  "rationale": [
+   "Incorrect: Remote Credential Guard forwards Kerberos requests to the client, so the host can request tickets as the user during the session. It suits admins who need single sign-on.",
+   "Incorrect: Network Level Authentication authenticates the user before a session starts, but the credentials are still delegated to the host afterwards.",
+   "Incorrect: a gateway tunnels RDP over HTTPS into the network. It protects the path but does not keep credentials off the target server.",
+   "Correct: in this mode the client does not send reusable credentials to the host, and the staff qualify because the mode requires administrator membership on the target."
+  ],
+  "ref": "https://learn.microsoft.com/windows/security/identity-protection/remote-credential-guard"
+ },
+ {
+  "id": "2.1.4-04",
+  "obj": "2.1.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. administrators connect from domain-joined computers directly to domain-joined servers. During the session they must reach other network resources with their own identity without the credentials being stored on the server.\n\nWhich option should you use?",
+  "choices": [
+   "Remote Desktop through an RD Gateway server",
+   "Remote Desktop with Remote Credential Guard",
+   "Remote Desktop with Restricted Admin mode",
+   "Remote Desktop with CredSSP delegation"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Remote Credential Guard provides single sign-on and multi-hop with Kerberos and keeps the credentials on the client. It needs direct connections between domain members.",
+  "rationale": [
+   "Incorrect: Remote Credential Guard needs a direct connection, and a gateway by itself does not stop credential delegation to the target. It suits access from outside.",
+   "Correct: it redirects Kerberos requests back to the client, so the session has single sign-on to other resources as the user while the credentials stay on the client.",
+   "Incorrect: Restricted Admin connects to other resources with the identity of the remote host, not the administrator, so the identity requirement is not met.",
+   "Incorrect: standard CredSSP sends the credentials to the server, where they can be stolen if it is compromised. It is the default behaviour without protections."
+  ],
+  "ref": "https://learn.microsoft.com/windows/security/identity-protection/remote-credential-guard"
+ },
+ {
+  "id": "2.1.4-05",
+  "obj": "2.1.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Relecloud employees on the internet must connect with Remote Desktop to internal servers. The firewall allows inbound HTTPS only, and access must be controlled by connection authorization policies.\n\nWhat should you deploy?",
+  "choices": [
+   "A Remote Desktop Web Access server",
+   "A Remote Desktop Licensing server",
+   "A Remote Desktop Gateway server",
+   "A Remote Desktop Connection Broker server"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "RD Gateway with RD CAP and RD RAP policies gives external users controlled RDP access over HTTPS.",
+  "rationale": [
+   "Incorrect: RD Web Access offers a web page listing published resources. The actual RDP traffic still needs a route, typically through a gateway.",
+   "Incorrect: the licensing server issues client access licenses for session hosts and handles no user connections.",
+   "Correct: the gateway carries RDP over HTTPS on port 443 and uses connection and resource authorization policies to decide who can reach which computers.",
+   "Incorrect: the broker reconnects users to sessions and balances load in a deployment. It does not publish RDP over HTTPS to the internet."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/remote/remote-desktop-services/rds-plan-access-from-anywhere"
+ },
+ {
+  "id": "2.1.4-06",
+  "obj": "2.1.4",
+  "difficulty": "hard",
+  "type": "dragdrop",
+  "stem": "Woodgrove Bank configures remote desktop access for its servers.\n\nWhich setting should you use for each requirement? To answer, drag the appropriate settings to the correct requirements. Each setting may be used once, more than once, or not at all.",
+  "choices": [
+   "mstsc.exe /remoteGuard",
+   "mstsc.exe /RestrictedAdmin",
+   "Remote host allows delegation of nonexportable credentials",
+   "Restrict delegation of credentials to remote servers",
+   "Set time limit for active but idle sessions"
+  ],
+  "targets": [
+   "Prepare the servers to accept connections that do not send exportable credentials",
+   "Force administrator workstations to use credential protection for outgoing connections",
+   "Disconnect sessions of users who stop working for 30 minutes"
+  ],
+  "answer": [
+   2,
+   3,
+   4
+  ],
+  "rationale": [
+   "The requirement concerns what the receiving server accepts, which the host side policy controls.",
+   "The requirement concerns the connecting clients and must be enforced by policy, not chosen per connection.",
+   "An idle time limit is a session time limit setting, and neither credential option affects idle sessions."
+  ],
+  "notes": [
+   "Starts a Remote Desktop connection with Remote Credential Guard, which keeps credentials on the client and still gives single sign-on.",
+   "Starts a connection in Restricted Admin mode, which sends no credentials and requires administrator rights on the target.",
+   "Host side Group Policy setting that lets the server accept Remote Credential Guard and Restricted Admin connections.",
+   "Client side Group Policy setting that enforces Restricted Admin or Remote Credential Guard on outgoing connections.",
+   "Session time limit setting that controls how long an idle Remote Desktop session stays connected."
+  ],
+  "explanation": "Credential protection has a host side policy and a client side policy; session limits are configured separately under Remote Desktop Session Host settings.",
+  "ref": "https://learn.microsoft.com/windows/security/identity-protection/remote-credential-guard"
+ },
+ {
+  "id": "2.1.4-07",
+  "obj": "2.1.4",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Proseware, Inc. has a domain member server with the default Remote Desktop configuration for administration. The Remote Desktop Session Host role service is not installed and no Remote Desktop Services client access licenses exist.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "Two administrators can be connected with Remote Desktop at the same time.",
+   "Twenty standard users can work on the server in concurrent desktop sessions.",
+   "Remote Desktop connections use TCP port 3389 by default."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "Administrative Remote Desktop is limited to two concurrent connections; multi-user use needs RD Session Host and licensing. The default port is 3389.",
+  "rationale": [
+   "Yes: a server allows two concurrent administrative Remote Desktop connections without client access licenses.",
+   "No: more than the administrative connections requires the Remote Desktop Session Host role service together with client access licenses.",
+   "Yes: 3389 is the default listening port for the Remote Desktop Protocol."
+  ],
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/remote/troubleshoot-remote-desktop-disconnected-errors"
+ }
+]

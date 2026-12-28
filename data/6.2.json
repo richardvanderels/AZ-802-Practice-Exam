@@ -1,0 +1,722 @@
+[
+ {
+  "id": "6.2.1-01",
+  "obj": "6.2.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has an AD DS domain. Members of a global security group named Finance Admins must use longer passwords than other domain users.\n\nWhat should you create?",
+  "explanation": "A domain has one default password policy. Fine-grained password policies (Password Settings Objects) override it for specific users or global security groups; they cannot be linked to an OU.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/get-started/adac/fine-grained-password-policies",
+  "choices": [
+   "A Password Settings Object that applies to the Finance Admins group",
+   "A second password policy in a Group Policy Object linked to the domain",
+   "A Group Policy Object with a password policy linked to the Finance Admins OU",
+   "An authentication policy that applies to members of the Finance Admins group"
+  ],
+  "rationale": [
+   "Correct: a fine-grained password policy is stored as a Password Settings Object and can be applied to user objects and global security groups, so the group gets its own length requirement while other users keep the domain policy.",
+   "Incorrect: a domain has one effective account policy from GPOs, so a second domain-linked policy cannot target one group. Change the domain policy when the new length applies to every user.",
+   "Incorrect: password settings in a GPO linked to an OU affect the local accounts on computers in that OU, not domain accounts. Use it when you want stricter local account passwords on a set of servers.",
+   "Incorrect: authentication policies control Kerberos TGT lifetime and the devices an account can sign in from, not password length. Use one to restrict where privileged accounts authenticate."
+  ],
+  "answer": [
+   0
+  ]
+ },
+ {
+  "id": "6.2.1-02",
+  "obj": "6.2.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has two Password Settings Objects. PSO1 has a precedence of 10 and applies to a global group named Staff. PSO2 has a precedence of 50 and applies directly to a user named User1. User1 is a member of Staff.\n\nWhich password settings should apply to User1?",
+  "explanation": "The resultant PSO is chosen in this order: PSOs linked directly to the user (lowest precedence value), then PSOs from global groups (lowest precedence value), then the domain policy.",
+  "ref": "https://learn.microsoft.com/powershell/module/activedirectory/get-aduserresultantpasswordpolicy",
+  "choices": [
+   "The settings from PSO2",
+   "The strictest value of each setting from PSO1 and PSO2",
+   "The settings from the Default Domain Policy",
+   "The settings from PSO1"
+  ],
+  "rationale": [
+   "Correct: a PSO that is linked directly to the user object wins over any PSO that the user receives through group membership. Precedence values are compared among PSOs of the same link type, so the lower number on PSO1 does not matter here.",
+   "Incorrect: PSOs are not merged setting by setting. Exactly one PSO becomes the resultant policy, shown in msDS-ResultantPSO. Merging is how multiple GPOs with different settings behave, not PSOs.",
+   "Incorrect: the domain policy applies when no PSO reaches the user directly or through a global group. User1 has two PSOs, so the domain password policy is overridden.",
+   "Incorrect: PSO1 has the lower precedence value, which wins when the competing PSOs reach the user the same way, for example both through groups. Here PSO2 is linked directly to User1, which is evaluated first."
+  ],
+  "answer": [
+   0
+  ]
+ },
+ {
+  "id": "6.2.1-03",
+  "obj": "6.2.1",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Litware, Inc. needs a fine-grained password policy named AdminPSO for members of a global group named Tier0Admins. The policy must win over another PSO of precedence 20 that reaches the same users through a different global group.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\nNew-ADFineGrainedPasswordPolicy -Name AdminPSO -MinPasswordLength 16 -Precedence [[1]]\n[[2]] AdminPSO -Subjects Tier0Admins\n```",
+  "explanation": "Creating a PSO does not apply it. You link it to users or global groups with Add-ADFineGrainedPasswordPolicySubject, and when several group-linked PSOs compete, the lowest precedence number wins.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/get-started/adac/fine-grained-password-policies",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "30",
+     "100",
+     "10"
+    ],
+    "why": [
+     "Incorrect: 30 is higher than 20, which means a lower priority. The other PSO would remain the resultant policy. Use a higher number for broad baseline policies that others should override.",
+     "Incorrect: 100 ranks well below the PSO with precedence 20. A large value fits a fallback policy for many users, not the one that must win for administrators.",
+     "Correct: the lowest precedence value has the highest priority, so 10 beats the existing PSO with 20 when both reach a user through group membership."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Get-ADFineGrainedPasswordPolicySubject",
+     "Add-ADFineGrainedPasswordPolicySubject",
+     "Set-ADDefaultDomainPasswordPolicy"
+    ],
+    "why": [
+     "Incorrect: this lists the users and groups a PSO already applies to and changes nothing. Use it to verify the link after you create it.",
+     "Correct: this cmdlet links an existing PSO to users or global security groups, which is the step that makes AdminPSO apply to Tier0Admins.",
+     "Incorrect: this changes the domain-wide password policy for every account without a PSO and has no -Subjects parameter. Use it to raise the baseline for the whole domain."
+    ]
+   }
+  ],
+  "answer": [
+   2,
+   1
+  ]
+ },
+ {
+  "id": "6.2.2-01",
+  "obj": "6.2.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Tailspin Toys wants to block weak and company-specific passwords when users change passwords against on-premises domain controllers. The domain controllers must not communicate directly with the internet.\n\nWhich component should you install on an internet-connected member server?",
+  "explanation": "On-premises Entra Password Protection has two parts: a proxy service on a domain-joined server that talks to Microsoft Entra ID, and a DC agent on every domain controller that validates password changes against the cached policy.",
+  "ref": "https://learn.microsoft.com/entra/identity/authentication/concept-password-ban-bad-on-premises",
+  "choices": [
+   "Microsoft Entra Password Protection proxy service",
+   "Microsoft Entra Connect Sync with password writeback",
+   "Microsoft Entra Password Protection DC agent",
+   "Microsoft Entra private network connector"
+  ],
+  "rationale": [
+   "Correct: the proxy service forwards password policy download requests from the DC agents to Microsoft Entra ID, so domain controllers never need direct internet access.",
+   "Incorrect: writeback sends cloud-initiated password resets back to AD DS. It does not deliver the banned password list to domain controllers. Use it for self-service password reset in hybrid environments.",
+   "Incorrect: the DC agent contains the password filter and belongs on each domain controller. On a member server it stays inactive, so it cannot validate passwords or relay policy.",
+   "Incorrect: the connector publishes internal web applications to external users. It plays no part in password validation. Use it when users need remote access to an on-premises web app."
+  ],
+  "answer": [
+   0
+  ]
+ },
+ {
+  "id": "6.2.2-02",
+  "obj": "6.2.2",
+  "difficulty": "medium",
+  "type": "order",
+  "stem": "Woodgrove Bank wants to deploy Microsoft Entra Password Protection to an AD DS forest. The proxy server is a domain-joined member server.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "explanation": "Deployment order is proxy software, proxy registration, forest registration, then DC agents with a restart. No schema changes or new inbound ports on domain controllers are needed.",
+  "ref": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+  "choices": [
+   "Run `Register-AzureADPasswordProtectionForest` to register the forest.",
+   "Extend the AD DS schema by using `adprep /forestprep`.",
+   "Install the DC agent on the domain controllers and restart them.",
+   "Run `Register-AzureADPasswordProtectionProxy` on the member server.",
+   "Run `Register-AzureADPasswordProtectionForest` on each domain controller.",
+   "Install the proxy service on the member server."
+  ],
+  "rationale": [
+   "Step 3: the forest is registered once with the same tenant, from a registered proxy server. It is what allows DC agents to obtain the policy for this forest.",
+   "Incorrect: Entra Password Protection needs no schema changes; it uses existing container and serviceConnectionPoint classes. Run adprep before adding a domain controller with a newer Windows Server version.",
+   "Step 4: the agents find the registered proxy and download the policy. The restart is required because password filter DLLs load during startup.",
+   "Step 2: the running proxy has no credentials to reach Microsoft Entra ID until it is registered with the tenant. The cmdlet exists after the proxy software is installed.",
+   "Incorrect: forest registration is a single operation for the whole forest and is run from a proxy server. Domain controllers need the DC agent, not a registration step.",
+   "Step 1: the proxy setup package provides the service and the AzureADPasswordProtection PowerShell module that the registration cmdlets come from."
+  ],
+  "answer": [
+   5,
+   3,
+   0,
+   2
+  ]
+ },
+ {
+  "id": "6.2.2-03",
+  "obj": "6.2.2",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Relecloud deployed Microsoft Entra Password Protection DC agents to two of the four domain controllers in its only domain. The proxy and forest are registered, and the mode is set to Audit.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "explanation": "The DC agent validates locally with a cached policy. Audit mode logs violations without blocking, partial deployment leaves gaps, and a missing policy fails open.",
+  "ref": "https://learn.microsoft.com/entra/identity/authentication/concept-password-ban-bad-on-premises",
+  "choices": [
+   "A user who sets a banned password on a domain controller that has the DC agent can still complete the change.",
+   "Password changes processed by the two domain controllers without the DC agent are checked through the other two domain controllers.",
+   "If a domain controller has an agent but no locally available password policy, it accepts the password."
+  ],
+  "rationale": [
+   "Yes: in audit mode the agent evaluates the password and writes event log entries for violations, but the change is processed. Switch to Enforced mode to reject such passwords.",
+   "No: an agent validates the password changes that are sent to its own domain controller. Clients choose the DC, so enforcement is consistent when every DC has the agent.",
+   "Yes: without a downloaded policy the DC agent automatically accepts the password and logs a warning, so monitor the agent event log after deployment."
+  ],
+  "answer": [
+   0,
+   2
+  ]
+ },
+ {
+  "id": "6.2.3-01",
+  "obj": "6.2.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adatum Corporation wants to prevent its domain administrator accounts from authenticating by using NTLM and from using DES or RC4 during Kerberos preauthentication, with no per-account settings.\n\nWhich group should you add the accounts to?",
+  "explanation": "Protected Users applies nonconfigurable protections on supported devices and domain controllers: no NTLM, no DES or RC4, no delegation, no cached offline sign-in and a four-hour TGT.",
+  "ref": "https://learn.microsoft.com/windows-server/security/credentials-protection-and-management/protected-users-security-group",
+  "choices": [
+   "Allowed RODC Password Replication Group",
+   "Denied RODC Password Replication Group",
+   "Protected Users",
+   "Cryptographic Operators"
+  ],
+  "rationale": [
+   "Incorrect: membership lets passwords be cached on read-only domain controllers, which increases exposure. Use it for branch users who must sign in when the WAN link is down.",
+   "Incorrect: this group stops the passwords of its members from being cached on read-only domain controllers. It does not change which protocols the accounts can use. Domain Admins are already covered by it.",
+   "Correct: members of Protected Users cannot authenticate with NTLM, do not use DES or RC4 in Kerberos preauthentication, and cannot be delegated. These protections apply automatically with membership.",
+   "Incorrect: this built-in group lets members perform cryptographic configuration on computers, such as certain firewall IPsec settings. It has no effect on the authentication protocol of the account."
+  ],
+  "answer": [
+   2
+  ]
+ },
+ {
+  "id": "6.2.3-02",
+  "obj": "6.2.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Northwind Traders adds the account of a field engineer to the Protected Users group. The engineer signs in to a domain-joined laptop while traveling without a connection to a domain controller. The sign-in fails.\n\nWhat should you identify as the cause?",
+  "explanation": "Protected Users removes cached credentials, so members need line of sight to a domain controller to sign in. Keep mobile users who must work offline out of the group, or give them a separate unprivileged account.",
+  "ref": "https://learn.microsoft.com/windows-server/security/credentials-protection-and-management/protected-users-security-group",
+  "choices": [
+   "The Kerberos TGT of the account expired after four hours",
+   "The account can no longer be delegated by a front-end service",
+   "The account is not allowed to use RC4 during preauthentication",
+   "Windows does not create a cached sign-in verifier for the account"
+  ],
+  "rationale": [
+   "Incorrect: the four-hour limit means the user must reauthenticate to a domain controller for new tickets. The failing feature here is offline sign-in, which depends on a cached verifier that was not created.",
+   "Incorrect: the delegation block affects services that try to impersonate the user against back-end servers. It has no influence on interactive sign-in at a disconnected laptop.",
+   "Incorrect: the RC4 restriction affects preauthentication with a domain controller. No domain controller is reachable in this scenario, so no preauthentication takes place.",
+   "Correct: for Protected Users members Windows does not keep a cached verifier at sign-in or unlock, so offline sign-in is not supported on the laptop."
+  ],
+  "answer": [
+   3
+  ]
+ },
+ {
+  "id": "6.2.3-03",
+  "obj": "6.2.3",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Proseware, Inc. plans to add privileged identities to the Protected Users group. The identities include administrator accounts, a service account that runs a SQL Server service, the computer account of an application server, and a help desk account that signs in to a web application that uses Kerberos delegation.\n\nWhich two statements should guide the design? Each correct answer presents part of the solution.",
+  "explanation": "Protected Users is meant for user accounts. Service and computer accounts should stay out, and any solution that relies on delegating a member will break.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/how-to-configure-protected-accounts",
+  "choices": [
+   "Expect the delegated access of the help desk account to stop working",
+   "Raise the TGT lifetime of members by editing the domain Kerberos policy",
+   "Leave the service account and the computer account out of the group",
+   "Add the computer account so that the server rejects inbound NTLM",
+   "Enable reversible encryption so that members can fall back to digest"
+  ],
+  "rationale": [
+   "Correct: members of Protected Users cannot be delegated by using constrained or unconstrained delegation, so the web application can no longer impersonate that account to back-end services.",
+   "Incorrect: the group overrides the domain Kerberos policy with a 240-minute limit. To use a different lifetime, configure an authentication policy; the domain policy affects non-members.",
+   "Correct: the group offers no local protection for service or computer accounts, and authentication for them fails after they are added. Protect them by other means, such as authentication policies.",
+   "Incorrect: computer accounts should not be members, and membership does not make a server refuse NTLM from clients. Restrict NTLM policy settings are the way to block incoming NTLM on a server.",
+   "Incorrect: Protected Users blocks Digest credential caching, and reversible encryption weakens password storage. It exists for applications that need the plaintext password, not for this group."
+  ],
+  "answer": [
+   0,
+   2
+  ]
+ },
+ {
+  "id": "6.2.4-01",
+  "obj": "6.2.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Alpine Ski House is deploying new domain controllers. You need to minimize the attack surface of the operating system, and administrators will manage the servers remotely from secure workstations.\n\nWhich installation option should you use?",
+  "explanation": "Microsoft recommends the Server Core installation option for domain controllers, combined with remote administration from privileged access workstations or secure administrative hosts.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack",
+  "choices": [
+   "Nano Server container image",
+   "Server Core",
+   "Windows Server Essentials edition",
+   "Server with Desktop Experience"
+  ],
+  "rationale": [
+   "Incorrect: Nano Server is used as a container base image and cannot host the AD DS role. Use it to run lightweight containerized applications.",
+   "Correct: Server Core omits most graphical components, which reduces the attack surface and the number of required updates. It suits domain controllers that are administered remotely.",
+   "Incorrect: Essentials is an edition for small businesses, not an installation option that reduces components. It fits a small office with a single server, not a hardening requirement.",
+   "Incorrect: this option installs the full graphical shell and more components, which enlarges the attack surface. Choose it when a server application requires a local graphical interface."
+  ],
+  "answer": [
+   1
+  ]
+ },
+ {
+  "id": "6.2.4-02",
+  "obj": "6.2.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Trey Research needs a domain controller in a branch office where the server cannot be physically secured. If the server is stolen, the number of account passwords stored on it must be as small as possible, and branch users must still authenticate locally.\n\nWhat should you deploy?",
+  "explanation": "RODCs are intended for locations with weak physical security. The password replication policy decides which credentials are cached; privileged accounts are denied by default.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-",
+  "choices": [
+   "A read-only domain controller with the branch users in the Denied list",
+   "A writable domain controller in a separate Active Directory site",
+   "A read-only domain controller with a password replication policy for branch users",
+   "A writable domain controller that has the global catalog role removed"
+  ],
+  "rationale": [
+   "Incorrect: denied accounts are not cached, so branch users would be forwarded to a writable DC and could not sign in during a WAN outage. Use the Denied list for privileged accounts.",
+   "Incorrect: a site controls replication and client location but not what is stored. The server still holds every domain credential. Create sites when you need to direct branch clients to a nearby DC.",
+   "Correct: an RODC caches the passwords that its password replication policy allows, so a stolen server exposes a limited set of accounts while branch users can still be authenticated locally.",
+   "Incorrect: a writable DC holds the password hashes of every account in the domain whether or not it is a global catalog. Removing the role reduces forest data, not domain credential exposure."
+  ],
+  "answer": [
+   2
+  ]
+ },
+ {
+  "id": "6.2.4-03",
+  "obj": "6.2.4",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Wide World Importers is hardening virtual and physical domain controllers running Windows Server 2025. An auditor requires protection against stolen disks and against web-borne malware on the domain controllers. The solution must follow Microsoft recommendations.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "explanation": "Domain controller hardening combines physical protection (BitLocker, TPM, separate hosts) with a reduced network and software surface (Server Core, no browsing, no internet access).",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack",
+  "choices": [
+   "Place the domain controllers on shared hosts with tenant virtual machines",
+   "Encrypt the domain controller volumes by using BitLocker with a TPM",
+   "Block outbound internet connections from the domain controllers",
+   "Install a current web browser on the domain controllers",
+   "Enable Credential Guard on each of the domain controllers"
+  ],
+  "rationale": [
+   "Incorrect: virtual DCs should run on hosts separate from less trusted VMs, or be protected with shielded VMs, because host administrators can access guest disks.",
+   "Correct: BitLocker protects the directory database when disks or virtual disk copies are removed, and a physical or virtual TPM holds the key material for startup.",
+   "Correct: perimeter firewall rules that block domain controllers from reaching the internet, together with a ban on web browsers on DCs, remove the main path for web-borne malware.",
+   "Incorrect: browsing from a domain controller is the risk the auditor wants removed. Keep browsers off DCs and perform downloads on a separate administrative host.",
+   "Incorrect: enabling Credential Guard on domain controllers is not recommended; it adds no protection to the directory database and can cause compatibility issues. It is meant for member servers and clients."
+  ],
+  "answer": [
+   1,
+   2
+  ]
+ },
+ {
+  "id": "6.2.5-01",
+  "obj": "6.2.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. requires that Remote Desktop connections to domain controllers come from two jump servers and from a specific administrators group. The configuration must be reapplied if someone changes it locally.\n\nWhat should you configure?",
+  "explanation": "Restrict RDP to domain controllers with user rights assignments plus Windows Firewall rules, delivered by GPOs linked to every domain controller OU so that refresh corrects drift.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack",
+  "choices": [
+   "A fine-grained password policy for the administrators group",
+   "A GPO on the jump servers with Restricted Groups and firewall rules",
+   "A GPO on the Domain Controllers OU with user rights and firewall rules",
+   "Local Security Policy and local firewall rules on each domain controller"
+  ],
+  "rationale": [
+   "Incorrect: a PSO sets password and lockout rules for users and global groups. It cannot restrict which computers may open a Remote Desktop session to a domain controller.",
+   "Incorrect: settings on the jump servers control those servers, not who can connect to the domain controllers. Use this to control who can use the jump servers themselves.",
+   "Correct: a GPO linked to the Domain Controllers OU can limit the Remote Desktop logon right to the administrators group and limit the RDP firewall rule to the jump servers, and policy refresh restores it.",
+   "Incorrect: local settings achieve the restriction once but are not enforced or reapplied centrally. It suits a standalone server that does not receive Group Policy."
+  ],
+  "answer": [
+   2
+  ]
+ },
+ {
+  "id": "6.2.5-02",
+  "obj": "6.2.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. discovers that members of the Print Operators group can sign in at the console of domain controllers. Print Operators must keep managing printers on member print servers, and the console of domain controllers must be limited to administrators.\n\nWhat should you do?",
+  "explanation": "Several built-in operator groups, including Account Operators and Print Operators, can sign in locally to domain controllers by default. Control this with user rights assignment on the Domain Controllers OU.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups",
+  "choices": [
+   "Delete the built-in Print Operators group from the Builtin container",
+   "Add the Print Operators group to the Protected Users group",
+   "Edit the Allow log on through Remote Desktop Services right for that GPO",
+   "Edit the Allow log on locally user right in a GPO for domain controllers"
+  ],
+  "rationale": [
+   "Incorrect: built-in groups such as Print Operators cannot be deleted or renamed. Keeping the group empty is an option, but the requirement is solved through user rights.",
+   "Incorrect: Protected Users changes authentication protocols and credential caching for accounts; it does not remove logon rights. Use it to protect privileged user accounts against credential theft.",
+   "Incorrect: that right governs Remote Desktop sessions, while the problem is console sign-in. Change it when the group can connect to domain controllers over RDP.",
+   "Correct: on domain controllers Print Operators hold Allow log on locally by default. Redefining that right for the Domain Controllers OU removes their console access without touching member print servers."
+  ],
+  "answer": [
+   3
+  ]
+ },
+ {
+  "id": "6.2.5-03",
+  "obj": "6.2.5",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Woodgrove Bank requires that accounts of domain administrators can obtain Kerberos tickets only when they sign in from designated privileged access workstations. The domain functional level is Windows Server 2016, and Kerberos armoring can be enabled on domain controllers and workstations.\n\nWhat should you configure?",
+  "explanation": "Authentication policies (and silos) let domain controllers enforce which devices may request tickets for an account. Restrictions by device require Kerberos armoring.",
+  "ref": "https://learn.microsoft.com/windows-server/security/credentials-protection-and-management/authentication-policies-and-authentication-policy-silos",
+  "choices": [
+   "A Deny log on locally right for administrators on each workstation",
+   "The Log On To list of each account with the workstation names",
+   "Membership of the administrators in the Protected Users group alone",
+   "An authentication policy with device conditions for user sign-in"
+  ],
+  "rationale": [
+   "Incorrect: user rights are enforced by the target computer and have to be present on every other device; the KDC still issues tickets elsewhere. They help contain where credentials are typed, not ticket issuance.",
+   "Incorrect: the workstation list in account properties is a basic name-based restriction and is not evaluated as a Kerberos device condition. Use it for simple limits on ordinary accounts.",
+   "Incorrect: Protected Users hardens protocols and ticket lifetime but places no condition on the source device. It is a useful addition to, not a replacement for, an authentication policy.",
+   "Correct: an authentication policy, assigned directly or through a silo, can require that the signing-in device meets access control conditions. With armoring the KDC verifies the device and refuses other computers."
+  ],
+  "answer": [
+   3
+  ]
+ },
+ {
+  "id": "6.2.6-01",
+  "obj": "6.2.6",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. has an executive account that must not be impersonated by services that are trusted for Kerberos delegation. The account must otherwise sign in as it does today.\n\nWhich account option should you enable?",
+  "explanation": "The sensitive-account flag blocks constrained and unconstrained delegation of that identity. It is recommended for privileged accounts that do not need to be delegated.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/useraccountcontrol-manipulate-account-properties",
+  "choices": [
+   "Do not require Kerberos preauthentication",
+   "Smart card is required for interactive logon",
+   "Account is sensitive and cannot be delegated",
+   "Store password using reversible encryption"
+  ],
+  "rationale": [
+   "Incorrect: this removes a safeguard and exposes the account to offline password guessing against the KDC response. It has nothing to do with delegation and should stay disabled.",
+   "Incorrect: this changes how the user signs in by requiring a smart card. It does not stop a delegation-trusted service from impersonating the account.",
+   "Correct: this option sets the NOT_DELEGATED flag, so the security context of the account is not delegated to a service, while normal sign-in and permissions stay the same.",
+   "Incorrect: this stores the password so that it can be recovered and is needed by a few legacy protocols. It weakens the account and does not influence delegation."
+  ],
+  "answer": [
+   2
+  ]
+ },
+ {
+  "id": "6.2.6-02",
+  "obj": "6.2.6",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "A security review at Tailspin Toys finds that the account svcReport does not require Kerberos preauthentication. A second account, User1, must be marked so that it cannot be delegated.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\nSet-ADAccountControl -Identity svcReport [[1]]\nSet-ADAccountControl -Identity User1 [[2]]\n```",
+  "explanation": "Set-ADAccountControl changes userAccountControl flags. Flags about delegating others (TrustedForDelegation) differ from the flag that protects an account from being delegated (AccountNotDelegated).",
+  "ref": "https://learn.microsoft.com/powershell/module/activedirectory/set-adaccountcontrol",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-DoesNotRequirePreAuth $true",
+     "-PasswordNotRequired $false",
+     "-DoesNotRequirePreAuth $false"
+    ],
+    "why": [
+     "Incorrect: true keeps preauthentication switched off, which is the finding of the review. It would be used for a legacy client that cannot send preauthentication data.",
+     "Incorrect: this clears the flag that allows a blank password. It is worth fixing when present, but it does not turn Kerberos preauthentication back on.",
+     "Correct: setting the value to false clears the flag, so the KDC again requires preauthentication before it returns data encrypted with the account key."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-AccountNotDelegated $true",
+     "-TrustedForDelegation $false",
+     "-TrustedToAuthForDelegation $false"
+    ],
+    "why": [
+     "Correct: this sets the Account is sensitive and cannot be delegated option for User1.",
+     "Incorrect: this stops User1 from acting as a service that receives delegated credentials of others. It does not protect User1 from being delegated.",
+     "Incorrect: this controls protocol transition for an account that runs a service. Other services could still delegate the identity of User1."
+    ]
+   }
+  ],
+  "answer": [
+   2,
+   0
+  ]
+ },
+ {
+  "id": "6.2.6-03",
+  "obj": "6.2.6",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Adatum Corporation enables Smart card is required for interactive logon on privileged accounts. A penetration tester still accesses a file share with one of the accounts by using a password that a delegated help desk operator set. You must limit what such an account can do on member servers.\n\nWhat should you do?",
+  "explanation": "Smart card required randomizes the password but does not prevent a later reset followed by network logons. Pair it with deny logon rights scoped to workstation and member server OUs, plus auditing.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/security-best-practices/implementing-least-privilege-administrative-models",
+  "choices": [
+   "Require a longer password through a fine-grained password policy",
+   "Deny network, batch, service and Remote Desktop logon rights by GPO",
+   "Link the deny user rights in a GPO at the domain level for the accounts",
+   "Clear the smart card flag and set it again to randomize the password"
+  ],
+  "rationale": [
+   "Incorrect: a longer minimum length still lets the operator set a compliant password that the operator knows. A PSO addresses guessing attacks, not deliberate resets.",
+   "Correct: the smart card flag does not stop someone with reset permission from setting a known password and using it for non-interactive logons. Deny user rights on member servers and workstations limit that use.",
+   "Incorrect: a domain-level link also hits domain controllers and can make the built-in Administrator unusable during recovery. Link such restrictions to workstation and member server OUs.",
+   "Incorrect: this produces a new random password once, but an operator with reset permission can overwrite it again. Use it to discard a password that is known to be exposed."
+  ],
+  "answer": [
+   1
+  ]
+ },
+ {
+  "id": "6.2.7-01",
+  "obj": "6.2.7",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Northwind Traders has a forest with three domains. You need to apply Microsoft recommendations to the membership of the Enterprise Admins group for daily operations.\n\nWhat should you do?",
+  "explanation": "Highly privileged groups should be empty in daily operation and populated just for the duration of a task, with auditing of changes to their membership.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/security-best-practices/appendix-e--securing-enterprise-admins-groups-in-active-directory",
+  "choices": [
+   "Remove the group from the Administrators group of every domain",
+   "Keep the group free of day-to-day user accounts and add members temporarily",
+   "Add the daily administrator accounts of each domain to the group",
+   "Convert the group to a domain local group in the forest root domain"
+  ],
+  "rationale": [
+   "Incorrect: the default nesting should stay, because forest recovery can require Enterprise Admins rights. Secure the group by emptying it, not by breaking its nesting.",
+   "Correct: Enterprise Admins should have no daily members, apart from the secured root domain Administrator account. Add an account for a specific task and remove it afterwards.",
+   "Incorrect: this gives forest-wide rights to accounts that are used every day and widens the damage of one stolen credential. Delegate the needed permissions on OUs instead.",
+   "Incorrect: Enterprise Admins is a built-in universal group whose scope is part of how it works forest-wide, and changing it does not limit daily use."
+  ],
+  "answer": [
+   1
+  ]
+ },
+ {
+  "id": "6.2.7-02",
+  "obj": "6.2.7",
+  "difficulty": "medium",
+  "type": "yesno",
+  "stem": "Relecloud removes User1 from the Domain Admins group. The account of User1 is in an OU on which the help desk has a delegated permission to reset passwords.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "explanation": "AdminSDHolder and SDProp protect members of privileged groups. Removing membership does not undo adminCount or the disabled inheritance.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory",
+  "choices": [
+   "While User1 was a member, the permissions on the account were periodically reset to match the AdminSDHolder object.",
+   "After the removal, the account automatically inherits the help desk permission again.",
+   "Moving the account to another OU while User1 was a member would have changed its effective delegated permissions."
+  ],
+  "rationale": [
+   "Yes: members of protected groups get their security descriptor overwritten by the SDProp process, which runs on the PDC emulator every 60 minutes by default.",
+   "No: adminCount stays 1 and inheritance stays disabled after removal. You must re-enable inheritance and clear the attribute so that delegated OU permissions apply.",
+   "No: protected accounts have inheritance disabled, so a new parent OU does not pass permissions to them. Their access control list follows AdminSDHolder."
+  ],
+  "answer": [
+   0
+  ]
+ },
+ {
+  "id": "6.2.7-03",
+  "obj": "6.2.7",
+  "difficulty": "hard",
+  "type": "dragdrop",
+  "stem": "Proseware, Inc. is securing privileged access in its forest.\n\nWhich control should you use for each requirement? To answer, drag the appropriate controls to the correct requirements. Each control may be used once, more than once, or not at all.",
+  "explanation": "Each built-in privileged group is secured differently: keep it empty, grant membership for the task, block its credentials on lower tiers, and remember that protected objects follow AdminSDHolder rather than OU inheritance.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory",
+  "choices": [
+   "AdminSDHolder object permissions",
+   "Deny log on user rights in a GPO",
+   "Delegation of Control Wizard on an OU",
+   "Temporary membership in Schema Admins",
+   "Membership in Account Operators"
+  ],
+  "notes": [
+   "The template access control list that SDProp copies onto protected accounts and groups. Change it when a delegated account must manage members of a protected group.",
+   "User rights such as Deny log on locally or through Remote Desktop Services. Link them to workstation and member server OUs to stop privileged credentials from being used there.",
+   "Grants permissions on the objects under an OU. Protected accounts do not inherit these permissions, so it suits administration of ordinary users and computers.",
+   "Add an account to Schema Admins for the duration of a schema change and remove it afterwards, so that no one holds schema rights day to day.",
+   "A built-in operator group that can manage most accounts and groups and can sign in to domain controllers. It grants far more than a specific task usually needs."
+  ],
+  "targets": [
+   "Domain administrator credentials must not be usable to sign in to member servers",
+   "A dedicated account must be able to change the membership of a protected group without joining it",
+   "A planned application installation must extend the schema"
+  ],
+  "answer": [
+   1,
+   0,
+   3
+  ],
+  "rationale": [
+   "Deny log on rights on member servers stop Domain Admins credentials from being exposed there, even though the group is in the local Administrators group.",
+   "Permissions set directly on a protected group are overwritten by SDProp, so the grant has to be made on AdminSDHolder.",
+   "Schema Admins rights are needed for the change, and temporary membership keeps the group empty the rest of the time."
+  ]
+ },
+ {
+  "id": "6.2.8-01",
+  "obj": "6.2.8",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Alpine Ski House needs help desk technicians to reset passwords for users in an OU named Sales. The technicians must not receive other administrative permissions.\n\nWhat should you do?",
+  "explanation": "Delegate at the narrowest container that holds the objects, to a group rather than to individuals. The wizard covers common tasks such as password resets.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/delegation-control-wizard",
+  "choices": [
+   "Run the Delegation of Control Wizard on the Sales OU for a help desk group",
+   "Add the help desk group to the Domain Admins group for the domain",
+   "Run the Delegation of Control Wizard on the domain for a help desk group",
+   "Add the help desk group to the Account Operators built-in group"
+  ],
+  "rationale": [
+   "Correct: the wizard grants the Reset user passwords and force password change at next logon task to a group on just that OU and the objects under it.",
+   "Incorrect: Domain Admins has full control of the domain and local administrator rights on members. It suits build and recovery tasks, not password resets.",
+   "Incorrect: delegating at the domain level applies the permission to users in every OU, which is wider than the Sales OU that the requirement names.",
+   "Incorrect: Account Operators can create, modify and delete most accounts and groups across the domain and can sign in to domain controllers. That is far more than password resets in one OU."
+  ],
+  "answer": [
+   0
+  ]
+ },
+ {
+  "id": "6.2.8-02",
+  "obj": "6.2.8",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Contoso, Ltd. delegates the management of user accounts in an OU named Branch to a group named BranchHR. BranchHR reports that it can manage users in Branch but not one particular user in that OU, who was formerly a member of Server Operators.\n\nWhat should you do?",
+  "explanation": "Delegated OU permissions flow through inheritance. Objects that were members of protected groups keep inheritance disabled until you fix them.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface",
+  "choices": [
+   "Re-enable permission inheritance on the user object and clear adminCount",
+   "Run the Delegation of Control Wizard on the Branch OU a second time",
+   "Add BranchHR to the access control list of the AdminSDHolder object",
+   "Force Active Directory replication from the PDC emulator to other DCs"
+  ],
+  "rationale": [
+   "Correct: a formerly protected account keeps adminCount set to 1 and inheritance disabled, so the OU delegation does not reach it. Restoring inheritance makes the delegated permissions apply.",
+   "Incorrect: the delegation on the OU already works for other users. Adding it again changes nothing for an object that does not inherit from its parent.",
+   "Incorrect: this grants BranchHR rights over every protected administrator account and group, and it does not affect an account that is no longer protected.",
+   "Incorrect: the permissions are correct and consistent; the object simply blocks inheritance. Force replication when a recent change is missing on some domain controllers."
+  ],
+  "answer": [
+   0
+  ]
+ },
+ {
+  "id": "6.2.8-03",
+  "obj": "6.2.8",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Litware, Inc. wants a regional IT group to join computers, reset passwords and link GPOs for its own region. The group must not gain control of domain controllers or of objects of other regions, and future sub-units of the region must be covered without extra steps.\n\nWhat should you do?",
+  "explanation": "OU design comes first from delegation needs: place a unit's objects in its own OU subtree and delegate there so that inheritance covers future child OUs.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/delegating-administration-by-using-ou-objects",
+  "choices": [
+   "Delegate the three tasks on the domain object to the regional IT group",
+   "Create a regional OU tree and delegate tasks on its top OU to the group",
+   "Keep the accounts in the default Users and Computers containers",
+   "Create an AD DS site for the region and delegate control on the site"
+  ],
+  "rationale": [
+   "Incorrect: a domain-level delegation reaches every region and also inherits to the Domain Controllers OU. Use it for a team that serves the whole domain.",
+   "Correct: permissions delegated on the regional OU are inherited by child OUs that are created later, and objects outside the subtree, including the default Domain Controllers OU, are unaffected.",
+   "Incorrect: default containers cannot have GPOs linked to them and should stay under service administrator control. Create OUs when you need to delegate or apply policy.",
+   "Incorrect: sites describe network topology for replication and client location; user and computer accounts are not contained in them, so passwords and joins cannot be scoped that way."
+  ],
+  "answer": [
+   1
+  ]
+ },
+ {
+  "id": "6.2.9-01",
+  "obj": "6.2.9",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. needs domain controllers to refuse LM and NTLMv1 responses and accept NTLMv2.\n\nWhich security option should you configure?",
+  "explanation": "The LAN Manager authentication level determines which challenge/response variants clients send and domain controllers accept. Level 5 accepts NTLMv2 and refuses LM and NTLM.",
+  "ref": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-localpoliciessecurityoptions",
+  "choices": [
+   "Network security: LAN Manager authentication level",
+   "Network security: LDAP client signing requirements",
+   "Network security: Configure encryption types allowed for Kerberos",
+   "Domain controller: LDAP server signing requirements"
+  ],
+  "rationale": [
+   "Correct: the value Send NTLMv2 response only. Refuse LM and NTLM makes domain controllers accept NTLMv2 and reject the older LM and NTLM responses.",
+   "Incorrect: this is the client side of LDAP signing and determines what the computer requests when it binds to a directory server. It does not affect NTLM responses.",
+   "Incorrect: this selects Kerberos encryption types such as AES or RC4. NTLM is a different protocol and is controlled through the LAN Manager and Restrict NTLM settings.",
+   "Incorrect: this controls whether LDAP binds must be signed. It protects directory traffic against tampering but does not select the NTLM version that is accepted."
+  ],
+  "answer": [
+   0
+  ]
+ },
+ {
+  "id": "6.2.9-02",
+  "obj": "6.2.9",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Trey Research plans to block NTLM for domain accounts on a file server. Before blocking anything, you must find out which clients and accounts would be affected.\n\nWhat should you configure first?",
+  "explanation": "Reduce NTLM in two stages: audit to discover dependencies, then deny with exceptions. Incoming and outgoing NTLM have separate settings.",
+  "ref": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-localpoliciessecurityoptions",
+  "choices": [
+   "Restrict NTLM: Add remote server exceptions for NTLM authentication",
+   "Restrict NTLM: Outgoing NTLM traffic to remote servers set to Deny all",
+   "Restrict NTLM: Incoming NTLM traffic set to Deny all domain accounts",
+   "Restrict NTLM: Audit Incoming NTLM Traffic for domain accounts"
+  ],
+  "rationale": [
+   "Incorrect: exception lists name remote servers that clients may still reach with NTLM once outgoing NTLM is restricted. It discovers nothing about incoming usage.",
+   "Incorrect: this controls NTLM that the file server sends to other servers, not the clients that connect to it, and it blocks instead of auditing.",
+   "Incorrect: this blocks immediately and causes failures for clients that still depend on NTLM. It is the step after auditing shows that the impact is acceptable.",
+   "Correct: audit mode logs events for requests that the matching deny setting would block, without blocking them. Review the NTLM operational log before you enforce."
+  ],
+  "answer": [
+   3
+  ]
+ },
+ {
+  "id": "6.2.9-03",
+  "obj": "6.2.9",
+  "difficulty": "hard",
+  "type": "dragdrop",
+  "stem": "Woodgrove Bank is hardening authentication against its domain controllers.\n\nWhich action should you take for each finding? To answer, drag the appropriate actions to the correct findings. Each action may be used once, more than once, or not at all.",
+  "explanation": "Protocol hardening follows discovery: find the dependency, fix it (keys, client settings), then enforce signing and channel binding.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/ldap-signing",
+  "choices": [
+   "Reset the account password",
+   "Require LDAP server signing",
+   "Set LDAP channel binding to Always",
+   "Enable diagnostic logging for event 2889",
+   "Enable Use Kerberos DES encryption types"
+  ],
+  "notes": [
+   "Generates new password-derived keys, including AES keys, for an account whose password was set before AES keys were created for it.",
+   "Domain controllers reject unsigned SASL binds and clear-text simple binds. Use it after you have identified clients that bind without signing.",
+   "Domain controllers require a channel binding token on applicable TLS and SASL connections, which counters relaying of authentication.",
+   "Set the LDAP Interface Events diagnostic level to 2 to log the IP address and identity of each client that makes an unsigned bind.",
+   "Restricts an account to the obsolete DES algorithm. It weakens security and is relevant for a legacy system that supports nothing newer."
+  ],
+  "targets": [
+   "An old user account receives RC4 tickets because it has no AES keys",
+   "Event 2887 reports unsigned binds, and you need to know which clients send them",
+   "LDAPS clients must prove that their authentication belongs to the same TLS channel"
+  ],
+  "answer": [
+   0,
+   3,
+   2
+  ],
+  "rationale": [
+   "AES keys are derived when the password is set, so changing the password gives the account AES keys.",
+   "Event 2887 is a daily count. Event 2889 identifies each client, which is needed before you enforce signing.",
+   "Channel binding ties the authentication to the TLS session. Signing does not provide this for TLS connections."
+  ]
+ }
+]

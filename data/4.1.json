@@ -1,0 +1,908 @@
+[
+ {
+  "id": "4.1.1-01",
+  "obj": "4.1.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has a forest with three domains. All domain controllers run the DNS Server role. An Active Directory-integrated zone named apps.contoso.com is hosted in one domain.\n\nDNS servers on domain controllers in every domain of the forest must hold a copy of the zone. Which replication scope should you configure?",
+  "explanation": "AD DS creates a ForestDnsZones partition and one DomainDnsZones partition per domain. The replication scope of an Active Directory-integrated zone decides which of these partitions, and therefore which DNS servers, hold the data.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/active-directory-integrated-dns-zones",
+  "choices": [
+   "Legacy",
+   "Domain",
+   "Custom, using an application partition enrolled by the DNS servers of one domain",
+   "Forest"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: The Legacy scope replicates the zone to all domain controllers in one domain for compatibility with Windows 2000, including ones without DNS, and it does not cross domains. Use it only for very old domain controllers.",
+   "Incorrect: The Domain scope stores the zone in DomainDnsZones, so only DNS servers on domain controllers of one domain receive it. It is the right choice when the namespace is used within that single domain.",
+   "Incorrect: A custom partition replicates to the domain controllers that you enlist in it. Enlisting only one domain leaves the other domains without a copy. Use it when you want a hand-picked subset of domain controllers.",
+   "Correct: The Forest scope stores the zone in the ForestDnsZones application partition, which replicates to every domain controller in the forest that runs the DNS Server service, which meets the requirement for all three domains."
+  ]
+ },
+ {
+  "id": "4.1.1-02",
+  "obj": "4.1.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. hosts a zone named corp.fabrikam.com in a zone file on a domain controller that runs the DNS Server role. You must ensure that only authenticated computers can register and change records dynamically.\n\nWhat should you do first?",
+  "explanation": "A file-backed primary zone can accept no updates or both nonsecure and secure updates. The Secure only setting needs an Active Directory-integrated zone, where each record has an access control list and an owner.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/networking/configure-dns-dynamic-updates-windows-server-2003",
+  "choices": [
+   "Configure aging and scavenging on the zone",
+   "Restrict zone transfers to listed name servers",
+   "Store the zone in Active Directory",
+   "Enable DNSSEC signing for the zone"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: Aging and scavenging remove stale dynamic records based on timestamps. They do not authenticate the sender of an update. Use them to clean up records of computers that no longer exist.",
+   "Incorrect: Zone transfer settings control which servers can copy the zone to a secondary. They have no effect on dynamic update requests from clients. Use them to protect zone contents from being listed by unknown hosts.",
+   "Correct: Secure dynamic updates are supported only for Active Directory-integrated zones, because permissions on the directory objects decide who can change each record. A file-backed zone must be converted before the Secure only option is available.",
+   "Incorrect: DNSSEC signs records so that resolvers can verify answers have not been altered. It does not control which computers may send dynamic updates. Use it when clients must detect spoofed responses."
+  ]
+ },
+ {
+  "id": "4.1.1-03",
+  "obj": "4.1.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. runs the DHCP Server role on a domain controller. DHCP registers DNS records on behalf of clients in a zone that allows only secure dynamic updates.\n\nYou must prevent the DHCP service from using the permissions of the domain controller, and keep the registered records protected. What should you configure?",
+  "explanation": "When DHCP performs secure updates, the identity it uses becomes the owner of each record. A dedicated low-privilege account, shared by all DHCP servers, avoids both the domain controller privilege problem and ownership conflicts.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/dynamic-update",
+  "choices": [
+   "Membership of the DHCP server service account in the DnsAdmins group",
+   "DNS dynamic update credentials for the DHCP server that use a dedicated domain user",
+   "Membership of the domain controller computer account in the DnsUpdateProxy group",
+   "A zone setting that allows both nonsecure and secure dynamic updates"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: DnsAdmins grants broad administrative control of DNS, which adds privilege rather than removing it. Use the group to delegate DNS administration to people, not to run record registration.",
+   "Correct: A DHCP server on a domain controller inherits the permissions of that computer. Supplying a dedicated standard user account for DNS registration removes that privilege, and the account owns the records, so secure updates keep protecting them.",
+   "Incorrect: DnsUpdateProxy members create records without security, so the next host that writes a name takes ownership. That weakens protection instead of keeping it. It fits some multi-DHCP-server setups that add compensating steps.",
+   "Incorrect: Allowing nonsecure updates lets any device overwrite records, which removes the protection that the requirement asks you to keep. It is used only when devices cannot authenticate and the risk is accepted."
+  ]
+ },
+ {
+  "id": "4.1.1-04",
+  "obj": "4.1.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank promotes a new domain controller named DC3. The DNS zone is Active Directory-integrated and allows secure dynamic updates. DC3 has a correct host (A) record, but clients cannot locate it because its service (SRV) records are missing.\n\nWhat should you do to register the records again?",
+  "explanation": "Domain controller location depends on SRV records under the _msdcs, _tcp and _udp names. Netlogon owns these registrations and also writes them to netlogon.dns in the System32 config folder for manual creation on non-Windows DNS.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/troubleshoot/verify-dns-functionality-to-support-directory-replication",
+  "choices": [
+   "Restart the Netlogon service on DC3",
+   "Run Clear-DnsServerCache on the DNS server",
+   "Start scavenging of stale records on the zone",
+   "Run ipconfig /registerdns on DC3"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: The Netlogon service registers the domain controller locator SRV records at startup and periodically. Restarting it forces an immediate registration, which directly addresses missing SRV records while the host record is already correct.",
+   "Incorrect: Clearing the server cache discards cached answers from other servers. It does not create any record in an authoritative zone. Use it when a server keeps returning an outdated cached answer.",
+   "Incorrect: Scavenging only removes records whose timestamps are too old; it never creates them. Use it to clean up records of computers that have been retired.",
+   "Incorrect: This command makes the DNS Client service register the host (A or AAAA) and PTR records of the computer. It does not register the SRV locator records. Use it when the host record itself is missing."
+  ]
+ },
+ {
+  "id": "4.1.1-05",
+  "obj": "4.1.1",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Tailspin Toys has two domain controllers, DC1 and DC2, that host the Active Directory-integrated zone tailspintoys.com. A member server named Server1 runs the DNS Server role. Server1 can reach DC1 and DC2 over the network.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "explanation": "Active Directory integration replaces zone transfers between domain controllers with multimaster replication. Standard transfers remain available for servers that are not domain controllers, which then hold read-only secondary zones.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/zone-types",
+  "choices": [
+   "Both DC1 and DC2 can accept dynamic updates for the zone.",
+   "Server1 can receive the zone through Active Directory replication.",
+   "Server1 can host a secondary copy of the zone by using zone transfer from DC1."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "rationale": [
+   "Yes: with an Active Directory-integrated zone, every DNS server on a domain controller that holds the zone is a primary. An update can be written to DC1 or DC2, and Active Directory replication carries it to the other one.",
+   "No: Active Directory-integrated zone storage is available only on domain controllers that run DNS. Server1 is a member server with no directory partitions, so replication cannot deliver the zone to it.",
+   "Yes: an Active Directory-integrated zone can still serve standard zone transfers to a non-integrated secondary. The administrator must allow transfers to Server1, and the copy on Server1 is read-only."
+  ]
+ },
+ {
+  "id": "4.1.1-06",
+  "obj": "4.1.1",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Relecloud hosts the zone relecloud.com in a zone file on DC1, a domain controller. DC2 is also a domain controller that runs DNS. Changes to the zone must be possible on either server, and computers must authenticate to update their records.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "explanation": "Active Directory integration gives multimaster writes and per-record security. Both are needed here: conversion alone does not restrict updates, and a secure setting is not available on a file-backed zone.",
+  "ref": "https://learn.microsoft.com/powershell/module/dnsserver/convertto-dnsserverprimaryzone",
+  "choices": [
+   "Run Add-DnsServerSecondaryZone for the zone on DC2 with DC1 as the master server",
+   "Run Add-DnsServerStubZone for the zone on DC2 with DC1 as the master server",
+   "Run ConvertTo-DnsServerPrimaryZone for the zone with a replication scope of Domain",
+   "Run Set-DnsServerPrimaryZone for the zone with -DynamicUpdate set to NonsecureAndSecure",
+   "Run Set-DnsServerPrimaryZone for the zone with -DynamicUpdate set to Secure"
+  ],
+  "answer": [
+   2,
+   4
+  ],
+  "rationale": [
+   "Incorrect: A secondary zone is a read-only copy obtained by zone transfer, so changes could not be made on DC2. Use it for extra query capacity or redundancy on servers that are not domain controllers.",
+   "Incorrect: A stub zone holds only the records that identify the authoritative servers, so DC2 could neither accept changes nor answer with all the data. Use it to keep track of name servers of another namespace.",
+   "Correct: Converting the zone to an Active Directory-integrated primary zone stores it in the directory, so DC1 and DC2 both receive a writable copy through replication. This is what makes changes possible on either server.",
+   "Incorrect: This setting also accepts unauthenticated updates, which breaks the requirement that computers authenticate. Choose it only when devices that cannot use secure update must register names.",
+   "Correct: Secure restricts dynamic updates to authenticated computers that have permission on the record. It is available once the zone is stored in Active Directory, which the conversion provides."
+  ]
+ },
+ {
+  "id": "4.1.2-01",
+  "obj": "4.1.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Northwind Traders uses the subnet 10.1.0.0/24. An application must resolve IP addresses in this subnet to host names by using the company DNS server.\n\nWhat should you create?",
+  "explanation": "Reverse lookup zones use the in-addr.arpa namespace with the address octets in reverse order. PTR records live in these zones and can be created automatically when a matching host record is added with the create PTR option.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/manage-dns-zones",
+  "choices": [
+   "A stub zone that lists the name servers of the subnet",
+   "A forward lookup zone with host (A) records",
+   "A reverse lookup zone for 10.1.0.0/24",
+   "A conditional forwarder for the 10.1.0.0/24 clients"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: A stub zone holds only the records needed to find the authoritative servers of another zone. It does not map addresses to names. Use it to keep name server information for a separate namespace current.",
+   "Incorrect: A forward zone answers questions that start from a name and return an address. The application starts from an address, so this zone cannot answer it. Use a forward zone for normal name-to-address lookups.",
+   "Correct: Reverse queries are answered from PTR records in a reverse lookup zone under in-addr.arpa. Creating the zone for the subnet, for example with Add-DnsServerPrimaryZone -NetworkID, provides the place where those records are stored.",
+   "Incorrect: A conditional forwarder sends queries for a namespace to other DNS servers. It selects by queried name, not by client subnet, and stores no data. Use it when another server is authoritative for a domain."
+  ]
+ },
+ {
+  "id": "4.1.2-02",
+  "obj": "4.1.2",
+  "difficulty": "easy",
+  "type": "dragdrop",
+  "stem": "Proseware, Inc. adds records to the proseware.com zone.\n\nWhich record type should you use for each requirement? To answer, drag the appropriate record types to the correct requirements. Each record type may be used once, more than once, or not at all.",
+  "explanation": "Each resource record type answers a different kind of question: address, alias, mail routing, service location or free text. Choosing the right type avoids duplicate data and lets applications discover services automatically.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/manage-resource-records",
+  "choices": [
+   "CNAME",
+   "MX",
+   "SRV",
+   "TXT"
+  ],
+  "targets": [
+   "Give intranet.proseware.com the same address as web01.proseware.com by referring to that name.",
+   "Tell other mail systems which server receives email for the domain.",
+   "Publish the port and host name of a SIP service for clients to discover."
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "An alias record points intranet at the canonical name web01, so an address change is made on web01 only. A second host record would have to be updated separately.",
+   "Sending mail servers query the MX records of the recipient domain to find the receiving server and use the preference value to choose between several.",
+   "An SRV record carries the target host, port, priority and weight for a service, which is what a client needs to discover the SIP service. A host record holds only an address."
+  ],
+  "notes": [
+   "Alias record that maps one name to another canonical name. Use it when several names must follow the same host, so that only the target needs an address change.",
+   "Mail exchanger record with a preference value that names the server receiving email for a domain. Lower preference values are tried first.",
+   "Service location record that publishes host, port, priority and weight for a service and protocol. Clients use it to find services such as domain controllers.",
+   "Text record that returns free text. It is often used to prove ownership of a domain to an external service."
+  ]
+ },
+ {
+  "id": "4.1.2-03",
+  "obj": "4.1.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Adatum Corporation has an Active Directory-integrated zone with many dynamically registered records of computers that were retired months ago. Records that were created manually must not be removed.\n\nWhat should you configure?",
+  "explanation": "Aging and scavenging are separate switches: aging on the zone and scavenging on the server. A record becomes stale when its timestamp plus both intervals is in the past, and static records with a zero timestamp are never removed.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/aging-scavenging",
+  "choices": [
+   "Aging on the zone, with server scavenging left disabled",
+   "A lower time-to-live value on the zone start of authority record",
+   "A zone transfer to a secondary server, followed by a reload of the zone",
+   "Aging on the zone and scavenging on one DNS server"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: Aging only tracks timestamps and never deletes anything, so the retired computers would remain. It is the first half of the setup, or a way to observe timestamps before you turn on deletion.",
+   "Incorrect: The TTL controls how long resolvers cache answers. It does not delete records from the authoritative zone. Lower it when you expect addresses to change soon.",
+   "Incorrect: A transfer copies the zone as it is, including stale records, and reloading rereads the same data. Use secondary zones for redundancy, not for record cleanup.",
+   "Correct: Aging timestamps the dynamic records and scavenging deletes those not refreshed within the no-refresh and refresh intervals. Manually created records have a zero timestamp and are skipped, which protects them. Both settings are required."
+  ]
+ },
+ {
+  "id": "4.1.2-04",
+  "obj": "4.1.2",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Fourth Coffee needs a new host record for Server1 with the address 10.2.0.15. A reverse lookup for that address must also return the name. No reverse zone exists yet.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\nAdd-DnsServerPrimaryZone [[1]] \"10.2.0.0/24\" -ReplicationScope Domain\nAdd-DnsServerResourceRecordA -ZoneName fourthcoffee.com -Name Server1 -IPv4Address 10.2.0.15 [[2]]\n```",
+  "explanation": "A PTR record can only be created when a reverse lookup zone for the address exists, so create the zone first. The CreatePtr switch then keeps forward and reverse data together.",
+  "ref": "https://learn.microsoft.com/powershell/module/dnsserver/add-dnsserverresourcerecorda",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-NetworkID",
+     "-Name",
+     "-ZoneFile"
+    ],
+    "why": [
+     "Correct: NetworkID takes the subnet in normal notation and builds the matching in-addr.arpa reverse lookup zone name for you.",
+     "Incorrect: Name expects the zone name itself, such as a forward domain or the full in-addr.arpa name, not a subnet in CIDR notation.",
+     "Incorrect: ZoneFile names the file of a file-backed zone. It cannot describe a subnet and does not fit an Active Directory replication scope."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-CreatePtr",
+     "-AllowUpdateAny",
+     "-AgeRecord"
+    ],
+    "why": [
+     "Correct: CreatePtr adds the matching PTR record in the reverse lookup zone at the same time as the A record, which gives the reverse lookup.",
+     "Incorrect: AllowUpdateAny lets any authenticated user update the record. It does not create a pointer record for reverse lookups.",
+     "Incorrect: AgeRecord gives the record a timestamp so that scavenging can remove it later. It has no relation to reverse lookup."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "4.1.2-05",
+  "obj": "4.1.2",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Contoso, Ltd. has a file-backed primary zone named branch.contoso.com on Server1. Zone transfers are disabled. Server2 already has the DNS Server role. You need Server2 to hold a read-only copy of the zone that Server1 keeps up to date, without allowing transfers to other servers, and then confirm the copy.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "explanation": "A secondary zone depends on the primary allowing the transfer. Restrict transfers to specific servers to avoid exposing zone contents, and use notification so that changes reach secondaries quickly.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/manage-dns-zones",
+  "choices": [
+   "On Server2, run Get-DnsServerResourceRecord for branch.contoso.com.",
+   "On Server2, run Add-DnsServerSecondaryZone and specify Server1 as the master server.",
+   "On Server2, add a conditional forwarder for the zone that points to Server1.",
+   "On Server1, allow zone transfers to any server and disable notification.",
+   "On Server2, run Add-DnsServerStubZone and specify Server1 as the master server.",
+   "On Server1, allow zone transfers to the IP address of Server2 and notify it of changes."
+  ],
+  "answer": [
+   5,
+   1,
+   0
+  ],
+  "rationale": [
+   "Step 3: Listing the records after the zone is created shows that the transfer succeeded and that Server2 holds the data.",
+   "Step 2: With transfers allowed, creating the secondary zone lets Server2 request the zone from Server1 and load a read-only copy.",
+   "Incorrect: A conditional forwarder sends queries to Server1 and stores no zone data, so there would be no local copy. Use it when queries should be resolved by another server.",
+   "Incorrect: This allows every host to copy the zone, which breaks the restriction, and Server2 would only learn of changes at the refresh interval.",
+   "Incorrect: A stub zone copies only the records that identify the name servers, so Server2 would not hold a copy of the zone. Use it when you need to find the authoritative servers.",
+   "Step 1: The primary must permit the transfer before the secondary requests the zone. Limiting transfers to the listed address satisfies the restriction and notification keeps Server2 current."
+  ]
+ },
+ {
+  "id": "4.1.2-06",
+  "obj": "4.1.2",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Humongous Insurance hosts humongous.com on DNS1. A subsidiary team manages the child zone eu.humongous.com on its own servers and replaces those name servers from time to time. DNS1 must keep its list of the authoritative servers for the child zone current without holding the child zone records.\n\nWhat should you create on DNS1?",
+  "explanation": "Stub zones are a lightweight way to keep delegated name server information accurate. They do not add redundancy or load sharing, which secondary zones provide.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/zone-types",
+  "choices": [
+   "A zone delegation for eu with fixed glue records",
+   "A conditional forwarder for eu.humongous.com",
+   "A stub zone for eu.humongous.com",
+   "A secondary zone for eu.humongous.com"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: A delegation points to the child name servers, but its records are maintained by hand and go stale when the team replaces servers. It works well when the name servers rarely change.",
+   "Incorrect: A conditional forwarder sends queries to addresses that you type in. The list does not update when the child team changes servers. Use it when the target addresses are stable.",
+   "Correct: A stub zone holds only the name server related records and refreshes them from the servers of the child zone. When the team changes servers, DNS1 learns the new list, and it does not keep the child records.",
+   "Incorrect: A secondary zone copies all records of the child zone, which the requirement excludes. It also needs zone transfer permission. Use it when DNS1 should answer authoritatively from a local copy."
+  ]
+ },
+ {
+  "id": "4.1.3-01",
+  "obj": "4.1.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Lucerne Publishing works with a partner that hosts the zone partner.example on its own DNS servers. Queries for names in that zone must go directly to those servers. Other queries must be resolved as before.\n\nWhat should you configure?",
+  "explanation": "Conditional forwarding selects the target by the queried domain name. It is the usual way to connect separately administered namespaces without hosting a copy of the other zone.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/forwarding",
+  "choices": [
+   "A primary zone named partner.example on your server",
+   "A server-level forwarder to the partner DNS servers",
+   "A conditional forwarder for partner.example",
+   "A root hint entry for the partner DNS servers"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: Your server would become authoritative and answer from its own records, never asking the partner. Use a primary zone when your organisation owns and maintains the namespace.",
+   "Incorrect: A server-level forwarder receives every query the server cannot resolve itself, so all other lookups would go to the partner as well. Use it for general resolution through an upstream server.",
+   "Correct: A conditional forwarder sends queries for one namespace to the servers you specify and leaves all other queries to the existing forwarders or root hints, which matches both requirements.",
+   "Incorrect: Root hints identify servers for the root of the namespace and are used for iterative resolution of any name. They cannot be limited to one domain. Change them only for a private root."
+  ]
+ },
+ {
+  "id": "4.1.3-02",
+  "obj": "4.1.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Wingtip Toys requires that DNS servers on domain controllers send queries for internet names to two resolvers operated by the security team instead of contacting internet name servers directly.\n\nWhat should you configure on the DNS servers?",
+  "explanation": "Forwarding moves the work of resolving external names to another server, which centralises caching, logging and filtering. Forwarders can be tried in order when more than one is configured.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/forwarding",
+  "choices": [
+   "A stub zone for the root domain with the resolvers",
+   "Conditional forwarders for each internet domain used",
+   "Forwarders that list the two resolver addresses",
+   "Root hints that contain the two resolver addresses"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: A stub zone holds name server records for a zone and causes iterative queries to those servers. It does not forward recursive queries. Use stub zones for separate namespaces whose servers change.",
+   "Incorrect: A conditional forwarder covers only the namespace named in it, so it would have to be created for every public domain. Use it for a few specific namespaces such as a partner domain.",
+   "Correct: Server-level forwarders handle every query that no hosted zone, conditional forwarder or delegation covers, which includes internet names. The DNS servers then send recursive queries to the two resolvers.",
+   "Incorrect: Root hints are starting points for iterative queries to root servers. A recursive resolver is not a root server, so this does not forward queries to it. Edit root hints for a private root namespace."
+  ]
+ },
+ {
+  "id": "4.1.3-03",
+  "obj": "4.1.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "A DNS server at Litware, Inc. already uses the forwarder 192.0.2.10. You must add 192.0.2.20 and keep the existing forwarder in the list.\n\nWhich command should you run?",
+  "explanation": "Know the difference between Add and Set for forwarders: Add appends, Set replaces. Record the existing list before a change so that you can roll back.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/configure-dns-forwarding",
+  "choices": [
+   "Add-DnsServerForwarder -IPAddress 192.0.2.20",
+   "Add-DnsServerConditionalForwarderZone -Name . -MasterServers 192.0.2.20",
+   "Set-DnsServerRecursionScope -Name . -Forwarder 192.0.2.20",
+   "Set-DnsServerForwarder -IPAddress 192.0.2.20"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Add-DnsServerForwarder appends addresses to the current server-level forwarder list, so 192.0.2.10 stays and 192.0.2.20 is added.",
+   "Incorrect: This cmdlet creates a namespace-specific forwarder zone, not an entry in the server-level list. Use it when only queries for a particular domain should go to that address.",
+   "Incorrect: Recursion scopes hold forwarder settings used by DNS recursion policies, and setting a value here defines that list instead of appending to the server forwarders. Use it with DNS policy.",
+   "Incorrect: Set-DnsServerForwarder with the IPAddress parameter replaces the whole list, so 192.0.2.10 would be removed. Use it when you want to define the complete list in one step."
+  ]
+ },
+ {
+  "id": "4.1.3-04",
+  "obj": "4.1.3",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Fabrikam, Inc. has one forest with two domains. Every domain controller runs DNS. You must send queries for adatum.com to 10.9.0.4 from all DNS servers in the forest, and configure it one time.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\n[[1]] -Name adatum.com -MasterServers 10.9.0.4 -ReplicationScope [[2]]\n```",
+  "explanation": "Conditional forwarders are stored as zones. Saving one in Active Directory with the right replication scope avoids configuring each DNS server by hand.",
+  "ref": "https://learn.microsoft.com/powershell/module/dnsserver/add-dnsserverconditionalforwarderzone",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Add-DnsServerConditionalForwarderZone",
+     "Add-DnsServerForwarder",
+     "Add-DnsServerStubZone"
+    ],
+    "why": [
+     "Correct: This creates a conditional forwarder for adatum.com, which can be stored in Active Directory and replicated to other DNS servers.",
+     "Incorrect: This appends a server-level forwarder for all unresolved names and has no Name parameter for a domain.",
+     "Incorrect: A stub zone copies name server records from the target and drives iterative queries, which is not forwarding to 10.9.0.4."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Forest",
+     "Domain",
+     "Legacy"
+    ],
+    "why": [
+     "Correct: Forest replicates the forwarder to DNS servers on domain controllers across the whole forest, so both domains receive it from a single configuration.",
+     "Incorrect: Domain replicates only to DNS servers in the current domain, so the other domain would not receive the forwarder.",
+     "Incorrect: Legacy replicates to all domain controllers of one domain for Windows 2000 compatibility and does not reach the second domain."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "4.1.3-05",
+  "obj": "4.1.3",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Trey Research must ensure that a DNS server does not try to reach internet name servers directly when its forwarders are unreachable. Queries for supplier.example must be answered only by the supplier servers that are configured in a conditional forwarder.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "explanation": "Server-level and conditional forwarders have separate fallback controls. UseRootHint governs fallback for general queries, and Use recursion governs what happens after a conditional forwarder fails. Network firewall rules should back up both.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/forwarding",
+  "choices": [
+   "Set -EnableReordering to $false by using Set-DnsServerForwarder",
+   "Enable the Use recursion option on the supplier.example conditional forwarder",
+   "Disable the Use recursion option on the supplier.example conditional forwarder",
+   "Increase the recursion timeout with Set-DnsServerRecursion -Timeout",
+   "Run Set-DnsServerForwarder -UseRootHint $false on the server"
+  ],
+  "answer": [
+   2,
+   4
+  ],
+  "rationale": [
+   "Incorrect: Reordering controls which forwarder is tried first based on response times. It does not stop fallback to root hints or other paths. Disable it when the configured order must be kept.",
+   "Incorrect: Enabling the option allows the server to try another recursive path when the supplier servers do not answer, which breaks the requirement. Use it when another route to the namespace is valid.",
+   "Correct: With the option disabled, the server does not try other recursive paths when the target servers give no usable answer. The query fails instead of leaking to another route.",
+   "Incorrect: A longer recursion timeout gives more time to reach later forwarders or root hints, which makes fallback more likely. Adjust it when responses are slow but valid.",
+   "Correct: With root hint fallback disabled, the server does not switch to iterative resolution from the root hints when its forwarders fail to respond, so it does not contact internet name servers."
+  ]
+ },
+ {
+  "id": "4.1.3-06",
+  "obj": "4.1.3",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "A DNS server at Adventure Works hosts the primary zone adventure-works.com, has a conditional forwarder for tailwind.example that points to 10.7.0.5, and uses the server-level forwarder 192.0.2.53.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "explanation": "DNS Server first checks hosted zones and cache, then conditional forwarders, then delegations, then server-level forwarders and finally root hints. Fallback happens on no response or retryable results, not on a valid negative answer.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/forwarding",
+  "choices": [
+   "A query for a missing host name in adventure-works.com is sent to 192.0.2.53.",
+   "A query for www.tailwind.example is sent to 10.7.0.5 before the server-level forwarder is considered.",
+   "If 10.7.0.5 returns NXDOMAIN, the server then asks 192.0.2.53 for the same name."
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "No: the server is authoritative for adventure-works.com, so it returns a negative answer itself. A missing name in a hosted zone is not passed to any forwarder.",
+   "Yes: a matching conditional forwarder takes precedence over server-level forwarders for names in its namespace, so the query goes to 10.7.0.5.",
+   "No: NXDOMAIN is a valid terminal response. The server returns it to the client and does not fall back to another resolver."
+  ]
+ },
+ {
+  "id": "4.1.4-01",
+  "obj": "4.1.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. connects its datacenter to Azure with a VPN. On-premises clients must resolve records in an Azure private DNS zone. The company does not want to run DNS virtual machines in Azure.\n\nWhich component should the on-premises DNS servers send these queries to?",
+  "explanation": "Hybrid resolution toward Azure uses a conditional forwarder on-premises that targets the inbound endpoint. The endpoint needs a dedicated subnet delegated to Microsoft.Network/dnsResolvers.",
+  "ref": "https://learn.microsoft.com/azure/dns/dns-private-resolver-overview",
+  "choices": [
+   "An inbound endpoint of Azure DNS Private Resolver",
+   "The public name servers of an Azure DNS zone",
+   "An outbound endpoint of Azure DNS Private Resolver",
+   "The Azure platform address 168.63.129.16"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: An inbound endpoint provides a private IP address in the virtual network that on-premises conditional forwarders can target. Private Resolver is a managed service, so no DNS virtual machines are needed.",
+   "Incorrect: Public Azure DNS zones answer internet queries and do not hold the records of private zones. Use a public zone for names that must resolve from the internet.",
+   "Incorrect: An outbound endpoint sends queries from Azure to other DNS servers by using forwarding rules. It does not receive queries from on-premises. Use it when Azure workloads need on-premises names.",
+   "Incorrect: This virtual address is reachable only from inside an Azure virtual network, so on-premises servers cannot query it over the VPN. A DNS server running inside Azure can forward to it."
+  ]
+ },
+ {
+  "id": "4.1.4-02",
+  "obj": "4.1.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Relecloud creates a private DNS zone named cloud.relecloud.com. Virtual machines in VNet1 must have their host records created and removed in the zone without manual work.\n\nWhat should you configure?",
+  "explanation": "A virtual network link connects a private zone to a network. Autoregistration covers virtual machines only, creates no PTR records, and a network can have only one registration zone.",
+  "ref": "https://learn.microsoft.com/azure/dns/private-dns-autoregistration",
+  "choices": [
+   "A virtual network link to VNet1 with autoregistration enabled",
+   "A virtual network link to VNet1 with autoregistration disabled",
+   "A DNS forwarding ruleset linked to VNet1 with a zone rule",
+   "A custom DNS server setting on VNet1 that uses a domain controller"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: A link with autoregistration makes VNet1 a registration network: A records are created for its virtual machines and removed when they are deleted, with no manual work.",
+   "Incorrect: The network can then resolve records in the zone, but nothing is created automatically. Use this for networks that only need to query the zone.",
+   "Incorrect: Rulesets forward queries for a namespace to other DNS servers. They create no records. Use them when Azure workloads must resolve names hosted elsewhere.",
+   "Incorrect: Custom DNS servers change where virtual machines send queries, and the private zone would not receive records from it. Use this when workloads must resolve Active Directory names."
+  ]
+ },
+ {
+  "id": "4.1.4-03",
+  "obj": "4.1.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank has virtual networks that use Azure-provided DNS. Virtual machines must resolve names in the on-premises domain corp.woodgrovebank.com over ExpressRoute. The DNS settings of the virtual machines and virtual networks must not change.\n\nWhat should you deploy?",
+  "explanation": "An outbound endpoint plus forwarding ruleset is conditional forwarding for Azure-provided DNS. A ruleset is linked to virtual networks, and the longest matching suffix among its rules wins.",
+  "ref": "https://learn.microsoft.com/azure/dns/dns-private-resolver-overview",
+  "choices": [
+   "A Private Resolver inbound endpoint with an on-premises forwarder",
+   "A Private Resolver outbound endpoint with a linked forwarding ruleset",
+   "A private DNS zone for corp.woodgrovebank.com with a network link",
+   "Custom DNS servers on the virtual networks that point on-premises"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: This path serves queries that come from on-premises into Azure, which is the opposite direction. It is the right design when datacenter clients must resolve Azure private names.",
+   "Correct: The ruleset forwards queries for corp.woodgrovebank.com through the outbound endpoint to the on-premises DNS servers. Linked networks keep Azure-provided DNS, so no client settings change.",
+   "Incorrect: The zone would be authoritative inside Azure and hold only the records that you enter, so on-premises records would not resolve. Use private zones for names that are hosted in Azure.",
+   "Incorrect: This does resolve the domain, but it changes the virtual network DNS setting, which the requirement excludes. It suits designs where on-premises servers handle all resolution."
+  ]
+ },
+ {
+  "id": "4.1.4-04",
+  "obj": "4.1.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Proseware, Inc. uses a private endpoint for an Azure Files storage account. A private DNS zone named privatelink.file.core.windows.net is linked to the hub virtual network, which has a Private Resolver inbound endpoint. On-premises computers still resolve the public IP address of the storage account.\n\nWhat should you configure on the on-premises DNS servers?",
+  "explanation": "For private endpoints, forward the service's public DNS zone to a resolver inside Azure that can see the linked privatelink zone. The same FQDN then resolves privately on-premises and in Azure.",
+  "ref": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration",
+  "choices": [
+   "A primary zone for file.core.windows.net with a record for the account",
+   "A conditional forwarder for file.core.windows.net to the inbound endpoint",
+   "A conditional forwarder for file.core.windows.net to 168.63.129.16",
+   "A server-level forwarder to the public resolvers of your provider"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: Your servers would then answer for the whole Azure Files namespace, so other storage accounts would fail to resolve. A manual host entry suits a short test, not a managed design.",
+   "Correct: Clients query the public storage name, which maps by CNAME to the privatelink name. Forwarding the public file.core.windows.net zone to the inbound endpoint lets Azure apply the private zone and return the private address.",
+   "Incorrect: The Azure platform address cannot be reached from on-premises networks, so the queries would fail. Forwarding to it works from a DNS server that runs inside an Azure virtual network.",
+   "Incorrect: Public resolvers have no access to the private zone and return the public address, which is the current problem. Use such forwarders for ordinary internet names."
+  ]
+ },
+ {
+  "id": "4.1.4-05",
+  "obj": "4.1.4",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Fourth Coffee has a hub virtual network connected to the datacenter and a spoke virtual network, VNet2, that uses Azure-provided DNS. Virtual machines in VNet2 must resolve corp.fourthcoffee.com through the on-premises DNS servers. No Private Resolver exists, and the hub has no subnet for it.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "explanation": "Outbound resolution is built from the bottom up: subnet, endpoint, ruleset with rules, then ruleset links. The linked network does not need to be peered for the ruleset to apply.",
+  "ref": "https://learn.microsoft.com/azure/dns/private-resolver-endpoints-rulesets",
+  "choices": [
+   "Link the forwarding ruleset to VNet2.",
+   "Create the Private Resolver with an outbound endpoint in that subnet.",
+   "In the hub, create a subnet delegated to Microsoft.Network/dnsResolvers.",
+   "Create a private DNS zone for the domain and link it to VNet2.",
+   "Set the DNS server of VNet2 to 168.63.129.16.",
+   "Create a forwarding ruleset on the endpoint with a rule for the domain."
+  ],
+  "answer": [
+   2,
+   1,
+   5,
+   0
+  ],
+  "rationale": [
+   "Step 4: The link makes virtual machines in VNet2 use the rule while they keep Azure-provided DNS. It is possible only after the ruleset exists.",
+   "Step 2: The outbound endpoint is where forwarded queries leave Azure, and a forwarding ruleset must be associated with an existing outbound endpoint.",
+   "Step 1: The outbound endpoint needs its own delegated subnet with no other resources, so the subnet must exist before the endpoint can be created.",
+   "Incorrect: A private zone would make Azure answer from its own records and not ask the on-premises servers. Use a private zone for names that are hosted in Azure.",
+   "Incorrect: Azure-provided DNS is already in use, and this address does not know the on-premises domain. It serves as a forwarding target for DNS servers inside Azure.",
+   "Step 3: The ruleset holds the rule that sends corp.fourthcoffee.com. queries to the on-premises DNS server addresses."
+  ]
+ },
+ {
+  "id": "4.1.5-01",
+  "obj": "4.1.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. uses one DNS server for contoso.com. Internal clients must receive a private address for www.contoso.com, and external clients must receive a public address for the same name.\n\nWhat should you configure?",
+  "explanation": "DNS policy supports split-brain DNS by partitioning a zone into scopes. The default scope behaves like a normal zone, and a policy directs selected queries to another scope.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/deploy/dns-sb-with-ad",
+  "choices": [
+   "A conditional forwarder for contoso.com based on client address",
+   "A secondary zone for contoso.com with a second set of records",
+   "A recursion scope with a different forwarder list for each group",
+   "Zone scopes in contoso.com with query resolution policies"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: A conditional forwarder cannot be created for a zone the server already hosts, and it selects by name, not by client. Use it for namespaces hosted elsewhere.",
+   "Incorrect: A secondary zone is a read-only copy and a server cannot host it beside the primary zone of the same name. Use secondary zones on other servers for redundancy.",
+   "Incorrect: Recursion scopes control how the server resolves names it is not authoritative for. The server is authoritative for contoso.com, so they do not change the answer. Use them to control recursion by client.",
+   "Correct: A zone scope holds a separate set of records inside the same zone, and query resolution policies choose the scope by criteria such as the server interface or client subnet. This gives split-brain answers on one server."
+  ]
+ },
+ {
+  "id": "4.1.5-02",
+  "obj": "4.1.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Wingtip Toys wants the DNS server to drop all queries for any name in the domain badsite.example without sending a response.\n\nWhat should you create?",
+  "explanation": "Query resolution policies can Allow, Deny or Ignore. Server-level policies support only Deny and Ignore on incoming queries, and are the usual way to implement block lists.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/deploy/dns-policies-overview",
+  "choices": [
+   "A server-level query resolution policy on FQDN with the Deny action",
+   "A recursion policy on FQDN that selects a recursion scope",
+   "A server-level query resolution policy on FQDN with the Ignore action",
+   "A zone transfer policy on FQDN with the Ignore action"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: Deny makes the server answer with REFUSED, so a response is still sent. Choose it when clients should be told the query was rejected.",
+   "Incorrect: A recursion policy that allows a scope tells the server how to resolve the name, and the client still receives an answer. Use it to give selected queries other forwarders.",
+   "Correct: A server-level query resolution policy applies to every incoming query. An FQDN criterion such as *.badsite.example with Ignore makes the server drop the query without replying.",
+   "Incorrect: Zone transfer policies control whether other servers may copy a zone. They do not act on client name queries. Use them to block or permit transfers from particular subnets."
+  ]
+ },
+ {
+  "id": "4.1.5-03",
+  "obj": "4.1.5",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Fabrikam, Inc. has a client subnet object named EuropeSubnet and a zone scope named EuropeScope with its own www record. Queries from that subnet must receive the record in EuropeScope.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\nAdd-DnsServerQueryResolutionPolicy -Name EuropePolicy -Action ALLOW [[1]] \"EQ,EuropeSubnet\" [[2]] \"EuropeScope,1\" -ZoneName fabrikam.com\n```",
+  "explanation": "A geo-location design links a client subnet to a zone scope with a zone-level policy. Weights after the scope name allow load distribution across several scopes.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/deploy/primary-geo-location",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-ClientSubnet",
+     "-ServerInterfaceIP",
+     "-TimeOfDay"
+    ],
+    "why": [
+     "Correct: ClientSubnet matches the source of the query against a defined client subnet object, which is the criterion this requirement describes.",
+     "Incorrect: ServerInterfaceIP matches the server address that received the query and expects an IP address, not a subnet object name.",
+     "Incorrect: TimeOfDay matches when the query arrives, using time ranges, and cannot select clients by location."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-ZoneScope",
+     "-RecursionScope",
+     "-ProcessingOrder"
+    ],
+    "why": [
+     "Correct: ZoneScope names the scope used to answer matching queries, with a weight after the comma.",
+     "Incorrect: RecursionScope selects forwarding behaviour for names the server is not authoritative for, not a set of records in a hosted zone.",
+     "Incorrect: ProcessingOrder sets the precedence among policies and takes a number, not a scope name and weight."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "4.1.5-04",
+  "obj": "4.1.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. runs an authoritative DNS server with two network adapters: 10.0.0.34 faces the internal network and the other faces the internet. Recursion must work for internal queries and be unavailable to external queries. Both groups must still resolve the hosted zones.\n\nWhat should you configure?",
+  "explanation": "Recursion policies are server-level policies that select a recursion scope. They apply only when query processing reaches recursion, so authoritative answers are not affected.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/deploy/dns-policies-overview",
+  "choices": [
+   "Disable recursion in the default scope and allow a recursion scope for 10.0.0.34",
+   "Disable recursion for the whole server in the Advanced properties of the server",
+   "Create a zone scope for internal clients and match it on the 10.0.0.34 address",
+   "Create a server-level Deny policy for queries that arrive on the external adapter"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Turning off recursion in the default scope blocks it for general queries, and a recursion policy that matches the internal interface applies a scope with recursion enabled. Hosted zones are still answered for everyone.",
+   "Incorrect: This stops recursion for internal clients too, and it also stops forwarders being used. It suits a server that is purely authoritative.",
+   "Incorrect: Zone scopes change the records returned from a hosted zone. They have no effect on recursion for other domains. Use them for split-brain answers.",
+   "Incorrect: A server-level Deny refuses every matching query, including those for the hosted zones, which external clients must resolve. Use it to block sources entirely."
+  ]
+ },
+ {
+  "id": "4.1.5-05",
+  "obj": "4.1.5",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Tailspin Toys wants clients in an Asian office to receive a local address for www.tailspintoys.com, a zone hosted on a Windows Server DNS server. The client subnet object for the office already exists. The default zone scope already returns the global address. Office clients must not receive an empty answer while you make the change.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "explanation": "DNS policy objects build on each other: client subnet and zone scope first, then records in the scope, then the policy that joins them. Without the record, matching clients would get no address from the new scope.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/deploy/primary-geo-location",
+  "choices": [
+   "Add the Asian subnet as a server-level forwarder address.",
+   "Add a recursion scope named AsiaScope with recursion enabled.",
+   "Add a zone transfer policy that matches the Asian subnet.",
+   "Add a zone scope named AsiaScope to tailspintoys.com.",
+   "Add a zone-level query resolution policy that links the subnet to AsiaScope.",
+   "Add the www A record with the local address to AsiaScope."
+  ],
+  "answer": [
+   3,
+   5,
+   4
+  ],
+  "rationale": [
+   "Incorrect: Forwarders are upstream DNS servers for unresolved names, not client networks. This has no effect on answers for the hosted zone.",
+   "Incorrect: Recursion scopes affect names the server is not authoritative for. This name is in a hosted zone, so a zone scope is needed.",
+   "Incorrect: Zone transfer policies decide who may copy the zone and do not alter answers to client queries. Use them to restrict transfers.",
+   "Step 1: The scope must exist before records can be written to it or a policy can refer to it.",
+   "Step 3: The policy refers to both the client subnet and the scope, so it is created last and takes effect immediately without a service restart.",
+   "Step 2: Placing the record in the new scope with the ZoneScope parameter gives it content, so it is ready before queries are directed to it. The default scope record stays unchanged."
+  ]
+ },
+ {
+  "id": "4.1.6-01",
+  "obj": "4.1.6",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Humongous Insurance signs a zone with DNSSEC. The company must prove that a queried name does not exist while preventing an attacker from listing all names in the zone by following those proofs.\n\nWhich record type should the signed zone use?",
+  "explanation": "A signed zone uses either NSEC or NSEC3, not both. NSEC3 is the choice when the contents of the zone should not be easy to enumerate.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/dnssec-overview",
+  "choices": [
+   "NSEC3",
+   "NSEC",
+   "DS",
+   "DNSKEY"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: NSEC3 provides authenticated denial of existence using hashed names, which prevents zone walking. It satisfies both requirements.",
+   "Incorrect: NSEC also proves that a name does not exist, but its records name the next existing entry in plain text, so the zone can be walked. Use it when listing names is not a concern.",
+   "Incorrect: A delegation signer record links a child zone to its parent to build a chain of trust. It does not prove nonexistence. Add it in the parent zone for a signed child zone.",
+   "Incorrect: A DNSKEY record publishes the public key used to verify signatures. It says nothing about whether a name exists. It is used as a trust anchor."
+  ]
+ },
+ {
+  "id": "4.1.6-02",
+  "obj": "4.1.6",
+  "difficulty": "easy",
+  "type": "dragdrop",
+  "stem": "Lucerne Publishing is planning DNSSEC for its zones.\n\nWhich record type should you match to each function? To answer, drag the appropriate record types to the correct functions. Each record type may be used once, more than once, or not at all.",
+  "explanation": "Signing a zone adds RRSIG, DNSKEY and NSEC or NSEC3 records automatically. The DS record is the exception: it must be added to the parent zone to create a secure delegation.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/dnssec-overview",
+  "choices": [
+   "RRSIG",
+   "DNSKEY",
+   "DS",
+   "NSEC3PARAM"
+  ],
+  "targets": [
+   "Carries the signature that a resolver checks for a returned record set.",
+   "Publishes the public key used to verify signatures of the zone.",
+   "Secures the delegation from a parent zone to a signed child zone."
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "RRSIG records contain the signatures that are generated when a zone is signed, one for each record set they cover.",
+   "The DNSKEY record holds the public part of the signing keys, and validators use it, often as a trust anchor.",
+   "A DS record in the parent refers to the key of the child zone. It is not created automatically when the child is signed."
+  ],
+  "notes": [
+   "Holds the digital signature of a record set in a signed zone and is returned with the data it signs.",
+   "Publishes a public key, for a zone signing key or key signing key, that resolvers use to verify signatures.",
+   "Placed in a parent zone to secure the delegation to a signed child zone and build a chain of trust.",
+   "Holds parameters that determine which NSEC3 records are returned for names that do not exist."
+  ]
+ },
+ {
+  "id": "4.1.6-03",
+  "obj": "4.1.6",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Adatum Corporation must sign the zone secure.adatum.com with default settings. Domain-joined clients must then require that answers for the zone are validated.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\nInvoke-DnsServerZoneSign -ZoneName secure.adatum.com [[1]]\nAdd-DnsClientNrptRule -GpoName DnssecPolicy -Namespace \".secure.adatum.com\" -DnsSecEnable [[2]]\n```",
+  "explanation": "Signing protects the zone data, and the NRPT rule distributed by Group Policy tells clients to demand validated answers. Without a rule, clients accept answers as before.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/name-resolution-policy-table",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-SignWithDefault",
+     "-DoResign",
+     "-Force"
+    ],
+    "why": [
+     "Correct: SignWithDefault signs an unsigned zone with one zone signing key and one key signing key using the default DNSSEC settings.",
+     "Incorrect: DoResign signs a zone that is already signed again with its existing settings. It is not for the first signing.",
+     "Incorrect: Force only suppresses the confirmation prompt. It does not choose signing parameters for an unsigned zone."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-DnsSecValidationRequired",
+     "-DnsSecIPsecRequired",
+     "-DAEnable"
+    ],
+    "why": [
+     "Correct: This setting in the Name Resolution Policy Table requires clients to check that the DNS server validated the answer.",
+     "Incorrect: This requires IPsec between the client and the DNS server, which protects the channel but is not the validation requirement stated.",
+     "Incorrect: DAEnable applies DirectAccess name resolution settings to the namespace and does not require DNSSEC validation."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "4.1.6-04",
+  "obj": "4.1.6",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Northwind Traders signed the zone lab.northwind.example on DNS1. DNS2 is a standalone resolver that forwards queries for the zone to DNS1. DNS2 must detect altered answers for the zone by using DNSSEC.\n\nWhat should you do on DNS2?",
+  "explanation": "A trust anchor is the starting point of validation and must be on each non-authoritative server that validates. On domain controllers, trust anchors are stored in Active Directory and can replicate through the forest.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/dnssec-overview",
+  "choices": [
+   "Add a trust anchor for lab.northwind.example",
+   "Enable root hint fallback for the server forwarders",
+   "Sign the zone again with a new set of keys on DNS2",
+   "Create a secondary zone for lab.northwind.example"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: A resolver validates signed answers only when it has a trust anchor, a DNSKEY or DS record, for the zone. Adding it on DNS2 lets DNS2 verify signatures and fail invalid answers with SERVFAIL.",
+   "Incorrect: Root hint fallback decides what happens when forwarders fail. It has no relation to checking signatures. Enable it when iterative resolution is acceptable.",
+   "Incorrect: DNS2 is not an authoritative primary for the zone, so it cannot sign it. Signing is done on a primary server. Use resigning when keys or settings must change.",
+   "Incorrect: A secondary copy makes DNS2 answer authoritatively and transfers signed records, but it does not set up validation of forwarded answers. Use it for redundancy."
+  ]
+ },
+ {
+  "id": "4.1.6-05",
+  "obj": "4.1.6",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Contoso, Ltd. has a signed Active Directory-integrated zone hosted on DC1 and DC2. DC1 is the DNSSEC Key Master and has failed permanently. You must restore key management for the zone on DC2.\n\nWhat should you run on DC2?",
+  "explanation": "Exactly one server per zone is Key Master and manages keys. It can be moved for Active Directory-integrated zones, but file-backed zones cannot transfer the role.",
+  "ref": "https://learn.microsoft.com/powershell/module/dnsserver/reset-dnsserverzonekeymasterrole",
+  "choices": [
+   "Reset-DnsServerZoneKeyMasterRole without -SeizeRole",
+   "Invoke-DnsServerZoneUnsign, followed by Invoke-DnsServerZoneSign",
+   "Reset-DnsServerZoneKeyMasterRole with -SeizeRole",
+   "Invoke-DnsServerZoneSign with -DoResign"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: Without SeizeRole the cmdlet does not make the change if it cannot connect to the current Key Master. This form is for a planned transfer while the old server is online.",
+   "Incorrect: Unsigning removes all DNSSEC records and signing again creates a new setup, so trust anchors would have to be redistributed. Use it to change settings that cannot be edited on a signed zone.",
+   "Correct: The cmdlet transfers the Key Master role. It normally contacts the current holder, and SeizeRole forces the change when that server cannot be reached, which is the situation after a permanent failure.",
+   "Incorrect: DoResign re-signs an already signed zone and does not move the Key Master role to another server. Use it to refresh signatures after a change."
+  ]
+ }
+]

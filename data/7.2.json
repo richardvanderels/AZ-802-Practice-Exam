@@ -1,0 +1,857 @@
+[
+ {
+  "id": "7.2.1-01",
+  "obj": "7.2.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has a file server named Server1. A user reports that a mapped drive to Server1 fails. ICMP echo requests to Server1 are blocked by company policy. You need to verify from the client whether TCP port 445 on Server1 accepts connections.\n\nWhich command should you run?",
+  "choices": [
+   "Test-NetConnection -ComputerName Server1 -Port 445",
+   "Test-NetConnection -ComputerName Server1 -TraceRoute",
+   "Resolve-DnsName -Name Server1 -Type A -DnsOnly",
+   "Get-NetTCPConnection -LocalPort 445 -State Listen"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the -Port parameter performs a TCP connection test to port 445 and reports TcpTestSucceeded, which answers the question even though ICMP is blocked.",
+   "Incorrect: -TraceRoute lists the hops toward Server1 by using ICMP. It does not test a TCP port, and ICMP is blocked here. Use it to find where along a path packets stop.",
+   "Incorrect: this queries DNS for the address record of Server1. It proves name resolution but says nothing about port 445. Use it when you suspect the name resolves to the wrong address.",
+   "Incorrect: this lists listening sockets on the computer where it runs, so on the client it shows the client, not Server1. Use it on the server to confirm that a service is listening."
+  ],
+  "explanation": "Test-NetConnection with -Port attempts a TCP connection to the given port and reports whether it succeeded. It does not depend on ICMP, so it gives a reliable answer on networks that block ping.",
+  "ref": "https://learn.microsoft.com/powershell/module/nettcpip/test-netconnection?view=windowsserver2025-ps"
+ },
+ {
+  "id": "7.2.1-02",
+  "obj": "7.2.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. has an Azure virtual machine named VM1 that runs Windows Server. Remote Desktop connections from an administrator workstation to VM1 time out. Network security groups (NSGs) are associated with both the subnet and the network interface of VM1. You need to identify which security rule denies the connection, without installing anything on VM1.\n\nWhich Azure Network Watcher tool should you use?",
+  "choices": [
+   "Next hop",
+   "IP flow verify",
+   "Packet capture",
+   "VPN troubleshoot"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: Next hop reports the next hop type and route table used for a destination, so it diagnoses routing problems. It does not evaluate NSG rules. Use it when a user-defined route may send traffic the wrong way.",
+   "Correct: it tests the inbound TCP 3389 packet against the rules on both the subnet and the network interface and names the rule that denies it, with no agent or change on VM1.",
+   "Incorrect: packet capture records traffic by using an extension on the virtual machine, and a capture does not name an NSG rule. Use it to inspect the packet contents of traffic that reaches the machine.",
+   "Incorrect: VPN troubleshoot diagnoses virtual network gateways and their connections. The problem here is rule filtering toward a virtual machine. Use it when a site-to-site tunnel fails."
+  ],
+  "explanation": "IP flow verify evaluates a single packet (direction, protocol, addresses and ports) against the NSG and admin rules that apply to a virtual machine. It returns allow or deny together with the name of the rule that made the decision.",
+  "ref": "https://learn.microsoft.com/azure/network-watcher/ip-flow-verify-overview"
+ },
+ {
+  "id": "7.2.1-03",
+  "obj": "7.2.1",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a server named Server1 that runs Windows Server. A network trace shows that TCP packets from App1 arrive at Server1, but Server1 does not respond. You suspect that Windows Firewall drops the packets. You need to confirm the drop and determine the name of the firewall rule that causes it.\n\nWhat should you do?",
+  "choices": [
+   "Run Get-NetFirewallRule for enabled inbound block rules, and compare their display names with the service that App1 uses.",
+   "Run Get-NetAdapterStatistics on Server1, and compare the received discarded packet counter before and after App1 connects.",
+   "Enable auditing of Filtering Platform Packet Drop, and match the filter ID in the Security log to the netsh wfp show state output.",
+   "Run PortQry from App1 against the TCP port on Server1, and check whether the port is reported as FILTERED or NOT LISTENING."
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: this lists configured rules but does not show which one matched the dropped packet, and implicit blocks have no obvious rule. Use it to review or change rules once you know the culprit.",
+   "Incorrect: adapter statistics show packets discarded at the network adapter level, not firewall decisions, and they name no rule. Use them when you suspect the NIC or driver is losing packets.",
+   "Correct: the audit event identifies the dropped connection and its WFP filter ID, and the state file links that ID to the rule name, which meets both requirements.",
+   "Incorrect: PortQry shows from the client side whether a response arrives, but FILTERED does not say which device or rule dropped the packet. Use it to test reachability across firewalls."
+  ],
+  "explanation": "Windows Filtering Platform drop auditing writes a Security event for every dropped packet, including the filter ID. The output of netsh wfp show state maps that filter ID to the name of the firewall rule.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-client/networking/tcp-ip-connectivity-issues-troubleshooting"
+ },
+ {
+  "id": "7.2.1-04",
+  "obj": "7.2.1",
+  "difficulty": "medium",
+  "type": "yesno",
+  "stem": "Woodgrove Bank troubleshoots connections from a client to a server named Server1. The administrator uses the PortQry command-line tool from the client.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "A FILTERED result for a TCP port proves that no process on Server1 listens on that port.",
+   "PortQry can be used to test a UDP port on Server1.",
+   "A NOT LISTENING result means that PortQry received an ICMP unreachable message for the port."
+  ],
+  "answer": [
+   1,
+   2
+  ],
+  "rationale": [
+   "No: FILTERED means that PortQry received no response. A firewall may be dropping the packets while a process listens behind it, so you still need to check the firewall path and the server itself.",
+   "Yes: PortQry reports the status of TCP and UDP ports, and for some UDP services it sends protocol-specific requests to give a more accurate result than a plain port scan.",
+   "Yes: an ICMP port unreachable reply tells PortQry that the packet reached the target and nothing listens there, which points at a stopped service rather than a filtering device."
+  ],
+  "explanation": "PortQry distinguishes three results: LISTENING (a response arrived), NOT LISTENING (an ICMP unreachable message arrived) and FILTERED (nothing came back). It tests both TCP and UDP.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/networking/portqry-command-line-port-scanner-v2"
+ },
+ {
+  "id": "7.2.2-01",
+  "obj": "7.2.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Tailspin Toys has a client computer on which an application connects to app1.tailspintoys.com at an old IP address. Running nslookup for the name returns the new, correct address. The local DNS client cache has just been cleared, and the problem remains.\n\nWhat should you check next on the client?",
+  "choices": [
+   "The DNS suffix search list of the network adapter",
+   "The entries in the Hosts file under System32\\drivers\\etc",
+   "The forwarders configured on the preferred DNS server",
+   "The dynamic update setting of the DNS zone for the name"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: the suffix list only affects how short, unqualified names are completed. The application uses the fully qualified name. Check it when a short name fails but the full name resolves.",
+   "Correct: a Hosts entry overrides DNS for applications and survives a cache flush, while nslookup ignores it, which matches both symptoms.",
+   "Incorrect: nslookup already returns the correct address from DNS, so the server side resolves the name properly. Check forwarders when the server itself cannot resolve external names.",
+   "Incorrect: dynamic updates control how records are registered in a zone, and the record in DNS is already correct. Check it when a computer fails to register its own address."
+  ],
+  "explanation": "The DNS client service checks its cache and the Hosts file before it queries a DNS server. nslookup queries the DNS server directly, so a stale Hosts entry affects applications but not nslookup.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-client/networking/troubleshoot-dns-client-resolution-issues"
+ },
+ {
+  "id": "7.2.2-02",
+  "obj": "7.2.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Relecloud changed the IP address of an internal web server in DNS. A query sent directly to the company DNS server returns the new address, but a member server named Server1 still connects to the old address. Server1 has no custom entries in its Hosts file. You need to correct the problem on Server1 without restarting it.\n\nWhich command should you run on Server1?",
+  "choices": [
+   "ipconfig /registerdns",
+   "Clear-DnsServerCache",
+   "Clear-DnsClientCache",
+   "ipconfig /displaydns"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: this re-registers the DNS records of Server1 itself and renews DHCP leases. It does not remove cached answers for other names. Use it when the record for Server1 is missing from the zone.",
+   "Incorrect: this clears the cache of a DNS Server role, not the resolver cache of a member server, and the DNS server already answers correctly. Use it when the server holds a stale answer from a forwarder.",
+   "Correct: it empties the resolver cache on Server1, so the next connection queries DNS and receives the new address without a restart.",
+   "Incorrect: this shows the contents of the client cache but changes nothing. It is useful to confirm that the stale entry is cached before you clear the cache."
+  ],
+  "explanation": "A client keeps a resolved record in its local cache until the time to live expires. Clearing the DNS client cache forces the next lookup to go back to the DNS server.",
+  "ref": "https://learn.microsoft.com/troubleshoot/azure/dns/troubleshoot-dns"
+ },
+ {
+  "id": "7.2.2-03",
+  "obj": "7.2.2",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Contoso, Ltd. suspects that the DNS server at 10.1.0.10 holds a wrong address record for db1.contoso.com. You need to test from Server1 exactly what that server answers. The Hosts file of Server1 and name resolution methods other than DNS must not influence the result.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\nResolve-DnsName -Name db1.contoso.com -Type A [[1]] 10.1.0.10 [[2]] -NoHostsFile\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-Server",
+     "-Name",
+     "-Type"
+    ],
+    "why": [
+     "Correct: -Server sends the query to the DNS server at 10.1.0.10 instead of the servers configured on the network adapter.",
+     "Incorrect: -Name is the DNS name to resolve and is already specified, so it cannot take the server address. Use it for the record that you look up.",
+     "Incorrect: -Type sets the record type, such as A or CNAME, and is already set to A. An IP address is not a record type."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-CacheOnly",
+     "-LlmnrNetbiosOnly",
+     "-DnsOnly"
+    ],
+    "why": [
+     "Incorrect: -CacheOnly answers only from the local cache and does not ask the DNS server. Use it to inspect what the client has already cached.",
+     "Incorrect: -LlmnrNetbiosOnly resolves through LLMNR and NetBIOS and skips DNS, the opposite of the requirement. Use it to test local subnet resolution.",
+     "Correct: -DnsOnly restricts resolution to the DNS protocol, so LLMNR and NetBIOS cannot supply an answer."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "Resolve-DnsName accepts -Server to target a specific resolver, -DnsOnly to use the DNS protocol alone and -NoHostsFile to skip the Hosts file. Together they isolate the answer of one DNS server.",
+  "ref": "https://learn.microsoft.com/powershell/module/dnsclient/resolve-dnsname?view=windowsserver2025-ps"
+ },
+ {
+  "id": "7.2.2-04",
+  "obj": "7.2.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Northwind Traders has a domain-joined server named Server1. From Server1, the name files1.corp.northwindtraders.com resolves correctly, but the short name files1 does not resolve. The configured DNS servers respond to queries.\n\nWhat should you check on Server1?",
+  "choices": [
+   "The DNS suffix configuration",
+   "The DNS client resolver cache",
+   "The preferred DNS server address",
+   "The local Hosts file entries"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the resolver builds a full name from the short name by appending suffixes, so a missing corp.northwindtraders.com suffix explains why only the full name works.",
+   "Incorrect: a negative cached answer could break one specific name, but the full name of the same host resolves and the servers respond. Check the cache after a record was added or changed.",
+   "Incorrect: a wrong DNS server address would also break lookups of the full name, which works. Check it when no name in the domain resolves from the computer.",
+   "Incorrect: the Hosts file maps specific names to addresses and is not needed for suffix completion. Check it when a name resolves to an unexpected address on one computer only."
+  ],
+  "explanation": "When the full name resolves but the short name does not, the resolver is not appending the right suffix. The DNS suffix configuration of the computer and its adapter controls that behaviour.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/dns/troubleshoot/troubleshoot-dns-client"
+ },
+ {
+  "id": "7.2.3-01",
+  "obj": "7.2.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. has a server named Server1 that runs Windows Server. An update fails on Server1, and you need a readable log of the Windows Update client activity to analyze the error.\n\nWhat should you do on Server1?",
+  "choices": [
+   "Run the Get-WindowsUpdateLog cmdlet.",
+   "Open the CBS.log file in the Windows\\Logs\\CBS folder.",
+   "Run DISM with the /ScanHealth option.",
+   "Open the DISM.log file in the Windows\\Logs\\DISM folder."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: it converts the Windows Update ETL traces into a single readable WindowsUpdate.log that contains the client scan, download and install activity.",
+   "Incorrect: CBS.log records the servicing stack while packages are installed, not the whole update client activity such as scans and downloads. Use it when installation fails with component store errors.",
+   "Incorrect: this checks the component store for corruption and produces no log of Windows Update client activity. Use it when error codes suggest that system components are damaged.",
+   "Incorrect: DISM.log records what the DISM tool did, not what the Windows Update client did. Use it to troubleshoot a failed DISM repair or image servicing operation."
+  ],
+  "explanation": "Current Windows versions record Windows Update client activity as Event Tracing for Windows files. Get-WindowsUpdateLog merges and converts them into a readable WindowsUpdate.log file.",
+  "ref": "https://learn.microsoft.com/windows/deployment/update/windows-update-logs"
+ },
+ {
+  "id": "7.2.3-02",
+  "obj": "7.2.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. requires all outbound web traffic to pass through a proxy server. An administrator configured the proxy in the browser settings on Server1, and websites open. Windows Update on Server1 still fails to scan with a timeout error.\n\nWhat should you do?",
+  "choices": [
+   "Reset the Windows Update components by renaming the SoftwareDistribution folder.",
+   "Configure the proxy for WinHTTP by using the netsh winhttp set proxy command.",
+   "Repair the component store by running DISM with the /RestoreHealth option.",
+   "Add the update server URLs to the trusted sites list in the browser settings."
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: this clears a damaged download cache and data store, which does not give the service a network route. Use it when downloads or the update database are corrupted.",
+   "Correct: the update service runs as the system and relies on WinHTTP, so setting the proxy there lets it reach the update endpoints.",
+   "Incorrect: component repair fixes corrupted system files, but a scan timeout is a connectivity symptom. Use it for errors such as a missing source or a corrupt store.",
+   "Incorrect: browser zone settings apply to the signed-in user and do not affect the Windows Update service. Use zone settings to control how the browser treats websites."
+  ],
+  "explanation": "The Windows Update service uses the machine-wide WinHTTP proxy settings, which are separate from the proxy that a signed-in user configures in a browser. A proxy set only at the user level leaves update scans without a route.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-client/installing-updates-features-roles/windows-update-issues-troubleshooting"
+ },
+ {
+  "id": "7.2.3-03",
+  "obj": "7.2.3",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Adatum Corporation has a server named Server1 on which updates repeatedly fail to download. You determine that the Windows Update cache is damaged, and you decide to reset the Windows Update components so that they are rebuilt.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `net stop` for the wuauserv, bits and cryptSvc services.",
+   "Rename the SoftwareDistribution and catroot2 folders.",
+   "Run `net start` for the cryptSvc, bits and wuauserv services.",
+   "Scan for updates again and install them.",
+   "Run `wsusutil reset` on Server1.",
+   "Run `icacls` to reset the permissions on the WinSxS folder."
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "rationale": [
+   "Step 1: the services hold files open in both folders, so they must be stopped before the folders can be renamed reliably.",
+   "Step 2: renaming the folders sets the damaged cache aside while keeping a copy, and Windows creates new folders when the services need them.",
+   "Step 3: the services must run again before the update client can contact its update source and recreate its data.",
+   "Step 4: the new scan repopulates the cache and confirms that the reset solved the download failure.",
+   "Incorrect: wsusutil reset is run on a WSUS server to verify and download again the content that the server is missing. It does not rebuild the client cache on Server1.",
+   "Incorrect: resetting WinSxS permissions targets access denied errors in the component store, not a damaged download cache. Use it for errors such as 0x80070005."
+  ],
+  "explanation": "The cache folders are in use while the update, transfer and cryptographic services run, so stop the services first, rename the folders, then start the services. A new scan rebuilds the folders.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-client/installing-updates-features-roles/troubleshoot-windows-update-error-0x80070005"
+ },
+ {
+  "id": "7.2.3-04",
+  "obj": "7.2.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank has an isolated server named Server1 that cannot connect to Windows Update. An update fails on Server1 with a component store corruption error. A second server with the same Windows Server version is healthy and reachable over the network. You need to repair the component store of Server1.\n\nWhat should you do on Server1?",
+  "choices": [
+   "Run sfc /scannow and copy the CBS.log file from the healthy server.",
+   "Run chkdsk /scan against the system volume of the healthy server.",
+   "Run DISM /RestoreHealth with /Source set to the healthy Windows folder and /LimitAccess.",
+   "Run DISM /StartComponentCleanup with the /ResetBase option on Server1."
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: System File Checker repairs protected files from the local component store, which is the damaged part. A log file from another server repairs nothing. Run it after the store is healthy again.",
+   "Incorrect: this checks the file system of a volume for errors and does not repair the component store of Server1. Use it when you suspect NTFS corruption or disk problems.",
+   "Correct: it repairs the store from the matching healthy installation and does not attempt to reach Windows Update, which suits the isolated server.",
+   "Incorrect: this removes superseded component versions to free disk space and repairs no corruption. Use it to reduce the size of a healthy component store."
+  ],
+  "explanation": "DISM /RestoreHealth repairs the component store and uses Windows Update as its default source. When the server is offline, point it to a healthy Windows folder with /Source and add /LimitAccess so it does not try Windows Update.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/installing-updates-features-roles/fix-windows-update-errors"
+ },
+ {
+  "id": "7.2.4-01",
+  "obj": "7.2.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has a member server named Server1 whose clock is wrong. You need to find out from which time source Server1 currently synchronizes.\n\nWhich command should you run on Server1?",
+  "choices": [
+   "w32tm /resync /rediscover",
+   "w32tm /query /source",
+   "w32tm /query /peers",
+   "w32tm /query /configuration"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: this asks the service to detect sources again and synchronize. It acts on the clock and does not report the current source. Use it after you change the configuration.",
+   "Correct: it returns the time source that Server1 is using at this moment, without changing any configuration or the clock.",
+   "Incorrect: this lists the peers from the configured provider and their state, which is more than the single current source. Use it to inspect the health of several configured NTP peers.",
+   "Incorrect: this shows the configured settings and providers, such as the client type, but not which source is actually in use. Use it to verify settings applied by policy."
+  ],
+  "explanation": "w32tm /query reports the state of the Windows Time service. The /source option returns the name of the time source in use, which is the starting point for tracing a time problem up the hierarchy.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings"
+ },
+ {
+  "id": "7.2.4-02",
+  "obj": "7.2.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a single-domain forest. All domain members follow the domain time hierarchy, but the whole domain drifts several minutes from real time. You need the hierarchy to take accurate time from an external NTP server.\n\nWhat should you do?",
+  "choices": [
+   "Configure every domain member to use the external NTP server as a manual time source.",
+   "Configure the infrastructure master to synchronize with the external NTP server.",
+   "Configure the forest root PDC emulator with the external NTP server as a manual peer.",
+   "Configure the forest root PDC emulator to synchronize from the domain hierarchy."
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: this takes members out of the domain hierarchy, which the scenario expects them to keep, and multiplies the settings to maintain. Use a manual source for computers outside a domain.",
+   "Incorrect: the infrastructure master role maintains cross-domain object references and has no special place in the time hierarchy. The role that matters for time is the PDC emulator.",
+   "Correct: the PDC emulator is the top of the hierarchy, so correcting its source with w32tm /config and a manual peer list fixes time for the whole domain.",
+   "Incorrect: there is nothing above the forest root PDC emulator in the hierarchy, so it cannot get accurate time this way. Use the domain hierarchy setting on other domain members."
+  ],
+  "explanation": "In a domain hierarchy, members follow domain controllers and domain controllers follow the PDC emulator. The PDC emulator of the forest root domain sits at the top, so only it needs the external source.",
+  "ref": "https://learn.microsoft.com/services-hub/health/remediation-steps-ad/configure-the-root-pdc-with-an-authoritative-time-source-and-avoid-widespread-time-skew"
+ },
+ {
+  "id": "7.2.4-03",
+  "obj": "7.2.4",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Tailspin Toys runs a domain controller named DC2 as a virtual machine on Hyper-V. DC2 is not the PDC emulator. The clock of DC2 jumps back and forth, and w32tm /query /source on DC2 returns VM IC Time Synchronization Provider. You need DC2 to follow the domain time hierarchy.\n\nWhat should you do?",
+  "choices": [
+   "Restart the Windows Time service on DC2 and force a resynchronization.",
+   "Configure DC2 as a reliable time source by using the w32tm command.",
+   "Disable the Time synchronization integration service for the DC2 virtual machine.",
+   "Disable the Data Exchange integration service for the DC2 virtual machine."
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: the VM IC provider stays enabled, so DC2 keeps receiving host time after the restart. A restart and resync help after a configuration change, not instead of one.",
+   "Incorrect: marking DC2 as reliable advertises it to others as a time source, which spreads the wrong time. That flag belongs on a domain controller with an accurate source, typically the PDC emulator.",
+   "Correct: this stops the host from supplying time samples, so the Windows Time service on DC2 synchronizes with the domain hierarchy as required.",
+   "Incorrect: Data Exchange shares key-value metadata between host and guest and has no effect on the clock. Disable it when you do not want the guest to publish that information."
+  ],
+  "explanation": "Hyper-V time synchronization feeds host time into the guest and can compete with the domain hierarchy. For virtualized domain controllers, disabling that integration service lets the guest synchronize through AD DS instead.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controllers-hyper-v"
+ },
+ {
+  "id": "7.2.4-04",
+  "obj": "7.2.4",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Relecloud administrators troubleshoot time synchronization problems on domain computers.\n\nWhich command should you use for each requirement? To answer, drag the appropriate commands to the correct requirements. Each command may be used once, more than once, or not at all.",
+  "choices": [
+   "w32tm /query /status",
+   "w32tm /stripchart /computer:DC1",
+   "w32tm /monitor /domain:relecloud.com",
+   "w32tm /resync",
+   "w32tm /unregister"
+  ],
+  "targets": [
+   "Show the local source and synchronization state of this computer",
+   "Measure the time offset between this computer and DC1",
+   "Compare the time of the domain controllers in the domain"
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "The status query reports the source, stratum and last successful synchronization of the local Windows Time service without changing anything.",
+   "Stripchart takes time samples from the named computer and prints the offset, which shows how far this computer is from DC1.",
+   "Monitor lists the domain controllers that it finds in the domain with their offsets and sources, which shows where in the hierarchy time goes wrong."
+  ],
+  "notes": [
+   "Reads the local service state, including the source and last sync. Use it first to learn where a computer gets its time.",
+   "Samples one remote computer and shows the offset. Use it to test NTP reachability and accuracy against a specific source.",
+   "Queries the domain controllers of a domain and compares their time. Use it to locate the point in the hierarchy where the offset grows.",
+   "Tells the computer to synchronize its clock as soon as possible. Use it after correcting the configuration, not to diagnose.",
+   "Removes the Windows Time service registration and its configuration. Use it only when you rebuild a damaged service configuration."
+  ],
+  "explanation": "The w32tm tool both inspects and controls the time service. Query shows local state, stripchart measures the offset to one computer, monitor compares the domain controllers of a domain, and resync acts on the clock.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/windows-time-service/windows-server-2016-improvements"
+ },
+ {
+  "id": "7.2.5-01",
+  "obj": "7.2.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. users report that an application on Server1 responds slowly when it reads files. You need to measure the latency of read operations on the data volume.\n\nWhich Performance Monitor counter should you add?",
+  "choices": [
+   "LogicalDisk\\Avg. Disk sec/Read",
+   "LogicalDisk\\Disk Reads/sec",
+   "LogicalDisk\\% Free Space",
+   "Process\\IO Read Operations/sec"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: it shows the average time each read takes on the volume, which is the latency that the users experience.",
+   "Incorrect: this counts how many read operations happen per second, which is throughput demand, not how long each one takes. Use it to see how busy a volume is.",
+   "Incorrect: this shows the remaining capacity of a volume and says nothing about response times. Use it to alert on volumes that are filling up.",
+   "Incorrect: this shows how many read operations each process issues, not the latency of the disk. Use it to find which process causes the load once you see high latency."
+  ],
+  "explanation": "Disk latency is measured by the Avg. Disk sec/Read and Avg. Disk sec/Write counters. Sustained values above about 25 ms are a warning sign and above 50 ms are critical.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows"
+ },
+ {
+  "id": "7.2.5-02",
+  "obj": "7.2.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a server named Server1 that becomes slow at random times during the night, when no administrator is signed in. You need to capture processor, memory and disk counters over several days for later analysis.\n\nWhat should you do?",
+  "choices": [
+   "Watch the live graph in Performance Monitor from a remote session.",
+   "Create a data collector set and start it by using Performance Monitor or logman.",
+   "Open Task Manager and review the Performance tab each morning.",
+   "Review the System log in Event Viewer for warnings and errors."
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: the live view keeps only a short window of samples and needs someone watching at the right moment. Use it to observe a problem that is happening now.",
+   "Correct: it logs the chosen counters continuously and unattended over days, so the random slow periods are captured for analysis.",
+   "Incorrect: Task Manager shows recent activity only, so the values from the night are gone by the morning. Use it for a quick look at current resource usage.",
+   "Incorrect: the event log records events, not continuous counter values, so it cannot show processor, memory and disk usage over time. Use it to find errors that occurred around a slow period."
+  ],
+  "explanation": "A data collector set records selected performance counters to a log file at a fixed interval, unattended. You analyze the log afterwards to correlate the slow periods with resource usage.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/support-tools/troubleshoot-issues-performance-monitor"
+ },
+ {
+  "id": "7.2.5-03",
+  "obj": "7.2.5",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Proseware, Inc. has a server named Server1 with sustained processor usage above 90 percent. You need to confirm that threads are waiting for processor time, and you need to identify which process consumes it.\n\nWhich two performance counters should you collect? Each correct answer presents part of the solution.",
+  "choices": [
+   "System\\Processor Queue Length",
+   "Process(*)\\% Processor Time",
+   "Processor\\% Interrupt Time",
+   "Process(*)\\Working Set",
+   "Memory\\% Committed Bytes In Use"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: a sustained queue of ready threads relative to the number of processors confirms that work is waiting for processor time.",
+   "Correct: it breaks processor usage down per process, which identifies the consumer.",
+   "Incorrect: this shows time spent servicing hardware interrupts, which points at drivers or hardware. It shows neither waiting threads nor the process. Collect it when processor load is high without a busy process.",
+   "Incorrect: Working Set is the physical memory each process uses. It identifies memory consumers, not processor consumers. Collect it when available memory is low.",
+   "Incorrect: this measures how much of the commit limit (RAM plus page file) is used. It relates to memory pressure, not to threads waiting for a processor."
+  ],
+  "explanation": "Processor Queue Length shows threads that are ready to run but waiting, which indicates a processor bottleneck. The per-process % Processor Time counter attributes the usage to a specific process.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/support-tools/troubleshoot-issues-performance-monitor"
+ },
+ {
+  "id": "7.2.5-04",
+  "obj": "7.2.5",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Margie's Travel monitors three servers that show different performance symptoms.\n\nWhich performance counter should you examine first for each symptom? To answer, drag the appropriate counters to the correct symptoms. Each counter may be used once, more than once, or not at all.",
+  "choices": [
+   "Memory\\Available MBytes",
+   "PhysicalDisk\\Avg. Disk sec/Write",
+   "Memory\\Pool Nonpaged Bytes",
+   "Processor\\% User Time"
+  ],
+  "targets": [
+   "Server1: little physical memory remains for applications",
+   "Server2: database write requests take a long time to complete",
+   "Server3: a driver is suspected of consuming kernel memory that cannot be paged out"
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "Available MBytes is the physical memory that remains for programs and the kernel, so a low value confirms a RAM shortage on Server1.",
+   "Avg. Disk sec/Write measures the time per write on the physical disk, which is the delay the database experiences on Server2.",
+   "Nonpaged pool is kernel memory that stays in RAM, and drivers are its main consumers, so steady growth points at a leaking driver on Server3."
+  ],
+  "notes": [
+   "Physical memory available to processes and the system. Use it to judge whether a server is short of RAM.",
+   "Average seconds per write on a physical disk. Use it to judge write latency; sustained high values indicate a storage bottleneck.",
+   "Kernel memory that cannot be written to the page file. Use it to detect drivers that leak or consume kernel resources.",
+   "Share of processor time spent running application code. Use it to split processor load between applications and the operating system."
+  ],
+  "explanation": "Match the counter to the resource under suspicion: available memory for RAM shortage, seconds per transfer for disk latency and pool counters for kernel memory consumption by drivers.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows"
+ },
+ {
+  "id": "7.2.6-01",
+  "obj": "7.2.6",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. has an Azure Arc-enabled server named Server1 on which an extension deployment fails. A support engineer requests the log files of the Azure Connected Machine agent and the extensions in one archive.\n\nWhich command should you run on Server1?",
+  "choices": [
+   "azcmagent show",
+   "azcmagent check",
+   "azcmagent logs",
+   "azcmagent config list"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: this displays the connection status, resource details and state of the agent services, but creates no archive. Use it to check whether the agent is connected.",
+   "Incorrect: this tests network connectivity from the server to the Azure endpoints that the agent needs. It collects no extension logs. Use it when onboarding or heartbeats fail.",
+   "Correct: it gathers the agent and extension log files into a single ZIP archive that you can hand to the support engineer.",
+   "Incorrect: this lists local agent configuration such as proxy and extension allow lists, not log files. Use it when a local setting may block an extension."
+  ],
+  "explanation": "azcmagent logs collects the log files of the Connected Machine agent and its extensions into a ZIP archive. The --full flag includes older logs as well as the most recent ones.",
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-logs"
+ },
+ {
+  "id": "7.2.6-02",
+  "obj": "7.2.6",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has an Azure virtual machine named VM1 that runs Windows Server. Every extension deployment to VM1 fails, and the portal shows the agent status as Not ready. The guest agent services are installed and running. An administrator recently changed the outbound firewall rules inside VM1.\n\nWhat should you verify first?",
+  "choices": [
+   "That VM1 can reach outbound port 443 of the Microsoft Entra sign-in endpoints",
+   "That VM1 has a system-assigned managed identity that is enabled",
+   "That the Azure Connected Machine agent on VM1 is connected",
+   "That VM1 can reach 168.63.129.16 on ports 80 and 32526"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: Entra endpoints matter for sign-in and for some extensions that authenticate, but not for the agent to report its status to the platform. Check them when an identity-dependent extension fails.",
+   "Incorrect: a managed identity lets code on the VM obtain tokens for Azure resources. The VM Agent does not need it to run extensions. Check it when a workload fails to access a resource.",
+   "Incorrect: that agent is for servers outside Azure that use Azure Arc. Azure virtual machines use the Azure VM Agent. Check it for extension failures on Arc-enabled servers.",
+   "Correct: the guest agent depends on this platform address, and a recent outbound firewall change is the likely reason it lost connectivity."
+  ],
+  "explanation": "The Azure VM Agent communicates with the platform through the virtual IP address 168.63.129.16 on ports 80 and 32526. If the guest firewall or a proxy blocks it, the agent reports Not ready and extensions fail.",
+  "ref": "https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/windows-azure-guest-agent"
+ },
+ {
+  "id": "7.2.6-03",
+  "obj": "7.2.6",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Adatum Corporation has an Azure Arc-enabled server named Server1. A local allow list restricts which extensions can be installed, and no block list is configured. The deployment of a new, approved extension fails even though the administrator has the Owner role. You need to install the extension and keep the existing restrictions for other extensions.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "On Server1, run azcmagent config set extensions.allowlist for the extension with the --add flag.",
+   "Deploy the extension to Server1 again from Azure.",
+   "On Server1, run azcmagent config set extensions.allowlist for the extension without the --add flag.",
+   "On Server1, run azcmagent config set config.mode monitor.",
+   "In Azure, assign the Azure Connected Machine Resource Administrator role to the administrator."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: the --add flag appends the publisher and type to the current allow list, so existing entries stay in place.",
+   "Correct: the failed installation must be retried after the local agent allows the extension.",
+   "Incorrect: without --add the command replaces the whole list with the new value, which removes the entries for the other approved extensions.",
+   "Incorrect: monitor mode limits the agent to a Microsoft-maintained list of monitoring and security extensions and ignores custom list changes. Use it to lock a server down quickly.",
+   "Incorrect: Owner already grants the Azure permissions, and no role overrides a local allow list. Assign that role to a user who lacks rights to manage Arc resources."
+  ],
+  "explanation": "Extension allow lists are enforced locally by the agent, so Azure role assignments cannot override them. Append the extension to the list on the server, then deploy it again from Azure.",
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/security-extensions"
+ },
+ {
+  "id": "7.2.6-04",
+  "obj": "7.2.6",
+  "difficulty": "medium",
+  "type": "order",
+  "stem": "Contoso, Ltd. has an Azure Arc-enabled server named Server1. An extension on Server1 is in the Failed state. You follow the general troubleshooting approach to restore the extension.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `azcmagent show` and confirm that the agent is connected and its services run.",
+   "Remove the extension by using `Remove-AzConnectedMachineExtension`.",
+   "Install the extension on Server1 again from Azure.",
+   "Run `azcmagent disconnect` on Server1.",
+   "Delete the Azure Arc machine resource of Server1.",
+   "Run `azcmagent config set config.mode monitor` on Server1."
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "Step 1: an extension cannot be managed if the agent is disconnected or a required service is stopped, so verify the agent before changing the extension.",
+   "Step 2: removing the failed extension clears the stuck deployment so that a clean installation is possible.",
+   "Step 3: installing the extension again retries the deployment on a healthy agent and a clean state.",
+   "Incorrect: disconnecting removes the Arc connection of the whole server, which is not needed for one failed extension. Use it when you retire or onboard the server again.",
+   "Incorrect: deleting the machine resource removes the server from Azure management together with all extensions. Use it only when the server no longer belongs in Azure Arc.",
+   "Incorrect: monitor mode restricts which extensions can be installed and could block the one that you want to restore. Use it to lock down a server to monitoring and security."
+  ],
+  "explanation": "Extension operations depend on a connected agent whose services run, so check that first. A failed extension is then removed and installed again.",
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/troubleshoot-vm-extensions"
+ },
+ {
+  "id": "7.2.7-01",
+  "obj": "7.2.7",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Trey Research has an Azure virtual machine that uses Azure Disk Encryption. The VM does not start, and boot diagnostics shows a BitLocker recovery key prompt. You need to try the simplest fix first.\n\nWhat should you do?",
+  "choices": [
+   "Restart the virtual machine from inside the guest operating system console.",
+   "Stop and deallocate the virtual machine, and then start it again.",
+   "Rotate the key encryption key in the key vault to a new version.",
+   "Expand the operating system disk and then start the virtual machine."
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: the operating system never started, and a restart does not allocate the VM again, so the platform does not fetch the key file. A guest restart suits a system that boots normally.",
+   "Correct: this forces the VM to retrieve the key file from Key Vault again, which is quick and needs no changes to the disks.",
+   "Incorrect: the disk is protected by the key that was in use at encryption time, so a new version does not help the VM find it. Rotate keys as planned maintenance, not as boot repair.",
+   "Incorrect: disk size is unrelated to the missing key file, and the prompt shows a BitLocker problem. Expand the disk when the volume runs out of space."
+  ],
+  "explanation": "The prompt appears when the VM cannot find the BitLocker key file. Stopping and deallocating the VM and starting it again makes the platform retrieve the key from Azure Key Vault and place it on the encrypted disk.",
+  "ref": "https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/troubleshoot-bitlocker-boot-error"
+ },
+ {
+  "id": "7.2.7-02",
+  "obj": "7.2.7",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Northwind Traders tries to enable Azure Disk Encryption on an Azure virtual machine that runs Windows Server. The operation fails with the message Failed to send DiskEncryptionData. The key vault is in the same subscription and region as the VM, and the VM has network access to the required endpoints. No key encryption key is used.\n\nWhat should you do?",
+  "choices": [
+   "Enable the key vault for disk encryption in its advanced access policies.",
+   "Enable the key vault for virtual machine deployment in its access policies.",
+   "Enable the key vault for template deployment in its access policies.",
+   "Move the key vault to a separate resource group that has the same region."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the location and network causes are excluded in the scenario, so the missing permission for disk encryption is the remaining cause to correct.",
+   "Incorrect: that setting lets virtual machines fetch secrets such as certificates during resource creation. It does not allow disk encryption. Enable it for certificate deployment scenarios.",
+   "Incorrect: this lets Azure Resource Manager read secrets during a template deployment and does not permit disk encryption. Use it when a template passes secrets as parameters.",
+   "Incorrect: Azure Disk Encryption requires the same region and subscription, not a particular resource group, so moving the vault changes nothing. Organize resource groups for lifecycle management."
+  ],
+  "explanation": "Azure Disk Encryption needs a key vault in the same region and subscription whose advanced access policy permits disk encryption. Without that setting, the platform cannot store and retrieve the secrets and the operation fails.",
+  "ref": "https://learn.microsoft.com/azure/virtual-machines/windows/disk-encryption-troubleshooting"
+ },
+ {
+  "id": "7.2.7-03",
+  "obj": "7.2.7",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Litware, Inc. has an Azure VM encrypted with Azure Disk Encryption (single pass, no key encryption key) that shows a BitLocker recovery prompt at startup. Stopping and starting the VM did not help. You need to repair the disk manually while keeping a fallback copy of it.\n\nWhich five actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Create a snapshot of the OS disk of the affected VM.",
+   "Attach the OS disk to a recovery VM.",
+   "Retrieve the BEK secret from the key vault and save it as a .BEK file.",
+   "Run `manage-bde -unlock` with `-RecoveryKey` against the attached drive.",
+   "Detach the disk and swap it back as the OS disk of the original VM.",
+   "Format the attached volume to remove BitLocker protection.",
+   "Delete the BEK secret from the key vault."
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "rationale": [
+   "Step 1: the snapshot is the fallback copy and must exist before the disk is changed.",
+   "Step 2: the failed VM cannot unlock its own system disk, so the disk is examined from a working recovery VM.",
+   "Step 3: the BEK file is the external key that unlocks the volume, and it is stored as a secret in the key vault.",
+   "Step 4: with the disk attached and the BEK file available, manage-bde can unlock the protected volume.",
+   "Step 5: after the volume is unlocked and repaired, the disk returns to the original VM by using the OS disk swap.",
+   "Incorrect: formatting destroys the operating system and data on the volume. It is suitable for a new empty disk, never for a disk that you want to recover.",
+   "Incorrect: deleting the secret removes the key that protects the disk and makes recovery harder. Secrets are removed only after the disks no longer depend on them."
+  ],
+  "explanation": "Protect the disk with a snapshot before you touch it, attach it to a recovery VM, obtain the BEK file from Key Vault, unlock the volume and then swap the repaired disk back.",
+  "ref": "https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/troubleshoot-bitlocker-boot-error"
+ },
+ {
+  "id": "7.2.7-04",
+  "obj": "7.2.7",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Fabrikam, Inc. has a physical server that protects drive C with BitLocker and a TPM. A firmware update requires two restarts. You need to prevent recovery prompts, keep the drive encrypted and have protection resume automatically after the second restart.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\nmanage-bde [[1]] C: -rc [[2]]\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-off",
+     "-protectors -disable",
+     "-protectors -delete"
+    ],
+    "why": [
+     "Incorrect: -off decrypts the whole drive and removes the key protectors, which breaks the requirement to keep it encrypted. Use it to stop using BitLocker.",
+     "Correct: disabling the protectors suspends BitLocker without decrypting the drive, so firmware changes do not trigger recovery.",
+     "Incorrect: -delete removes key protectors permanently and they do not come back after a restart. Use it to remove a protector that you no longer want."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "0",
+     "1",
+     "2"
+    ],
+    "why": [
+     "Incorrect: a value of 0 suspends protection indefinitely, so it would not resume automatically. Use it when the number of restarts is unknown.",
+     "Incorrect: protection would resume after the first restart, so the second firmware restart could trigger a recovery prompt.",
+     "Correct: protection stays suspended for two restarts and then resumes without further action."
+    ]
+   }
+  ],
+  "answer": [
+   1,
+   2
+  ],
+  "explanation": "Suspending BitLocker with manage-bde -protectors -disable leaves the data encrypted while the key is temporarily unprotected. The reboot count defines after how many restarts protection resumes; zero suspends it indefinitely.",
+  "ref": "https://learn.microsoft.com/windows-server/administration/windows-commands/manage-bde-protectors"
+ },
+ {
+  "id": "7.2.8-01",
+  "obj": "7.2.8",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. adds an existing data disk to a server named Server1. The disk appears as disk 1 with an offline status in Disk Management, and its volumes are not available. The disk is not shared with any other server.\n\nWhich command should you run?",
+  "choices": [
+   "Set-Disk -Number 1 -IsOffline $false",
+   "Initialize-Disk -Number 1 -PartitionStyle GPT",
+   "Set-Disk -Number 1 -IsReadOnly $false",
+   "Clear-Disk -Number 1 -RemoveData"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: it brings disk 1 online, after which Windows surfaces the volumes on the disk, and the data stays intact.",
+   "Incorrect: initializing prepares a new, raw disk with a partition table. This disk already holds data and only needs to be online. Use it for a new disk before you create partitions.",
+   "Incorrect: this clears the read-only attribute but leaves the disk offline, so the volumes still do not appear. Use it when an online disk rejects writes.",
+   "Incorrect: this removes the partitions and data from the disk, which destroys what you want to access. Use it only to wipe a disk before reuse."
+  ],
+  "explanation": "A newly discovered disk can stay offline because of the SAN policy. Set-Disk with -IsOffline $false brings the disk online so that its volumes can be mounted.",
+  "ref": "https://learn.microsoft.com/powershell/module/storage/set-disk?view=windowsserver2025-ps"
+ },
+ {
+  "id": "7.2.8-02",
+  "obj": "7.2.8",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. increased the size of the OS disk of an Azure virtual machine that runs Windows Server. Disk Management shows the new unallocated space at the end of the disk, but Extend Volume is unavailable for drive C. A small recovery partition is located directly after drive C.\n\nWhat should you identify as the cause?",
+  "choices": [
+   "The new space is not adjacent to drive C.",
+   "The disk exceeds the MBR limit of 2 TB.",
+   "The VM must be deallocated after a resize.",
+   "The NTFS allocation unit size is too small."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the recovery partition sits between drive C and the unallocated space, so Windows cannot extend the volume into it.",
+   "Incorrect: the MBR limit blocks partitions beyond 2 TB and would be the cause for very large disks. The scenario points to a partition between the volume and the free space instead.",
+   "Incorrect: the guest already sees the new capacity as unallocated space, so the platform side of the resize is complete. Deallocation matters when the disk cannot be resized online.",
+   "Incorrect: a small allocation unit limits the maximum volume size, for example 16 TB with 4 KB clusters. Nothing suggests a volume near that limit here."
+  ],
+  "explanation": "NTFS can extend only into unallocated space that is physically adjacent to the volume. A recovery partition between drive C and the new space blocks the extension until it is moved or removed after a snapshot.",
+  "ref": "https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/cannot-extend-volume-recovery-partition"
+ },
+ {
+  "id": "7.2.8-03",
+  "obj": "7.2.8",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Proseware, Inc. has a standalone server that uses Storage Spaces with mirrored virtual disks. An administrator reviews the state of the virtual disks after several drive events.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "A virtual disk that is Detached with the reason By Policy can be brought online by using Connect-VirtualDisk.",
+   "A virtual disk with the state No redundancy can be recovered without a backup by running Repair-VirtualDisk.",
+   "After a failed drive is replaced for a Degraded virtual disk on this server, Repair-VirtualDisk restores resiliency."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "rationale": [
+   "Yes: By Policy means that the disk was taken offline or set to manual attachment, and Connect-VirtualDisk attaches it again on a server that is not clustered.",
+   "No: No redundancy means that too many drives failed and data is lost. You replace the failed drives and restore the data from backup; a repair cannot rebuild missing copies.",
+   "Yes: Degraded means that resiliency is reduced because drives failed or are missing. On a standalone server you replace the drive and then start the repair yourself."
+  ],
+  "explanation": "The operational state of a virtual disk tells you whether data is still available. Detached by policy needs a manual reconnect, Degraded and Incomplete can be repaired, and No redundancy means data is lost.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-spaces/storage-spaces-states"
+ },
+ {
+  "id": "7.2.8-04",
+  "obj": "7.2.8",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank has a server with a large NTFS data volume. An online scan reports corruption and records it for repair. You need to fix the recorded issues while keeping the volume offline for as short a time as possible.\n\nWhich command should you run?",
+  "choices": [
+   "Repair-Volume -DriveLetter E -Scan",
+   "Repair-Volume -DriveLetter E -OfflineScanAndFix",
+   "Repair-Volume -DriveLetter E -SpotFix",
+   "Optimize-Volume -DriveLetter E -Defrag"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: a scan detects and records corruption without repairing it, and the scenario already completed that step. Use it to check a volume while it stays online.",
+   "Incorrect: this takes the volume offline for a full scan and repair, which lasts much longer on a large volume. Use it when a complete offline check is required.",
+   "Correct: it takes the volume offline only briefly and repairs just the issues that the earlier scan logged.",
+   "Incorrect: optimizing rearranges data to improve performance and does not repair file system corruption. Use it for fragmented volumes on hard disks."
+  ],
+  "explanation": "Repair-Volume separates detection from repair. -Scan finds and records corruption while the volume stays online, and -SpotFix briefly takes it offline to fix only the recorded items.",
+  "ref": "https://learn.microsoft.com/powershell/module/storage/repair-volume?view=windowsserver2025-ps"
+ }
+]

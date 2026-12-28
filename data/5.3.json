@@ -1,0 +1,1018 @@
+[
+ {
+  "id": "5.3.1-01",
+  "obj": "5.3.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. adds a new 4-TB data disk to a server named Server1 that runs Windows Server. The user plans to create a single NTFS volume that uses the full capacity of the disk.\n\nWhich configuration should you apply when you initialize the disk?",
+  "choices": [
+   "A GPT partition style on a basic disk",
+   "An MBR partition style on a basic disk",
+   "An MBR partition style with an extended partition",
+   "An MBR partition style on a dynamic disk"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: GPT addresses disks larger than 2 TB, so one partition can span the whole 4-TB disk. It is also the default partition style of Initialize-Disk.",
+   "Incorrect: MBR uses 32-bit addressing, so space beyond 2 TB cannot be used and a single 4-TB volume is impossible. MBR suits small disks or old systems that cannot read GPT.",
+   "Incorrect: An extended partition lets an MBR disk hold more than four volumes through logical drives, but it does not raise the 2-TB addressing limit of MBR. Use it when you need many volumes on a small MBR disk.",
+   "Incorrect: Converting an MBR disk to dynamic allows software spanning or mirroring, but the disk keeps the MBR partition style and its 2-TB limit. It does not make a single 4-TB volume on one disk possible."
+  ],
+  "explanation": "The partition style decides how much of a disk can be addressed. MBR stops at 2 TB, whereas GPT supports much larger disks and up to 128 primary partitions without extended partitions.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/disk-management/initialize-new-disks"
+ },
+ {
+  "id": "5.3.1-02",
+  "obj": "5.3.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "A server named Server1 at Fabrikam, Inc. has an application folder D:\\Data\\Archive on an NTFS volume. The volume is nearly full. You add a new disk and format a volume on it with NTFS. The application must continue to use the path D:\\Data\\Archive, which is currently empty, and Server1 must not use an additional drive letter.\n\nWhat should you do with the new volume?",
+  "choices": [
+   "Mount the volume in the D:\\Data\\Archive folder",
+   "Extend the D: volume by using the new disk",
+   "Assign the drive letter E: to the new volume",
+   "Publish the volume as an SMB share named Archive"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: A volume mount point attaches a volume to an empty NTFS folder, so the path stays the same, the data lands on the new disk and no drive letter is consumed.",
+   "Incorrect: Extending a basic volume needs unallocated space right after it on the same disk, so space on a second physical disk cannot be added this way. Extend works when the same disk has adjacent free space.",
+   "Incorrect: A drive letter makes the volume reachable as E:, which changes the path and uses another letter, both of which the requirements exclude. It is the normal choice for a standalone data volume.",
+   "Incorrect: An SMB share gives network access through a UNC path. It does not make the local path D:\\Data\\Archive point to the new volume. Use a share when remote users need access to the data."
+  ],
+  "explanation": "Mounted folders let you add capacity under an existing path without assigning a drive letter. The target folder must be empty and on a file system that supports mount points, such as NTFS.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/disk-management/assign-a-mount-point-folder-path-to-a-drive"
+ },
+ {
+  "id": "5.3.1-03",
+  "obj": "5.3.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Server1 at Litware, Inc. has a basic GPT disk that contains, in this order, an NTFS volume E:, an NTFS volume F:, and 500 GB of unallocated space. You need to extend E: by using the built-in Windows tools. The data on E: must stay in place, and the data on F: can be moved to another server.\n\nWhat should you do?",
+  "choices": [
+   "Move the data from F:, delete F:, and then extend E:",
+   "Shrink F: by 500 GB and then extend E: into the free space",
+   "Convert the disk to MBR and then extend E: into the free space",
+   "Run Resize-Partition on E: with the maximum supported size"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: A basic volume can be extended into unallocated space that lies immediately after it. Removing F: makes the space adjacent to E:, and E: keeps its data.",
+   "Incorrect: Shrink releases space at the end of F:, so F: still sits between E: and the free space. Shrink is useful when you need space directly after the volume that you shrink.",
+   "Incorrect: The partition style does not change where volumes sit on the disk, and MBR adds a 2-TB limit. Convert between styles only for compatibility or capacity reasons, not to make space adjacent.",
+   "Incorrect: The maximum supported size of E: is bounded by the next partition, so with F: directly after it there is nothing to grow into. This cmdlet works once the adjacent space is free."
+  ],
+  "explanation": "Extending a basic NTFS or ReFS volume requires unallocated space directly to the right of the volume on the same disk. Space behind another volume is not usable until that volume is removed or moved.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/disk-management/extend-a-basic-volume"
+ },
+ {
+  "id": "5.3.1-04",
+  "obj": "5.3.1",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Tailspin Toys adds a new, uninitialized data disk to Server1. The disk is online and has disk number 2. You must make the disk available as an NTFS volume that is mounted in the empty folder C:\\Mounts\\Logs. Partition 2 will be the new data partition.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "`Get-Partition -DiskNumber 2 -PartitionNumber 2 | Format-Volume -FileSystem NTFS`",
+   "`New-StoragePool -FriendlyName Pool1 -StorageSubSystemFriendlyName \"Windows Storage*\" -PhysicalDisks (Get-PhysicalDisk -CanPool $true)`",
+   "`Initialize-Disk -Number 2 -PartitionStyle GPT`",
+   "`Add-PartitionAccessPath -DiskNumber 2 -PartitionNumber 2 -AccessPath C:\\Mounts\\Logs`",
+   "`Resize-Partition -DiskNumber 2 -PartitionNumber 2 -Size 0`",
+   "`New-Partition -DiskNumber 2 -UseMaximumSize`"
+  ],
+  "answer": [
+   2,
+   5,
+   0,
+   3
+  ],
+  "rationale": [
+   "Step 3: formatting creates the NTFS file system on the partition; mounted folders are supported for NTFS-formatted partitions.",
+   "Incorrect: this adds poolable disks to a Storage Spaces pool, after which you would create a virtual disk. The task needs a plain partition on the disk, not Storage Spaces.",
+   "Step 1: a RAW disk has no partition table, so it must be initialized before any partition can be created on it.",
+   "Step 4: with the volume formatted, adding the empty folder as an access path mounts it at the required location.",
+   "Incorrect: resizing changes the size of an existing partition and is not part of preparing a new disk. Use it when a volume must grow or shrink later.",
+   "Step 2: the partition needs an initialized disk and must exist before it can be formatted or given an access path."
+  ],
+  "explanation": "A new disk is prepared from the bottom up: partition style, partition, file system, then access path. Each layer depends on the previous one.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/disk-management/assign-a-mount-point-folder-path-to-a-drive"
+ },
+ {
+  "id": "5.3.2-01",
+  "obj": "5.3.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Woodgrove Bank configures Storage Spaces on a standalone server named Server1 that has eight identical disks. A virtual disk for a database must remain online if any two disks fail at the same time, and it must provide good random write performance.\n\nWhich resiliency type should you configure?",
+  "choices": [
+   "Three-way mirror",
+   "Two-way mirror",
+   "Single parity",
+   "Simple"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: A three-way mirror keeps three copies of the data, survives two simultaneous disk failures and has good write performance. It needs at least five disks, which eight disks satisfy.",
+   "Incorrect: A two-way mirror keeps two copies, so it tolerates one disk failure and the requirement is two. It is a good choice when single-failure protection with better capacity use is enough.",
+   "Incorrect: Single parity tolerates one disk failure and has slow random writes because parity is recalculated. Choose it for sequential workloads such as archives where capacity matters most.",
+   "Incorrect: A simple space stripes data without any copies or parity, so one failed disk loses the data. Use it for scratch or easily recreated data where speed and capacity are the goal."
+  ],
+  "explanation": "Mirror spaces favor performance, parity spaces favor capacity, and simple spaces offer no resiliency. The number of copies sets how many simultaneous disk failures a mirror can survive.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-spaces/deploy-standalone-storage-spaces"
+ },
+ {
+  "id": "5.3.2-02",
+  "obj": "5.3.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Relecloud has a storage pool on a standalone server named Server1. You add one new disk to the pool. The disk must hold no data during normal operation and must be brought into use automatically when another disk in the pool fails.\n\nWhich usage setting should you assign to the new disk when you add it?",
+  "choices": [
+   "HotSpare",
+   "Retired",
+   "Journal",
+   "AutoSelect"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: A hot spare stays in the pool without holding data until a disk fails, and Storage Spaces then uses it to rebuild. Add-PhysicalDisk accepts -Usage HotSpare.",
+   "Incorrect: Retired marks a disk that you want to drain and remove, so Storage Spaces stops placing new data on it and does not use it as a replacement. Use it before you pull a failing disk.",
+   "Incorrect: A journal disk is dedicated to the write journal of parity spaces to improve write behavior. It is actively used during normal operation and is not a standby replacement.",
+   "Incorrect: AutoSelect is the default and lets Storage Spaces use the disk for data as virtual disks are allocated, so it would hold data in normal operation. Use it to add ordinary capacity."
+  ],
+  "explanation": "The usage setting of a physical disk tells Storage Spaces what the disk is for. A hot spare trades usable capacity for an automatic rebuild target.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-spaces/deploy-standalone-storage-spaces"
+ },
+ {
+  "id": "5.3.2-03",
+  "obj": "5.3.2",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Coho Winery plans three virtual disks on a standalone server with Storage Spaces. You must choose a resiliency type for each virtual disk.\n\nWhich resiliency type should you use for each virtual disk? To answer, drag the appropriate types to the correct virtual disks. Each type may be used once, more than once, or not at all.",
+  "choices": [
+   "Simple",
+   "Two-way mirror",
+   "Parity",
+   "Three-way mirror"
+  ],
+  "targets": [
+   "Scratch space for video rendering that can be recreated at any time; needs the most usable capacity",
+   "Large backup archive written sequentially; must survive one disk failure with less overhead than mirroring",
+   "Application database with many small random writes; must survive one disk failure"
+  ],
+  "answer": [
+   0,
+   2,
+   1
+  ],
+  "rationale": [
+   "Simple spaces use the full raw capacity and stripe for throughput, and the data does not need protection.",
+   "Parity protects against one disk failure with less capacity overhead than a mirror, and sequential writes hide its write penalty.",
+   "A two-way mirror protects against one failure and avoids the parity recalculation that slows random writes."
+  ],
+  "notes": [
+   "Stripes data across disks with no redundancy. Use it for temporary or easily recreated data when capacity and speed matter.",
+   "Keeps two copies of the data and survives one disk failure with good performance. Use it for general workloads that need single-failure protection.",
+   "Stripes data with parity information, giving better capacity use than mirroring but slower writes. Use it for sequential workloads such as archive and backup.",
+   "Keeps three copies and survives two disk failures, at the cost of the most capacity overhead. Use it for critical data with a two-failure requirement."
+  ],
+  "explanation": "Choose resiliency by the failure tolerance, the write pattern and the capacity overhead. Three-way mirroring is justified when two simultaneous failures must be tolerated.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-spaces/overview"
+ },
+ {
+  "id": "5.3.2-04",
+  "obj": "5.3.2",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Northwind Traders has a mirrored virtual disk on a standalone server with Storage Spaces. One physical disk in the pool reports repeated errors, and you have a new disk of the same size. The new capacity must be in the pool before you change the state of the old disk. The data must stay online.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `Repair-VirtualDisk` for the mirrored virtual disk",
+   "Run `Reset-PhysicalDisk` for the failing disk",
+   "Add the new disk to the pool by using `Add-PhysicalDisk`",
+   "Remove the failing disk from the pool by using `Remove-PhysicalDisk`",
+   "Run `Remove-VirtualDisk` for the mirrored virtual disk",
+   "Run `Set-PhysicalDisk -Usage Retired` for the failing disk"
+  ],
+  "answer": [
+   2,
+   5,
+   0,
+   3
+  ],
+  "rationale": [
+   "Step 3: the repair rebuilds the copies from the retired disk onto healthy disks; Get-StorageJob shows when it finishes.",
+   "Incorrect: a reset wipes the disk and returns it to the pool as empty. It is used for transient errors or stale metadata, not to replace a disk that keeps failing.",
+   "Step 1: adding the replacement first gives the repair a place to rebuild the data, as the scenario requires.",
+   "Step 4: once the virtual disk has no footprint on the retired disk, it can be removed without reducing resiliency.",
+   "Incorrect: this deletes the virtual disk and its data, which breaks the requirement to keep the data online. It is for decommissioning a space.",
+   "Step 2: retiring the disk tells Storage Spaces to stop using it so that the repair moves its data elsewhere."
+  ],
+  "explanation": "Replacing a disk in Storage Spaces follows add, retire, repair and remove. The repair must finish before the old disk leaves the pool.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/backup-and-storage/manage-disks-standalone-storage-spaces"
+ },
+ {
+  "id": "5.3.3-01",
+  "obj": "5.3.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adventure Works deploys a Storage Spaces Direct cluster. Each server contains NVMe drives and HDDs. The NVMe drives must act as a cache for the HDDs, with the least administrative effort.\n\nWhat should you do?",
+  "choices": [
+   "Enable Storage Spaces Direct with its default settings",
+   "Create a second storage pool that contains the NVMe drives",
+   "Add the NVMe drives to the pool as hot spares",
+   "Configure the CSV in-memory read cache for the cluster"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: When more than one drive type is present, Enable-ClusterStorageSpacesDirect automatically configures the fastest drives as cache devices, so no extra step is needed.",
+   "Incorrect: Storage Spaces Direct builds one pool with all eligible drives, and Microsoft recommends one pool per cluster. A separate NVMe pool would give a separate capacity set, not a cache for the HDDs.",
+   "Incorrect: A hot spare sits idle until a disk fails, so it accelerates nothing. Hot spares are a standalone Storage Spaces technique for automatic replacement.",
+   "Incorrect: The CSV cache uses server RAM as a read cache. It does not turn NVMe drives into a cache layer. Enable it additionally when read-heavy virtual machines can benefit from spare memory."
+  ],
+  "explanation": "Storage Spaces Direct has a built-in server-side cache that binds the fastest drives to the slower capacity drives automatically when the drive types differ.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-spaces/deploy-storage-spaces-direct"
+ },
+ {
+  "id": "5.3.3-02",
+  "obj": "5.3.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Proseware, Inc. has a four-node Storage Spaces Direct cluster. You need a volume for archive data that remains available if two servers fail at the same time. The volume must use capacity as efficiently as possible, and write performance is not important.\n\nWhich resiliency type should you use?",
+  "choices": [
+   "Dual parity",
+   "Three-way mirror",
+   "Two-way mirror",
+   "Single parity"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Dual parity tolerates two failures like a three-way mirror but with better efficiency, 50 percent at four servers. It needs at least four fault domains, which the cluster has.",
+   "Incorrect: A three-way mirror also tolerates two failures but stores three copies for 33.3 percent efficiency, which is less efficient than dual parity. Choose it when write performance matters.",
+   "Incorrect: A two-way mirror tolerates one failure, so losing two servers takes the volume offline. It is typical for two-node clusters.",
+   "Incorrect: Single parity has good efficiency but tolerates one failure, which misses the two-server requirement. Microsoft discourages it because a second fault during maintenance causes downtime."
+  ],
+  "explanation": "In Storage Spaces Direct, the number of servers sets which resiliency types are possible. Parity trades write performance for capacity efficiency, and mirroring does the reverse.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-spaces/fault-tolerance"
+ },
+ {
+  "id": "5.3.3-03",
+  "obj": "5.3.3",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Lamna Healthcare Company has four servers that run Windows Server Datacenter with clean data drives and the required roles and features installed. You must deploy a Storage Spaces Direct cluster and create the first volume.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "`Enable-ClusterStorageSpacesDirect`",
+   "`New-StoragePool -FriendlyName Pool1 -StorageSubSystemFriendlyName \"Windows Storage*\" -PhysicalDisks (Get-PhysicalDisk -CanPool $true)`",
+   "`Test-Cluster -Node Server1,Server2,Server3,Server4 -Include \"Storage Spaces Direct\",\"Inventory\",\"Network\",\"System Configuration\"`",
+   "`New-Volume -StoragePoolFriendlyName S2D* -FriendlyName Volume1 -FileSystem CSVFS_ReFS -Size 1TB`",
+   "`New-SRPartnership -SourceComputerName Server1 -SourceRGName rg01 -SourceVolumeName D: -SourceLogVolumeName L: -DestinationComputerName Server2 -DestinationRGName rg02 -DestinationVolumeName D: -DestinationLogVolumeName L:`",
+   "`New-Cluster -Name Cluster1 -Node Server1,Server2,Server3,Server4 -NoStorage`"
+  ],
+  "answer": [
+   2,
+   5,
+   0,
+   3
+  ],
+  "rationale": [
+   "Step 3: this needs an existing cluster; it creates the pool, configures the cache and creates the default tiers.",
+   "Incorrect: Enable-ClusterStorageSpacesDirect creates the pool itself. Creating a pool by hand is the approach for standalone Storage Spaces.",
+   "Step 1: validation confirms that the servers are suitable before the cluster is built.",
+   "Step 4: the pool exists after enablement, so a volume can be created and added to Cluster Shared Volumes.",
+   "Incorrect: this starts Storage Replica block replication between servers, which is a disaster recovery feature and not part of building a Storage Spaces Direct cluster.",
+   "Step 2: the cluster is created without claiming any disks, so that the drives stay free for Storage Spaces Direct."
+  ],
+  "explanation": "The deployment order is validate, create the cluster with -NoStorage, enable Storage Spaces Direct, then create volumes.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-spaces/deploy-storage-spaces-direct"
+ },
+ {
+  "id": "5.3.3-04",
+  "obj": "5.3.3",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Fourth Coffee has a three-node Storage Spaces Direct cluster that hosts some two-way mirrored volumes. You add a fourth server with empty drives to the cluster.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "Storage Spaces Direct adds the eligible drives of the new server to the storage pool automatically.",
+   "You can convert the existing two-way mirrored volumes to three-way mirrored volumes in place.",
+   "After the expansion, the cluster has enough servers to create dual parity volumes."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "rationale": [
+   "Yes: Storage Spaces Direct onboards new drives into the pool and rebalances it when servers or drives are added.",
+   "No: An in-place upgrade from two-way to three-way mirroring is not supported. Create a new volume with the wanted resiliency, copy the data and remove the old volume.",
+   "Yes: Dual parity requires at least four fault domains, and the fourth server provides them."
+  ],
+  "explanation": "Scaling out adds capacity to the single pool and can unlock new resiliency types, but existing volumes keep the resiliency they were created with.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-spaces/add-nodes"
+ },
+ {
+  "id": "5.3.4-01",
+  "obj": "5.3.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Margie's Travel replicates a volume from a server in Amsterdam to a server in Singapore by using Storage Replica. The network round-trip latency is high, and application writes must not wait for the remote server. A small amount of data loss during a disaster is acceptable.\n\nWhich replication mode should you configure?",
+  "choices": [
+   "Asynchronous",
+   "Synchronous",
+   "Synchronous with SMB Direct over RDMA",
+   "Synchronous with a stretch cluster"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Asynchronous replication acknowledges a write after it is logged locally and sends it to the remote site afterwards, so distance does not slow the application. The price is a recovery point above zero.",
+   "Incorrect: Synchronous replication acknowledges a write after the destination has logged it, which gives zero data loss but needs about 5 ms round trip or less. Use it between nearby sites.",
+   "Incorrect: RDMA lowers processing overhead but does not remove the long-distance latency that each synchronous write must wait for. It helps synchronous replication within a low-latency network.",
+   "Incorrect: A stretch cluster adds automatic failover between sites and relies on synchronous replication for zero data loss, so writes still wait for the other site. It suits metropolitan distances."
+  ],
+  "explanation": "Storage Replica offers synchronous mode for zero data loss over low latency and asynchronous mode for long distances where some loss is acceptable.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-replica/storage-replica-overview"
+ },
+ {
+  "id": "5.3.4-02",
+  "obj": "5.3.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "A. Datum Corporation has two servers that run Windows Server 2025 Standard. You need to use Storage Replica to replicate two separate data volumes, each 1 TB in size, between the servers.\n\nWhat should you do?",
+  "choices": [
+   "Upgrade both servers to Windows Server Datacenter",
+   "Configure the partnership for asynchronous replication",
+   "Add a second log volume on each server",
+   "Increase the replication log size to 16 GB"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Storage Replica on Standard edition is limited to a single volume of up to 2 TB. Datacenter removes these limits, so both volumes can be replicated.",
+   "Incorrect: The replication mode controls when writes are acknowledged. It does not lift the Standard edition limit of one volume. Choose asynchronous mode for high-latency links.",
+   "Incorrect: Separate log storage can help performance, but the Standard edition limit applies to the number of replicated volumes, whatever the log layout is.",
+   "Incorrect: A larger log lets replication absorb longer interruptions or heavier write bursts. It has no effect on the number of volumes that the edition allows."
+  ],
+  "explanation": "Storage Replica is included in Standard edition with limits on volume count and size. Datacenter edition has no such limits.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-replica/storage-replica-overview"
+ },
+ {
+  "id": "5.3.4-03",
+  "obj": "5.3.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Contoso, Ltd. uses Storage Replica to replicate a volume from Server1 to Server2. You need to verify the replicated data on Server2 without reversing the replication direction. Server2 has a spare NTFS volume that is not replicated.\n\nWhich cmdlet should you run?",
+  "choices": [
+   "Mount-SRDestination",
+   "Set-SRPartnership",
+   "Remove-SRPartnership",
+   "Test-SRTopology"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: This performs a test failover: it mounts a snapshot of the replicated destination storage temporarily, using an unused NTFS or ReFS volume for the temporary data, while the direction stays unchanged.",
+   "Incorrect: Set-SRPartnership can change the replication direction with -NewSourceComputerName, which is a real failover and reverses the roles. Use it for planned switchover or disaster recovery.",
+   "Incorrect: Removing the partnership stops replication so that the volume can be accessed, but protection is lost and it must be set up again. Use it to decommission replication.",
+   "Incorrect: Test-SRTopology checks whether servers, volumes and network meet the requirements and produces a report. It does not expose the replicated data. Run it before you create a partnership."
+  ],
+  "explanation": "Destination volumes are dismounted during replication. A test failover mounts a temporary snapshot so that data can be checked or backed up without interrupting protection.",
+  "ref": "https://learn.microsoft.com/powershell/module/storagereplica/mount-srdestination?view=windowsserver2025-ps"
+ },
+ {
+  "id": "5.3.4-04",
+  "obj": "5.3.4",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Litware, Inc. replicates volume D: from Server1 to Server2 across a WAN with 80 ms latency. Writes must not wait for Server2. Each server has volume C: for Windows, volume D: for data and an unused SSD volume L:. After a failure test, Server2 must become the source.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\nNew-SRPartnership -SourceComputerName Server1 -SourceRGName rg01 -SourceVolumeName D: -SourceLogVolumeName [[1]] `\n  -DestinationComputerName Server2 -DestinationRGName rg02 -DestinationVolumeName D: -DestinationLogVolumeName L: `\n  -ReplicationMode [[2]]\n\n[[3]] -NewSourceComputerName Server2 -SourceRGName rg02 -DestinationComputerName Server1 -DestinationRGName rg01\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "L:",
+     "D:",
+     "C:"
+    ],
+    "why": [
+     "Correct: a dedicated log volume on fast storage is what Storage Replica expects, and L: is unused SSD storage.",
+     "Incorrect: D: is the replicated data volume, and the log needs its own volume that is not used for anything else.",
+     "Incorrect: C: holds Windows, and log volumes must not be shared with other workloads."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Asynchronous",
+     "Synchronous"
+    ],
+    "why": [
+     "Correct: asynchronous mode acknowledges writes locally, which suits the 80 ms link and the requirement that writes do not wait.",
+     "Incorrect: synchronous mode waits for the destination log before acknowledging and expects about 5 ms latency or less."
+    ]
+   },
+   {
+    "label": "Box 3",
+    "options": [
+     "Set-SRPartnership",
+     "New-SRPartnership",
+     "Set-SRGroup"
+    ],
+    "why": [
+     "Correct: Set-SRPartnership modifies an existing partnership, and -NewSourceComputerName reverses the replication direction.",
+     "Incorrect: this creates a partnership; it has no parameter to switch the direction of an existing one.",
+     "Incorrect: Set-SRGroup changes settings of a replication group, such as its log size, not which server is the source."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0,
+   0
+  ],
+  "explanation": "A Storage Replica partnership needs separate data and log volumes and a mode that matches the latency. Set-SRPartnership performs the role switch.",
+  "ref": "https://learn.microsoft.com/powershell/module/storagereplica/set-srpartnership?view=windowsserver2025-ps"
+ },
+ {
+  "id": "5.3.5-01",
+  "obj": "5.3.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. enables Data Deduplication on a volume that stores the virtual hard disks of a virtualized desktop infrastructure (VDI) deployment.\n\nWhich usage type should you select?",
+  "choices": [
+   "Hyper-V",
+   "Default",
+   "Backup",
+   "Unoptimization"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: The Hyper-V usage type is tuned for VDI: it optimizes in-use and partial files and adds tuning for Hyper-V interoperability.",
+   "Incorrect: Default is tuned for general purpose file servers and skips in-use and partial files, so running virtual disks would not be optimized. Use it for team shares and folder redirection.",
+   "Incorrect: Backup is tuned for virtualized backup applications such as DPM, with priority optimization and no minimum file age. It does not fit interactive desktop workloads.",
+   "Incorrect: Unoptimization is a job type that reverses deduplication on a volume, not a usage type. Run it when you want to turn deduplication off and restore the files."
+  ],
+  "explanation": "The usage type preconfigures the optimization policy for a workload: Default, Hyper-V or Backup. Enable-DedupVolume accepts it through -UsageType.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/data-deduplication/understand"
+ },
+ {
+  "id": "5.3.5-02",
+  "obj": "5.3.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Server1 at Woodgrove Bank has a deduplicated volume. An administrator deleted 300 GB of optimized files, but the free space on the volume has hardly changed. You need to reclaim the space now instead of waiting for the schedule.\n\nWhich deduplication job should you start?",
+  "choices": [
+   "Garbage Collection",
+   "Optimization",
+   "Integrity Scrubbing",
+   "Unoptimization"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Deleted files leave chunks in the chunk store. Garbage Collection removes chunks that are no longer referenced and frees the space; by default it runs weekly.",
+   "Incorrect: Optimization chunks and deduplicates files that match the policy. It does not remove unreferenced chunks left by deleted files. Run it after adding new data.",
+   "Incorrect: Scrubbing looks for corruption in the chunk store and repairs it where possible. It does not release space. Run it after disk errors or to check data integrity.",
+   "Incorrect: Unoptimization rehydrates all optimized files and turns deduplication off, which increases space use. Use it when you want to remove deduplication from a volume."
+  ],
+  "explanation": "Deduplication runs post-processing jobs with separate purposes: optimization saves space, garbage collection reclaims it, scrubbing checks integrity and unoptimization reverses the process.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/data-deduplication/understand"
+ },
+ {
+  "id": "5.3.5-03",
+  "obj": "5.3.5",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Tailspin Toys enables Data Deduplication with the Default usage type on volume E: of a file server and keeps the default settings.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "A file that was created on E: yesterday is eligible for optimization today.",
+   "Running Disable-DedupVolume on E: returns the optimized files to their original state.",
+   "An Unoptimization job on E: can fail if the volume lacks space for the rehydrated data."
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "No: The Default usage type sets the minimum file age to 3 days, so a one-day-old file is not yet in policy. The Backup usage type uses 0 days.",
+   "No: Disable-DedupVolume stops further deduplication, but existing data stays deduplicated and readable. Reversal needs an Unoptimization job.",
+   "Yes: Unoptimization writes full copies of the files back, so the volume needs enough free space or the job fails."
+  ],
+  "explanation": "Turning deduplication off and undoing it are different actions. The usage type also determines which files are old enough to be optimized.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/data-deduplication/run"
+ },
+ {
+  "id": "5.3.6-01",
+  "obj": "5.3.6",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "A server named Server1 at Relecloud has new network adapters that support RDMA. You need to confirm that the SMB client on Server1 detects the adapters as RDMA capable.\n\nWhich cmdlet should you run?",
+  "choices": [
+   "Get-SmbClientNetworkInterface",
+   "Get-SmbConnection",
+   "Get-SmbClientConfiguration",
+   "Get-SmbShare"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: The output lists the interfaces that the SMB client uses, with an RDMA Capable column, which confirms that SMB sees the capability.",
+   "Incorrect: Get-SmbConnection lists current SMB connections and their dialect version. It does not report whether an interface supports RDMA.",
+   "Incorrect: This shows client settings such as EnableMultichannel, not the capabilities of each adapter. Use it to check that Multichannel has not been turned off.",
+   "Incorrect: Get-SmbShare lists the shares that a server publishes. It says nothing about network adapters. Use it to review share names and paths."
+  ],
+  "explanation": "SMB Direct depends on SMB detecting RDMA capable adapters. Get-SmbClientNetworkInterface and Get-SmbServerNetworkInterface show what each side detected.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/file-server/smb-direct"
+ },
+ {
+  "id": "5.3.6-02",
+  "obj": "5.3.6",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Humongous Insurance wants to use SMB Direct between Hyper-V hosts and a file server. The network team cannot configure Data Center Bridging on the switches and wants RDMA that runs over TCP.\n\nWhich type of RDMA network adapter should you select?",
+  "choices": [
+   "iWARP",
+   "RoCE v2",
+   "InfiniBand",
+   "RSS-capable Ethernet"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: iWARP runs over TCP, so it works without mandatory DCB and priority flow control settings on the switches, which makes it the simpler choice here.",
+   "Incorrect: RoCE runs over UDP and relies on priority flow control and related DCB settings for reliability, which this network team cannot configure. It fits teams that manage DCB.",
+   "Incorrect: InfiniBand is a separate fabric with its own adapters and switches, not RDMA over TCP on the existing Ethernet. It suits dedicated high-performance fabrics.",
+   "Incorrect: Receive Side Scaling spreads network processing across processor cores and helps SMB Multichannel, but it provides no RDMA, so SMB Direct would not be used."
+  ],
+  "explanation": "SMB Direct works with iWARP, RoCE and InfiniBand adapters. The main operational difference between iWARP and RoCE is how much switch configuration they need.",
+  "ref": "https://learn.microsoft.com/azure/azure-local/concepts/host-network-requirements"
+ },
+ {
+  "id": "5.3.6-03",
+  "obj": "5.3.6",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Contoso, Ltd. configures two Hyper-V hosts that each have two RoCE adapters. The same two adapters must carry virtual machine traffic through a virtual switch and SMB Direct storage traffic. The solution must survive the failure of one adapter.\n\nWhich three actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "Create a virtual switch that uses Switch Embedded Teaming",
+   "Configure Priority Flow Control on the hosts and switches",
+   "Enable RDMA on the host virtual adapters for storage",
+   "Create an LBFO NIC team and bind the virtual switch to it",
+   "Disable SMB Multichannel on both Hyper-V hosts",
+   "Enable SR-IOV on each virtual machine adapter"
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "Correct: SET teams the adapters inside the Hyper-V virtual switch and supports RDMA on host virtual adapters, so the same ports serve VMs and storage.",
+   "Correct: RoCE needs DCB with priority flow control end to end to avoid packet loss for RDMA traffic.",
+   "Correct: After the adapters are behind a virtual switch, RDMA must be enabled on the host vNICs that carry SMB traffic.",
+   "Incorrect: LBFO teaming does not expose RDMA to the host virtual adapters, so SMB Direct would be lost. SET is the teaming method for this design.",
+   "Incorrect: SMB Multichannel is what detects RDMA and uses several paths. Disabling it also disables SMB Direct and removes the failover between adapters.",
+   "Incorrect: SR-IOV gives a virtual machine direct access to adapter hardware for guest networking. It does nothing for the host storage traffic over SMB Direct."
+  ],
+  "explanation": "Converged RDMA on Hyper-V combines SET, RDMA-enabled host vNICs and, for RoCE, lossless Ethernet through DCB. SMB Multichannel then uses the paths.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/file-server/smb-direct"
+ },
+ {
+  "id": "5.3.7-01",
+  "obj": "5.3.7",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adventure Works uses a Scale-Out File Server for Hyper-V storage. Ten virtual desktops must each receive the same minimum and maximum IOPS, and one desktop must not consume the allocation of another.\n\nWhich type of Storage QoS policy should you create?",
+  "choices": [
+   "Dedicated",
+   "Aggregated",
+   "Data Center Bridging",
+   "SMB Bandwidth Limit"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: A dedicated policy applies its minimum and maximum to each virtual disk or virtual machine separately, so every desktop gets its own allocation from one policy.",
+   "Incorrect: An aggregated policy makes all assigned disks share a single allocation, so a busy desktop reduces what remains for the others. Use it to cap a group such as a tenant.",
+   "Incorrect: DCB reserves network bandwidth for traffic classes on adapters and switches. It does not set IOPS limits per virtual disk. Use it for lossless RDMA networks.",
+   "Incorrect: SMB Bandwidth Limit caps SMB throughput by traffic category on a server, not IOPS per virtual desktop. Use it to stop live migration from saturating a link."
+  ],
+  "explanation": "Storage QoS policies are either dedicated, with limits per virtual disk, or aggregated, with limits shared by all disks that use the policy.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-qos/storage-qos-overview"
+ },
+ {
+  "id": "5.3.7-02",
+  "obj": "5.3.7",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "At Proseware, Inc., Get-StorageQosFlow on a Scale-Out File Server cluster shows the status UnknownPolicyId for the virtual disks of VM1. An administrator recently deleted a Storage QoS policy. You must restore the intended limits without editing the settings of VM1.\n\nWhat should you do?",
+  "choices": [
+   "Create a policy that uses the previous PolicyId",
+   "Create a policy that has the same name and a new PolicyId",
+   "Set the QoSPolicyID of the VM1 virtual disks to null",
+   "Raise the MaximumIops value of another existing policy"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: New-StorageQosPolicy accepts a -PolicyId, so recreating the policy with the old identifier matches the value that VM1 already references and the limits apply again.",
+   "Incorrect: Virtual disks reference the policy by its identifier, not by name, so a new identifier leaves the flows unmatched until the disks are reassigned, which edits VM1.",
+   "Incorrect: Removing the identifier clears the status but leaves no minimum or maximum, and it changes the VM settings. Do this when the policy was removed on purpose.",
+   "Incorrect: Changing a different policy affects the flows assigned to it, and VM1 still points to a missing identifier. Adjust a maximum when assigned flows are throttled."
+  ],
+  "explanation": "Virtual disks store a policy GUID. If the policy is missing on the storage cluster, flows report UnknownPolicyId and run without limits.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-qos/storage-qos-overview"
+ },
+ {
+  "id": "5.3.7-03",
+  "obj": "5.3.7",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Northwind Traders stores VM virtual disks on a Scale-Out File Server. All virtual disks of the VMs named Build01 to Build05 must together be limited to 5000 IOPS with a guaranteed combined minimum of 1000 IOPS.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\n# On the file server cluster\n$p = New-StorageQosPolicy -Name Build -PolicyType [[1]] -MinimumIops 1000 -MaximumIops 5000\n\n# On the Hyper-V server\nGet-VM -Name Build* | Get-VMHardDiskDrive | [[2]] -QoSPolicyID $p.PolicyId\n\n# On the file server cluster\n[[3]]\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Aggregated",
+     "Dedicated"
+    ],
+    "why": [
+     "Correct: an aggregated policy shares one minimum and maximum among all assigned disks, which gives the combined limit.",
+     "Incorrect: a dedicated policy gives each disk its own 1000 and 5000 values, so the combined load could reach several times 5000 IOPS."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Set-VMHardDiskDrive",
+     "Set-VM",
+     "Set-StorageQosPolicy"
+    ],
+    "why": [
+     "Correct: the policy is assigned to each virtual hard disk through its QoSPolicyID setting, which this cmdlet changes.",
+     "Incorrect: Set-VM changes properties of the virtual machine such as memory or processors and has no storage policy parameter.",
+     "Incorrect: this modifies the values of a policy; it does not assign a policy to a virtual disk."
+    ]
+   },
+   {
+    "label": "Box 3",
+    "options": [
+     "Get-StorageQosFlow",
+     "Get-StorageJob",
+     "Get-SmbOpenFile"
+    ],
+    "why": [
+     "Correct: it shows each flow with its status and applied limits, which confirms that the disks use the policy.",
+     "Incorrect: storage jobs report operations such as repairs and rebalancing, not QoS limits.",
+     "Incorrect: it lists files opened over SMB with no information about QoS policy or IOPS."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0,
+   0
+  ],
+  "explanation": "Create the policy on the storage cluster, assign its identifier to virtual disks on the Hyper-V hosts and verify with Get-StorageQosFlow.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-qos/storage-qos-overview"
+ },
+ {
+  "id": "5.3.8-01",
+  "obj": "5.3.8",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Coho Winery plans a data volume on a file server. The volume must support disk quotas that limit how much space each user can consume.\n\nWhich file system should you use to format the volume?",
+  "choices": [
+   "NTFS",
+   "ReFS",
+   "exFAT",
+   "FAT32"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: NTFS supports disk quotas per user, along with access control lists and other general purpose features.",
+   "Incorrect: ReFS does not support disk quotas. It is the choice for resiliency, very large volumes and fast virtualization file operations.",
+   "Incorrect: exFAT is meant for removable storage with large files and lacks server features such as per-user quotas and file permissions.",
+   "Incorrect: FAT32 is a legacy format for broad device compatibility and has no quota support. Use it for small removable or firmware partitions."
+  ],
+  "explanation": "NTFS remains the general purpose file system. ReFS drops some NTFS features, disk quotas among them.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/refs/refs-overview"
+ },
+ {
+  "id": "5.3.8-02",
+  "obj": "5.3.8",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Lucerne Publishing is planning volumes for new servers that run Windows Server.\n\nWhich file system should you use for each volume? To answer, drag the appropriate file systems to the correct volumes. Each file system may be used once, more than once, or not at all.",
+  "choices": [
+   "NTFS",
+   "ReFS",
+   "exFAT",
+   "FAT32"
+  ],
+  "targets": [
+   "The operating system volume on which Windows Server is installed",
+   "A Storage Spaces Direct volume for virtual machines that must benefit from fast checkpoint merges",
+   "A data volume on a basic disk that you expect to shrink later"
+  ],
+  "answer": [
+   0,
+   1,
+   0
+  ],
+  "rationale": [
+   "Windows Server is installed on and boots from NTFS; ReFS volumes are not bootable.",
+   "ReFS block cloning turns checkpoint merges into metadata operations, which makes it the fit for this virtualization volume.",
+   "NTFS volumes can be shrunk, whereas ReFS does not support shrinking."
+  ],
+  "notes": [
+   "General purpose file system that can boot Windows, be shrunk and use quotas. Use it when those features are needed.",
+   "Resilient file system with block cloning, integrity streams and mirror-accelerated parity. Use it for virtualization storage and large data sets.",
+   "File system for removable media that must hold large files. It is not intended for server operating system or virtualization volumes.",
+   "Legacy file system with wide device support and small file size limits. Use it for firmware or old device compatibility."
+  ],
+  "explanation": "Pick ReFS for virtualization and resiliency features, and NTFS where booting, shrinking or other general purpose features are required.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/refs/refs-overview"
+ },
+ {
+  "id": "5.3.8-03",
+  "obj": "5.3.8",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Trey Research designs a data volume and prefers ReFS for its resiliency. Before you format the volume, you review the list of requirements to find those that ReFS cannot meet.\n\nWhich two requirements should lead you to use NTFS instead? Each correct answer presents a complete solution.",
+  "choices": [
+   "The volume must support per-user disk quotas",
+   "The storage must use Offloaded Data Transfer (ODX)",
+   "The volume must be protected by BitLocker",
+   "Virtual disk copies must use block cloning",
+   "File server data must be deduplicated"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: Disk quotas are unavailable on ReFS, so this requirement alone forces NTFS.",
+   "Correct: ReFS does not support ODX, so a design that depends on it needs NTFS.",
+   "Incorrect: BitLocker works with both NTFS and ReFS, so it does not rule out ReFS.",
+   "Incorrect: Block cloning is a ReFS feature that NTFS lacks, so this requirement points toward ReFS.",
+   "Incorrect: Data Deduplication is supported on ReFS in current Windows Server versions as well as on NTFS, so it does not force NTFS."
+  ],
+  "explanation": "Check the feature comparison before choosing ReFS: quotas, ODX, transactions, short names, booting and shrinking are among the NTFS features that ReFS lacks.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/refs/refs-overview"
+ },
+ {
+  "id": "5.3.9-01",
+  "obj": "5.3.9",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. wants a server named Server1 to present virtual disks as block storage to Linux servers over the existing Ethernet network.\n\nWhich role service should you install on Server1?",
+  "choices": [
+   "iSCSI Target Server",
+   "Server for NFS",
+   "File Server Resource Manager",
+   "Internet Storage Name Server"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: It publishes virtual disks over iSCSI as block storage and supports non-Microsoft initiators such as Linux.",
+   "Incorrect: Server for NFS shares files with Linux and UNIX clients over NFS. That is file access, not block devices.",
+   "Incorrect: FSRM manages quotas, file screens and reports on file data. It does not publish storage over any block protocol.",
+   "Incorrect: iSNS is a feature that helps initiators discover targets in larger iSCSI environments. It does not host or present any disks itself."
+  ],
+  "explanation": "iSCSI separates the target, which offers storage, from the initiator, which consumes it. In Windows Server the target is a role service under File and Storage Services.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/iscsi/iscsi-target-server"
+ },
+ {
+  "id": "5.3.9-02",
+  "obj": "5.3.9",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Server2 at Woodgrove Bank connects to an iSCSI target through two dedicated network adapters on separate subnets. Server2 must see each LUN as a single disk and keep access if one path fails.\n\nWhat should you configure on Server2?",
+  "choices": [
+   "Multipath I/O with iSCSI devices claimed",
+   "A NIC team that contains the two iSCSI adapters",
+   "A Storage Spaces mirror across the two iSCSI sessions",
+   "SMB Multichannel on the two iSCSI adapters"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: MPIO combines several paths to the same LUN into one disk and fails over between them. For the Microsoft DSM, iSCSI devices must be claimed, for example with Enable-MSDSMAutomaticClaim -BusType iSCSI.",
+   "Incorrect: Teaming is not the recommended redundancy method for iSCSI and the adapters are on separate subnets; MPIO is designed for multiple storage paths.",
+   "Incorrect: Two sessions to the same LUN are one disk reached twice, not two independent copies, so a mirror across them adds no real protection.",
+   "Incorrect: SMB Multichannel aggregates paths for SMB file traffic. iSCSI is a block protocol and does not use SMB."
+  ],
+  "explanation": "Path redundancy for block storage is handled by MPIO, which presents one disk for several initiator-to-target paths.",
+  "ref": "https://learn.microsoft.com/training/modules/implement-windows-server-iscsi/"
+ },
+ {
+  "id": "5.3.9-03",
+  "obj": "5.3.9",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Litware, Inc. has Server1 with the iSCSI Target Server role service and an existing iSCSI virtual disk. On Server2 the Microsoft iSCSI Initiator Service is running. Server2 must use the disk as a new NTFS data disk. You will finish all configuration on Server1 before you configure Server2.\n\nWhich five actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "On Server2, run `Connect-IscsiTarget` with `-IsPersistent $true`",
+   "On Server2, run `New-IscsiVirtualDisk` for a new VHDX file",
+   "On Server1, run `Add-IscsiVirtualDiskTargetMapping` for the virtual disk",
+   "On Server2, run `Initialize-Disk` for the new disk",
+   "On Server1, run `New-IscsiServerTarget` with the initiator ID of Server2",
+   "On Server1, run `Connect-IscsiTarget` with the address of Server2",
+   "On Server2, run `New-IscsiTargetPortal -TargetPortalAddress Server1`"
+  ],
+  "answer": [
+   4,
+   2,
+   6,
+   0,
+   3
+  ],
+  "rationale": [
+   "Step 4: connecting to the discovered target makes the disk appear, and a persistent session returns after restarts.",
+   "Incorrect: this creates virtual disks on a target server. Server2 is the initiator and the disk already exists on Server1.",
+   "Step 2: mapping assigns the existing virtual disk to the target that was just created.",
+   "Step 5: the disk can be initialized only after the session presents it, and formatting follows.",
+   "Step 1: the target must exist and allow Server2 before a disk can be mapped to it.",
+   "Incorrect: connecting is an initiator action, so running it on the target server reverses the roles.",
+   "Step 3: adding the portal lets the initiator discover the targets that Server1 offers."
+  ],
+  "explanation": "Configure the target side first (target, then disk mapping), then the initiator side (portal, connection), and finally prepare the disk.",
+  "ref": "https://learn.microsoft.com/powershell/module/iscsitarget/add-iscsivirtualdisktargetmapping?view=windowsserver2025-ps"
+ },
+ {
+  "id": "5.3.10-01",
+  "obj": "5.3.10",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "A server named Server1 at Contoso, Ltd. has BitLocker enabled on the operating system volume and on data volume E:. Volume E: must unlock without user action after the operating system volume is unlocked.\n\nWhich cmdlet should you run for E:?",
+  "choices": [
+   "Enable-BitLockerAutoUnlock",
+   "Resume-BitLocker",
+   "Unlock-BitLocker",
+   "Suspend-BitLocker"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Automatic unlock stores key information on the protected operating system volume so that data volumes open after the OS volume is unlocked.",
+   "Incorrect: Resume-BitLocker restores protection after it was suspended. It does not change how a data volume is unlocked.",
+   "Incorrect: Unlock-BitLocker opens a locked volume once with a supplied key or password, so someone would have to repeat it after each restart.",
+   "Incorrect: Suspend-BitLocker leaves the key available in the clear, which weakens protection and ends after a restart by default. It is meant for maintenance such as firmware updates."
+  ],
+  "explanation": "Automatic unlock applies to data volumes and relies on the operating system volume being protected by BitLocker.",
+  "ref": "https://learn.microsoft.com/powershell/module/bitlocker/enable-bitlockerautounlock?view=windowsserver2025-ps"
+ },
+ {
+  "id": "5.3.10-02",
+  "obj": "5.3.10",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Server1 at Tailspin Toys uses BitLocker with a TPM protector on the operating system volume. A firmware update restarts the server twice. The server must not ask for a recovery key, the data must stay encrypted, and protection must return automatically afterwards.\n\nWhat should you do before the update?",
+  "choices": [
+   "Run Suspend-BitLocker with a reboot count of 2",
+   "Run Suspend-BitLocker with a reboot count of 0",
+   "Run Disable-BitLocker on the operating system volume",
+   "Run Suspend-BitLocker without a reboot count"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Suspending keeps the data encrypted while BitLocker skips the integrity check, and protection resumes automatically after the two restarts.",
+   "Incorrect: A reboot count of 0 keeps protection suspended until Resume-BitLocker is run, so it does not return automatically. Use it for open-ended maintenance.",
+   "Incorrect: Disable-BitLocker decrypts the volume, so the data is no longer encrypted and protection does not come back by itself. Use it to remove BitLocker.",
+   "Incorrect: Without the parameter the count is 1, so protection resumes after the first restart and the second restart can trigger recovery. It fits updates with a single restart."
+  ],
+  "explanation": "Suspension is the planned-maintenance option: data stays encrypted, and the RebootCount value decides when protection resumes.",
+  "ref": "https://learn.microsoft.com/powershell/module/bitlocker/suspend-bitlocker?view=windowsserver2025-ps"
+ },
+ {
+  "id": "5.3.10-03",
+  "obj": "5.3.10",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Proseware, Inc. has a two-node failover cluster named Cluster1. An existing clustered disk resource named Cluster Disk 1, with drive letter E:, must be encrypted with BitLocker so that it can fail over between nodes. BitLocker is not yet installed.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "`Enable-BitLocker E: -ADAccountOrGroupProtector -ADAccountOrGroup Cluster1$`",
+   "`Enable-BitLockerAutoUnlock -MountPoint E:`",
+   "Install the BitLocker feature on each node and restart the nodes",
+   "`Get-ClusterResource \"Cluster Disk 1\" | Resume-ClusterResource`",
+   "`Enable-BitLocker E: -TpmProtector`",
+   "`Get-ClusterResource \"Cluster Disk 1\" | Suspend-ClusterResource`"
+  ],
+  "answer": [
+   2,
+   5,
+   0,
+   3
+  ],
+  "rationale": [
+   "Step 3: a protector for the cluster name object lets any node unlock the disk after failover.",
+   "Incorrect: automatic unlock ties a data volume to the operating system volume of one computer, so the other node could not open it. Clusters use the cluster name object protector.",
+   "Step 1: the BitLocker cmdlets and drivers must be present on every node that might own the disk.",
+   "Step 4: taking the disk out of maintenance mode returns it to normal cluster service.",
+   "Incorrect: a TPM protector is bound to the hardware of one computer and is used for operating system volumes, so it cannot unlock a disk that moves between nodes.",
+   "Step 2: a disk that the cluster already owns must be in maintenance mode before BitLocker is enabled."
+  ],
+  "explanation": "Clustered disks are unlocked through an AD DS based protector for the cluster name object, and existing disk resources are encrypted in maintenance mode.",
+  "ref": "https://learn.microsoft.com/windows/security/operating-system-security/data-protection/bitlocker/csv-san"
+ },
+ {
+  "id": "5.3.11-01",
+  "obj": "5.3.11",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adventure Works backs up BitLocker recovery passwords to AD DS. A domain-joined server prompts for its recovery password at startup. You have the first eight characters of the password ID shown on the screen.\n\nWhich tool should you use to find the recovery password?",
+  "choices": [
+   "BitLocker Recovery Password Viewer",
+   "Windows Local Administrator Password Solution",
+   "TPM Management console (tpm.msc)",
+   "Certificate Manager console (certmgr.msc)"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: This tool extends Active Directory management consoles and can search AD DS for a recovery password by the first eight characters of the password ID.",
+   "Incorrect: Windows LAPS stores and rotates local administrator passwords. It does not hold BitLocker recovery passwords.",
+   "Incorrect: The TPM console shows and manages the TPM on the local computer. It does not search AD DS for recovery passwords.",
+   "Incorrect: Certificate Manager lists user certificates, which matters for a data recovery agent certificate, not for finding a numeric recovery password by ID."
+  ],
+  "explanation": "When recovery information is escrowed in AD DS, the password ID on the recovery screen identifies the matching 48-digit password.",
+  "ref": "https://learn.microsoft.com/windows/security/operating-system-security/data-protection/bitlocker/recovery-process"
+ },
+ {
+  "id": "5.3.11-02",
+  "obj": "5.3.11",
+  "difficulty": "medium",
+  "type": "yesno",
+  "stem": "Northwind Traders reviews its BitLocker recovery options for domain-joined servers.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "You can back up the recovery password of an already encrypted volume to AD DS by using Backup-BitLockerKeyProtector.",
+   "By default, the AD DS recovery data for a volume includes the key package.",
+   "A data recovery agent certificate can be used to unlock multiple volumes that were protected under the same policy."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "rationale": [
+   "Yes: The cmdlet takes the mount point and the key protector ID of an existing recovery password and writes it to AD DS.",
+   "No: The key package is not saved by default. A policy setting must select the backup of recovery password and key package.",
+   "Yes: A data recovery agent works as a master key for volumes that carry its protector, which avoids finding a password per volume."
+  ],
+  "explanation": "Recovery planning covers where passwords are stored, whether key packages are kept and whether a data recovery agent is configured.",
+  "ref": "https://learn.microsoft.com/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview"
+ },
+ {
+  "id": "5.3.11-03",
+  "obj": "5.3.11",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "A data drive on Server1 at Fourth Coffee is encrypted with BitLocker and is physically damaged. The BitLocker metadata on the drive is corrupt. You attach an empty drive of sufficient size and plan to salvage the data with repair-bde.\n\nWhich two items should you obtain? Each correct answer presents part of the solution.",
+  "choices": [
+   "The key package of the damaged drive",
+   "The recovery password of the damaged drive",
+   "The TPM owner password of Server1",
+   "The startup PIN of the operating system drive",
+   "The password of the Server1 computer account"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: With corrupt metadata, repair-bde needs a backed-up key package that matches the drive identifier.",
+   "Correct: The key package works together with a recovery password or recovery key to decrypt the recoverable parts of the drive.",
+   "Incorrect: The TPM owner password manages the TPM chip and cannot decrypt a data drive. It is relevant for TPM administration.",
+   "Incorrect: A startup PIN unlocks the operating system volume at boot through the TPM. It is not an input of repair-bde for a data drive.",
+   "Incorrect: The computer account password authenticates Server1 to the domain and plays no part in BitLocker decryption."
+  ],
+  "explanation": "repair-bde salvages data to another volume, which it overwrites. It needs a recovery password or key, plus the key package when the on-disk metadata is damaged.",
+  "ref": "https://learn.microsoft.com/windows-server/administration/windows-commands/repair-bde"
+ }
+]

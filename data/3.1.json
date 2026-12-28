@@ -1,0 +1,1178 @@
+[
+ {
+  "id": "3.1.1-01",
+  "obj": "3.1.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has a Hyper-V host named Server1. Administrators use Virtual Machine Connection (VMConnect) and report that they cannot copy and paste between their computer and the Windows Server virtual machines. Remote Desktop is turned on in the virtual machines.\n\nWhich setting should you turn on for Server1?",
+  "choices": [
+   "Enhanced session mode policy",
+   "NUMA spanning",
+   "Resource metering",
+   "Virtual machine migrations"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: enhanced session mode makes VMConnect use RDP through the host, which adds clipboard sharing and device redirection. The host policy must allow it, and the guests already have Remote Desktop turned on.",
+   "Incorrect: NUMA spanning lets a virtual machine take memory from more than one NUMA node so that more VMs can start. It does not change how VMConnect connects. Configure it when you balance VM density against memory latency.",
+   "Incorrect: resource metering collects CPU, memory, disk and network usage per virtual machine for chargeback or capacity planning. It adds no clipboard or redirection support. Use it when you must report consumption.",
+   "Incorrect: the migration setting allows Server1 to send and receive live migrations. It has nothing to do with the console connection or the clipboard. Turn it on when VMs must move between hosts."
+  ],
+  "explanation": "Basic session mode shows only the virtual screen, keyboard and mouse. Enhanced session mode connects over RDP through the Hyper-V host, so it works without a guest network and adds clipboard, drive, printer and USB redirection. It needs the host policy and a guest with Remote Desktop Services enabled.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/use-local-resources-virtual-machine-connection"
+ },
+ {
+  "id": "3.1.1-02",
+  "obj": "3.1.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. has a Hyper-V host that already allows enhanced session mode. An administrator connects to VM1 with VMConnect and needs to make a local drive of the administrator computer available in VM1. VM1 has no network adapter.\n\nWhat should the administrator do?",
+  "choices": [
+   "Open the VMConnect connection settings and select the drive under Local Resources.",
+   "Turn on the Guest Service Interface and map the drive from inside VM1.",
+   "Add the local drive to VM1 as a pass-through disk on the SCSI controller.",
+   "Share the drive and connect to the share from VM1 by using its UNC path."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: enhanced session mode uses RDP over a direct channel through the host, so drive redirection works without any network adapter. The drive is chosen in the connection settings that VMConnect shows, or with the /edit switch.",
+   "Incorrect: the Guest Service Interface lets the host copy files with Copy-VMFile. It does not present a client drive inside the guest. Use it for scripted file copies from the Hyper-V host.",
+   "Incorrect: a pass-through disk attaches a physical disk of the Hyper-V host, which must be offline on that host. The drive here belongs to the administrator computer. Use pass-through when a VM needs a whole host disk.",
+   "Incorrect: an SMB share requires network connectivity between VM1 and the administrator computer, and VM1 has no network adapter. A share is the normal answer when both machines are on a network."
+  ],
+  "explanation": "Enhanced session mode redirects local resources such as drives, printers, clipboard, smart cards and USB devices through VMConnect. The selection is made in the connection dialog; VMConnect.exe <host> <VM> /edit reopens saved settings. No guest networking is needed.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/use-local-resources-virtual-machine-connection"
+ },
+ {
+  "id": "3.1.1-03",
+  "obj": "3.1.1",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Fabrikam, Inc. has a Hyper-V host named Host1 and a virtual machine named VM1 that runs Windows Server 2025. Users open VM1 with VMConnect from computers that run Windows 11. VMConnect shows that enhanced session mode is not available for VM1.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "On Host1, run `Set-VMHost -EnableEnhancedSessionMode $true`.",
+   "In VM1, turn on Remote Desktop.",
+   "On Host1, run `Set-VM -Name VM1 -CheckpointType Production`.",
+   "In VM1, configure a Windows Defender Firewall rule that allows TCP 3389 from the client computers.",
+   "On Host1, run `Enable-VMIntegrationService -VMName VM1 -Name 'Guest Service Interface'`."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: the host has an enhanced session mode policy that must be turned on before any VMConnect client can negotiate an RDP-based session with a virtual machine on Host1.",
+   "Correct: enhanced session mode requires Remote Desktop Services to be enabled in the guest, because the session is an RDP session that travels through the host instead of the network.",
+   "Incorrect: the checkpoint type decides whether checkpoints are application consistent or include memory. It has no effect on console sessions. Set it when you protect a production workload before changes.",
+   "Incorrect: enhanced session traffic goes through the Hyper-V host, not over the guest network, so no inbound rule from the clients is needed. Such a rule matters for a normal Remote Desktop connection to VM1.",
+   "Incorrect: the Guest Service Interface supports file copy with Copy-VMFile. Enhanced session mode does not depend on it. Enable it when the host must push files into a guest without using RDP."
+  ],
+  "explanation": "Enhanced session mode needs both sides: the Hyper-V host must permit it and the guest must run a supported Windows version with Remote Desktop Services enabled. Network settings inside the guest do not matter because the RDP stream is carried through the host.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/use-local-resources-virtual-machine-connection"
+ },
+ {
+  "id": "3.1.2-01",
+  "obj": "3.1.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Tailspin Toys has a Hyper-V host that runs a virtual machine named VM1 with Windows Server 2022. A wrong firewall rule blocks all network access to VM1. You are signed in to the host as a Hyper-V administrator and know a local administrator account of VM1.\n\nWhich command should you run on the host?",
+  "choices": [
+   "`Enter-PSSession -VMName VM1 -Credential (Get-Credential)`",
+   "`Enter-PSSession -ComputerName VM1 -Credential (Get-Credential)`",
+   "`Enter-PSSession -HostName VM1 -UserName Administrator`",
+   "`Enter-PSSession -ComputerName VM1 -UseSSL`"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: PowerShell Direct reaches the guest from its own host through the virtualization stack, so guest firewall rules and network settings do not matter. It only needs guest credentials and a running VM.",
+   "Incorrect: the ComputerName parameter uses WinRM over the network, which the firewall rule blocks. Use it for ordinary remoting to servers that are reachable over the network.",
+   "Incorrect: the HostName parameter starts a remoting session over SSH, which also needs network access to VM1 and an SSH server with a PowerShell subsystem. It suits Linux or cross-platform remoting.",
+   "Incorrect: UseSSL switches WinRM to HTTPS. The traffic still crosses the network that the rule blocks. Choose it when you need certificate-based transport encryption to a reachable server."
+  ],
+  "explanation": "PowerShell Direct (the VMName or VMId parameter of Enter-PSSession, Invoke-Command and New-PSSession) runs from a Hyper-V host against a local, running Windows 10 or Windows Server 2016 or later guest, regardless of network or remoting configuration.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/powershell-direct"
+ },
+ {
+  "id": "3.1.2-02",
+  "obj": "3.1.2",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Woodgrove Bank needs to copy a script from a Hyper-V host into a virtual machine named VM1 that runs Windows Server 2025 and is not connected to any network. The Guest Service Interface is turned off and must stay off.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\n$s = New-PSSession [[1]] VM1 -Credential (Get-Credential)\nCopy-Item [[2]] $s -Path C:\\Scripts\\fix.ps1 -Destination C:\\Temp\\\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-VMName",
+     "-ComputerName",
+     "-HostName"
+    ],
+    "why": [
+     "Correct: VMName creates a PowerShell Direct session from the host to the local virtual machine, which works without any guest network. It needs Hyper-V administrator rights on the host and valid guest credentials.",
+     "Incorrect: ComputerName builds a WinRM session over the network, and VM1 is not connected to one. Use it for servers that the host can reach over IP. It is the right parameter for remoting to domain servers on the network.",
+     "Incorrect: HostName builds an SSH session over the network. It needs connectivity and an SSH server in the target. Use it for Linux or cross-platform targets. It cannot reach a VM that has no network connection."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-ToSession",
+     "-FromSession",
+     "-Session"
+    ],
+    "why": [
+     "Correct: ToSession copies from the local path on the host into the destination path inside the session, which is the required direction. The Path parameter refers to the host and the Destination parameter to the guest.",
+     "Incorrect: FromSession reads the Path from inside the VM and writes it to the host. Use it to collect logs from a guest. With it, C:\\Scripts would be looked up inside VM1 instead of on the host.",
+     "Incorrect: Copy-Item has no plain Session parameter; it distinguishes direction with ToSession and FromSession. Session is used by cmdlets such as Invoke-Command. Using it here would make the command fail with an unknown parameter error."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "explanation": "A persistent PowerShell Direct session supports Copy-Item in both directions and does not depend on the Guest Service Interface integration service, which is what Copy-VMFile needs.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/powershell-direct"
+ },
+ {
+  "id": "3.1.2-03",
+  "obj": "3.1.2",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Relecloud runs an Ubuntu virtual machine named LinuxVM1 on a Hyper-V host. LinuxVM1 has a network adapter, runs an OpenSSH server and has PowerShell 7 installed. An administrator must run PowerShell commands on LinuxVM1 from a Windows management server that does not have the Hyper-V role.\n\nWhat should you configure?",
+  "choices": [
+   "A PowerShell subsystem in sshd_config on LinuxVM1, and connect with `New-PSSession -HostName`",
+   "The PowerShell Direct integration service in LinuxVM1, and connect with `New-PSSession -VMName`",
+   "A WinRM HTTPS listener on LinuxVM1, and connect with `New-PSSession -ComputerName -UseSSL`",
+   "The Guest Service Interface on the host, and run the commands with `Copy-VMFile`"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: PowerShell remoting over SSH works between Windows and Linux. The SSH server must define a PowerShell subsystem, and the client then uses the HostName and UserName parameters from any machine with network access.",
+   "Incorrect: PowerShell Direct is not available for Linux guests, and it can be used only on the Hyper-V host that runs the VM. It is the right choice for a local Windows guest without network access.",
+   "Incorrect: the WinRM-based parameter sets target Windows remoting endpoints. For a Linux target the supported cross-platform transport is SSH. A WinRM HTTPS listener fits Windows servers outside a domain.",
+   "Incorrect: the Guest Service Interface and Copy-VMFile only transfer files from the Hyper-V host into a guest. They do not execute commands. Use them to stage a file without a network."
+  ],
+  "explanation": "For Linux guests, management goes over SSH. PowerShell 6 or later on both sides, an SSH server with a PowerShell subsystem and password or key authentication enable New-PSSession, Enter-PSSession and Invoke-Command with the HostName parameter set.",
+  "ref": "https://learn.microsoft.com/powershell/scripting/security/remoting/ssh-remoting-in-powershell"
+ },
+ {
+  "id": "3.1.3-01",
+  "obj": "3.1.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adatum Corporation needs to install the Hyper-V role inside a virtual machine named VM1 on a Windows Server 2025 Hyper-V host. The installation fails because the processor in VM1 lacks virtualization capabilities. VM1 is turned off.\n\nWhich command should you run on the host?",
+  "choices": [
+   "`Set-VMProcessor -VMName VM1 -ExposeVirtualizationExtensions $true`",
+   "`Set-VMProcessor -VMName VM1 -CompatibilityForMigrationEnabled $true`",
+   "`Set-VMProcessor -VMName VM1 -EnableHostResourceProtection $true`",
+   "`Set-VMMemory -VMName VM1 -DynamicMemoryEnabled $true`"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: this passes the hardware virtualization extensions of the physical processor to VM1, which is the requirement for running Hyper-V in a guest. It must be set while VM1 is off.",
+   "Incorrect: processor compatibility hides newer CPU features so VM1 can migrate between different processor generations of one vendor. It exposes less, not more. Use it for mixed-hardware migration.",
+   "Incorrect: host resource protection limits a VM that shows abusive behaviour from consuming excessive host resources. It does not add virtualization extensions. Use it on hosts with untrusted tenants.",
+   "Incorrect: Dynamic Memory adjusts the RAM of VM1 according to demand. The error concerns processor capabilities, not memory. Use it to raise consolidation density."
+  ],
+  "explanation": "Nested virtualization is enabled per VM with Set-VMProcessor -ExposeVirtualizationExtensions $true while the VM is off. After that you install Hyper-V in the guest as on physical hardware.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/enable-nested-virtualization"
+ },
+ {
+  "id": "3.1.3-02",
+  "obj": "3.1.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Northwind Traders runs a test host as an Azure virtual machine with the Hyper-V role. Nested virtual machines on this host must reach the internet. MAC address spoofing cannot be turned on for the network of the Azure virtual machine.\n\nWhat should you configure in the Azure virtual machine?",
+  "choices": [
+   "An internal virtual switch with a NAT network object",
+   "An external virtual switch bound to the network adapter",
+   "A private virtual switch with a static IP address range",
+   "A virtual switch with Switch Embedded Teaming enabled"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: with NAT, the nested VMs use a private subnet behind the Hyper-V host, so their packets leave with the address of the Azure VM. This works where MAC spoofing is not possible, such as in a public cloud.",
+   "Incorrect: an external switch puts each nested VM with its own MAC address on the outer network, which needs MAC address spoofing on the outer layer. Use it on premises where you control the physical host.",
+   "Incorrect: a private switch connects only the VMs on the host to each other, with no path to the host or outside. Use it to build an isolated lab segment.",
+   "Incorrect: SET combines several physical adapters in the switch for failover and throughput. It does not translate addresses or remove the MAC spoofing requirement. Use it on hosts with multiple NICs."
+  ],
+  "explanation": "Nested VMs have two networking options: MAC address spoofing on the first-level VM adapter, or NAT inside the middle VM. NAT needs an internal switch, an IP address on its host adapter as the gateway, and New-NetNat for the subnet.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/enable-nested-virtualization"
+ },
+ {
+  "id": "3.1.3-03",
+  "obj": "3.1.3",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Proseware, Inc. has a Windows Server 2025 Hyper-V host named Host1 and a running virtual machine named VM1 that runs Windows Server 2025. You need to run network-connected virtual machines inside VM1.\n\nWhich five actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "In VM1, run `Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart`",
+   "On Host1, run `Set-VMProcessor -VMName VM1 -ExposeVirtualizationExtensions $true`",
+   "On Host1, run `Stop-VM -Name VM1`",
+   "On Host1, run `Set-VMProcessor -VMName VM1 -CompatibilityForMigrationEnabled $true`",
+   "In VM1, run `New-VMSwitch` to create the switch for the nested virtual machines",
+   "On Host1, run `Add-VMGpuPartitionAdapter -VMName VM1`",
+   "On Host1, run `Start-VM -Name VM1`"
+  ],
+  "answer": [
+   2,
+   1,
+   6,
+   0,
+   4
+  ],
+  "rationale": [
+   "Step 4: the role can be installed only after VM1 has started with the virtualization extensions exposed; otherwise the processor check fails.",
+   "Step 2: this setting can be changed only while VM1 is off, so it follows the shutdown and precedes the start.",
+   "Step 1: VM1 is running, and processor virtualization extensions cannot be exposed to a running virtual machine.",
+   "Incorrect: processor compatibility mode masks CPU features for migration between processor generations. It does not help a guest run Hyper-V. Turn it on when VMs must move between hosts with different processor generations.",
+   "Step 5: New-VMSwitch belongs to the Hyper-V module and role, so VM1 needs Hyper-V before a switch for nested VMs can be created.",
+   "Incorrect: this assigns a GPU partition to VM1. Nested virtualization does not require a GPU. Use it when a VM needs a fraction of a host GPU, for example for graphics or compute workloads.",
+   "Step 3: VM1 must be running with the new processor setting before you can install roles inside the guest."
+  ],
+  "explanation": "The sequence follows hard dependencies: stop the VM, expose the extensions, start it, install Hyper-V in the guest, and only then build the virtual switch for the nested VMs.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/enable-nested-virtualization"
+ },
+ {
+  "id": "3.1.4-01",
+  "obj": "3.1.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Alpine Ski House has a Hyper-V host on which physical memory is sometimes insufficient. A virtual machine named SQL1 must receive memory before the other virtual machines that use Dynamic Memory.\n\nWhich Dynamic Memory setting should you raise for SQL1?",
+  "choices": [
+   "Memory weight",
+   "Memory buffer",
+   "Maximum RAM",
+   "Startup RAM"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: memory weight tells Hyper-V how to distribute memory between virtual machines when there is not enough for every request. A higher weight gives SQL1 priority over the others.",
+   "Incorrect: the buffer is the percentage of extra memory Hyper-V tries to assign above the current demand of a VM. It is not a priority and is not kept when the host runs short. Raise it for bursty workloads.",
+   "Incorrect: maximum RAM caps how far the VM can grow. A higher cap does not place SQL1 ahead of other VMs under pressure. Raise it when the VM hits its limit while the host has free memory.",
+   "Incorrect: startup RAM is the memory needed to boot the VM. It does not control distribution after startup. Raise it when the guest OS or application fails to start or boots slowly."
+  ],
+  "explanation": "Dynamic Memory has startup, minimum, maximum, buffer and weight settings. Weight decides who wins when the host cannot satisfy every VM; the buffer only adds headroom above measured demand.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/dynamic-memory"
+ },
+ {
+  "id": "3.1.4-02",
+  "obj": "3.1.4",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "VanArsdel, Ltd. configures a virtual machine named VM1. VM1 must boot with 4 GB, must be able to shrink to 1 GB when idle and must never receive more than 8 GB.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\nSet-VMMemory -VMName VM1 -DynamicMemoryEnabled $true -StartupBytes [[1]] -MinimumBytes [[2]] -MaximumBytes [[3]]\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "4GB",
+     "1GB",
+     "8GB"
+    ],
+    "why": [
+     "Correct: startup memory is the amount assigned at boot, which the requirement sets at 4 GB. StartupBytes is what the guest sees while it boots, before Dynamic Memory starts to adjust.",
+     "Incorrect: 1 GB as startup memory would boot VM1 with too little RAM. 1 GB is the value for the floor after startup. StartupBytes must satisfy the guest at boot, whereas MinimumBytes is what Hyper-V may shrink to later.",
+     "Incorrect: 8 GB at startup makes VM1 boot at its ceiling and reserves more host memory than required. 8 GB is the upper limit. Booting with the ceiling suits workloads that need everything immediately, which is not asked for here."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "1GB",
+     "4GB",
+     "8GB"
+    ],
+    "why": [
+     "Correct: minimum memory is the lowest amount Hyper-V can leave with the running VM, so idle memory can be reclaimed down to 1 GB. Smart Paging covers the gap if the VM restarts while the host has no free memory.",
+     "Incorrect: a 4 GB minimum equals the startup value, so nothing below 4 GB could be reclaimed. Choose that when the VM must keep at least its boot amount at all times.",
+     "Incorrect: the minimum cannot be above the startup memory; 8 GB belongs to the maximum setting. Hyper-V allows a minimum from 32 MB up to the startup value only."
+    ]
+   },
+   {
+    "label": "Box 3",
+    "options": [
+     "8GB",
+     "4GB",
+     "1GB"
+    ],
+    "why": [
+     "Correct: maximum memory limits how far Dynamic Memory can grow VM1, which matches the 8 GB ceiling. The guest operating system limit also applies if it is lower than this value.",
+     "Incorrect: a 4 GB maximum would stop VM1 from growing beyond its startup amount when demand rises. That would fit a VM that must never use more than it boots with, not one capped at 8 GB.",
+     "Incorrect: the maximum cannot be lower than the startup memory. 1 GB is the minimum value. Hyper-V accepts a maximum only from the startup value upward."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0,
+   0
+  ],
+  "explanation": "Minimum is less than or equal to startup, and startup is less than or equal to maximum. Minimum memory lets Hyper-V reclaim RAM after boot, and Smart Paging covers the gap if such a VM must restart on a host without free memory.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/dynamic-memory"
+ },
+ {
+  "id": "3.1.4-03",
+  "obj": "3.1.4",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Trey Research has a running virtual machine named VM1 that uses Dynamic Memory with 2 GB startup, 1 GB minimum and 4 GB maximum. The Hyper-V host has little free memory.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "You can increase the maximum memory of VM1 without turning it off.",
+   "Hyper-V can use Smart Paging when VM1 is started from the off state.",
+   "Hyper-V can use Smart Paging when VM1 restarts and no physical memory is available."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "rationale": [
+   "Yes: Hyper-V allows raising maximum memory at run time, so VM1 can grow further without downtime.",
+   "No: Smart Paging is used only when a VM is restarted, no physical memory is available and nothing can be reclaimed from other VMs. A cold start from off needs real memory.",
+   "Yes: VM1 has a minimum below its startup value, so a restart may need more than it holds. Smart Paging bridges that gap temporarily by using disk."
+  ],
+  "explanation": "At run time you can raise the maximum and lower the minimum of Dynamic Memory. Smart Paging is a temporary restart safety net, not a general way to overcommit memory: it is not used for cold starts, running oversubscription or cluster failover.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/dynamic-memory"
+ },
+ {
+  "id": "3.1.5-01",
+  "obj": "3.1.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. must copy files from a Hyper-V host into a Windows Server virtual machine by using the `Copy-VMFile` cmdlet. The virtual machine has default integration service settings.\n\nWhich integration service should you enable?",
+  "choices": [
+   "Guest Service Interface",
+   "Data Exchange",
+   "Backup (volume shadow copy)",
+   "Heartbeat"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Copy-VMFile depends on this service, and it is the one integration service that is turned off by default, so it has to be enabled for the virtual machine.",
+   "Incorrect: Data Exchange shares small key-value pairs such as OS name and IP address between host and guest. It cannot transfer files and is on by default. Use it to read guest metadata from the host.",
+   "Incorrect: this service lets the host take VSS-based, application-consistent backups of a running VM. It does not copy files into the guest. Keep it on for online backup.",
+   "Incorrect: heartbeat reports that the guest operating system booted and responds. It moves no data and is on by default. Use it for health monitoring from the host."
+  ],
+  "explanation": "All integration services except Guest Service Interface are on by default for Windows guests. A service must be enabled on the host side and running in the guest; Enable-VMIntegrationService turns it on per VM.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/manage/manage-hyper-v-integration-services"
+ },
+ {
+  "id": "3.1.5-02",
+  "obj": "3.1.5",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Litware, Inc. reviews the integration service settings of its virtual machines.\n\nWhich integration service should you use for each requirement? To answer, drag the appropriate services to the correct requirements. Each service may be used once, more than once, or not at all.",
+  "choices": [
+   "Guest Shutdown",
+   "Volume Shadow Copy Requestor",
+   "Data Exchange",
+   "Time Synchronization",
+   "Guest Service Interface"
+  ],
+  "targets": [
+   "A host-level backup must capture a running VM consistently.",
+   "A host script must read the operating system details that the guest publishes.",
+   "The host must stop a VM without cutting power to the guest OS."
+  ],
+  "answer": [
+   1,
+   2,
+   0
+  ],
+  "rationale": [
+   "The Volume Shadow Copy Requestor lets VSS in the guest take part in the host backup, so the VM stays online and the data is consistent.",
+   "Data Exchange publishes guest metadata as key-value pairs that the host can read without a network connection.",
+   "Guest Shutdown lets the host request an orderly shutdown; without it the host can only turn the VM off. It is used by host shutdown actions as well as manual shutdown."
+  ],
+  "notes": [
+   "Lets the host ask the guest OS to shut down cleanly. Use it so that host maintenance does not power off VMs hard.",
+   "Coordinates VSS inside the guest with a host-level backup so a running VM can be backed up consistently.",
+   "Exchanges key-value pairs between host and guest, for example guest name and IP address. It is not meant for file transfer.",
+   "Keeps the guest clock aligned with the host clock. Disabling it lets the guest clock drift unless another time source is used.",
+   "Provides host-to-guest file copy with Copy-VMFile. It is off by default."
+  ],
+  "explanation": "Each integration service covers one host-to-guest function. Match the function, not the name: backup uses VSS, metadata uses Data Exchange, and orderly power-off uses Guest Shutdown.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/integration-services"
+ },
+ {
+  "id": "3.1.5-03",
+  "obj": "3.1.5",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a Windows Server virtual machine on a Hyper-V host. `Invoke-Command -VMName` from the host fails, although the virtual machine runs, the credentials are correct and you are a Hyper-V administrator. Another administrator recently turned off services inside the guest.\n\nWhich service in the virtual machine should you start?",
+  "choices": [
+   "vmicvmsession (Hyper-V PowerShell Direct Service)",
+   "vmicguestinterface (Hyper-V Guest Service Interface)",
+   "vmickvpexchange (Hyper-V Data Exchange Service)",
+   "WinRM (Windows Remote Management)"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: PowerShell Direct is served inside the guest by vmicvmsession. If it is stopped, sessions by VM name fail even when the VM, credentials and host rights are fine.",
+   "Incorrect: this service backs Copy-VMFile file transfers. PowerShell sessions over the VM bus do not use it. Start it when host-to-guest file copy fails.",
+   "Incorrect: the KVP service exchanges metadata such as host name and IP address. It does not host remoting sessions. Start it when the host cannot read guest details.",
+   "Incorrect: WinRM serves network-based remoting with ComputerName. PowerShell Direct does not depend on network remoting configuration. Start it when normal remoting over the network fails."
+  ],
+  "explanation": "Every integration service has a Windows service in the guest. PowerShell Direct maps to vmicvmsession, file copy to vmicguestinterface and backup to vmicvss. Knowing the mapping is how you troubleshoot a host feature that stops working.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/integration-services"
+ },
+ {
+  "id": "3.1.6-01",
+  "obj": "3.1.6",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Woodgrove Bank has a Windows Server Hyper-V host with a physical NVMe drive. A virtual machine must control the whole PCIe device and use the native driver of the hardware vendor.\n\nWhich Hyper-V feature should you use?",
+  "choices": [
+   "Discrete Device Assignment",
+   "GPU partitioning",
+   "A pass-through disk",
+   "Single root I/O virtualization on the virtual switch"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: DDA removes a PCIe device from the host and hands the entire device to one virtual machine, which then loads the vendor driver as on physical hardware.",
+   "Incorrect: GPU partitioning uses SR-IOV to give several VMs a fraction of a GPU each. It does not pass an NVMe drive through. Use it to share one GPU between VMs.",
+   "Incorrect: a pass-through disk presents an offline host disk as a SCSI disk, so the guest sees a virtualized storage device and not the PCIe controller. Use it when block access to a host disk is enough.",
+   "Incorrect: SR-IOV on a virtual switch gives VMs a virtual function of a network adapter to reduce networking overhead. It applies to network traffic, not to an NVMe device."
+  ],
+  "explanation": "Discrete Device Assignment passes a full PCIe device, typically a GPU or NVMe controller, into one VM. The host loses access while the device is assigned.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/deploy/deploying-graphics-devices-using-dda"
+ },
+ {
+  "id": "3.1.6-02",
+  "obj": "3.1.6",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Tailspin Toys assigns a GPU to a virtual machine named VM1 by using Discrete Device Assignment. VM1 starts, but Device Manager reports that the GPU cannot find enough free resources.\n\nWhat should you change for VM1?",
+  "choices": [
+   "Increase the memory-mapped I/O (MMIO) space.",
+   "Increase the maximum memory of Dynamic Memory.",
+   "Increase the number of virtual processors.",
+   "Increase the partition count of the host GPU."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: a GPU needs large MMIO ranges. When the VM has too little, the device reports insufficient resources; Set-VM can raise the low and high memory-mapped I/O space.",
+   "Incorrect: Dynamic Memory changes the RAM of the guest, not the address space reserved for device registers and buffers. Raise it when the guest runs short of RAM.",
+   "Incorrect: more virtual processors help CPU-bound work but do not give the device more address space. Do this when the guest shows high processor use.",
+   "Incorrect: partition counts apply to GPU partitioning, where a GPU stays shared. This GPU is assigned whole with DDA. Set the count when several VMs must share a GPU."
+  ],
+  "explanation": "DDA devices with large BARs, such as GPUs, need more MMIO space than the VM default. Set-VM -LowMemoryMappedIoSpace and -HighMemoryMappedIoSpace resolve the resource error.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/deploy/deploying-graphics-devices-using-dda"
+ },
+ {
+  "id": "3.1.6-03",
+  "obj": "3.1.6",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Adatum Corporation needs to assign a physical GPU on a standalone Hyper-V host to a virtual machine named VM1 by using Discrete Device Assignment. VM1 is turned off and its automatic stop action is already set to turn off. No mitigation driver is available for the GPU. The variable $path holds the location path of the GPU.\n\nWhich five actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "`Add-VMAssignableDevice -LocationPath $path -VMName VM1`",
+   "`Dismount-VMHostAssignableDevice -Force -LocationPath $path`",
+   "Install the GPU driver inside VM1",
+   "`Mount-VMHostAssignableDevice -LocationPath $path`",
+   "Disable the GPU on the host by using Device Manager or `Disable-PnpDevice`",
+   "`Add-VMGpuPartitionAdapter -VMName VM1`",
+   "`Start-VM -Name VM1`"
+  ],
+  "answer": [
+   4,
+   1,
+   0,
+   6,
+   2
+  ],
+  "rationale": [
+   "Step 3: the device can be assigned to VM1 only after the host has released it from its own partition.",
+   "Step 2: the dismount removes the disabled device from the host partition; Force is needed because there is no mitigation driver.",
+   "Step 5: the guest can install the vendor driver only when it is running and detects the device.",
+   "Incorrect: this returns a dismounted device to the host. It is used when you remove the device from the VM, not when you assign it. Run it after Remove-VMAssignableDevice so that the host can use the GPU again.",
+   "Step 1: the device must be disabled in the host operating system before it can be dismounted.",
+   "Incorrect: this adds a GPU partition for shared GPU use. It is not part of passing a whole device with DDA. Use it on a host with a partitionable GPU when several VMs must share the card.",
+   "Step 4: VM1 is started after the assignment so that it boots with the device present."
+  ],
+  "explanation": "DDA is: disable the device on the host, dismount it, add it to the VM, start the VM and install the vendor driver. Each step depends on the one before it.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/deploy/deploying-graphics-devices-using-dda"
+ },
+ {
+  "id": "3.1.7-01",
+  "obj": "3.1.7",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Relecloud has a Windows Server 2025 Hyper-V host with one supported GPU. Four virtual machines must each receive a dedicated fraction of that GPU at the same time.\n\nWhich feature should you use?",
+  "choices": [
+   "GPU partitioning",
+   "Discrete Device Assignment",
+   "Enhanced session mode",
+   "Nested virtualization"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: GPU partitioning uses SR-IOV to split one physical GPU into hardware-isolated partitions, and each VM gets its own fraction of the device.",
+   "Incorrect: DDA gives the entire GPU to a single virtual machine, so the other three VMs would have no GPU. Use it when one VM needs the full performance of the card.",
+   "Incorrect: enhanced session mode adds RDP-based redirection to the VMConnect console. It does not allocate GPU hardware to VMs. Use it for clipboard and device sharing.",
+   "Incorrect: nested virtualization exposes processor virtualization extensions so a VM can run a hypervisor. It does not share a GPU. Use it for Hyper-V inside a VM."
+  ],
+  "explanation": "GPU partitioning shares a GPU between VMs with an SR-IOV security boundary, while DDA dedicates a whole device to one VM.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/gpu-partitioning"
+ },
+ {
+  "id": "3.1.7-02",
+  "obj": "3.1.7",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Northwind Traders prepares a Windows Server 2025 host for GPU partitioning. The GPU and its driver are installed, but you need to find how many partitions the GPU can be configured with.\n\nWhich cmdlet should you run?",
+  "choices": [
+   "Get-VMHostPartitionableGpu",
+   "Get-VMGpuPartitionAdapter",
+   "Get-VMHostAssignableDevice",
+   "Get-PnpDeviceProperty"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: it lists partitionable GPUs on the host with their ValidPartitionCounts, which are the only counts the manufacturer allows.",
+   "Incorrect: it shows the GPU partitions already assigned to a virtual machine. It does not list the counts the host GPU supports. Use it to verify an assignment.",
+   "Incorrect: it lists devices that were dismounted from the host for Discrete Device Assignment. Partitioned GPUs are not dismounted. Use it in DDA scenarios.",
+   "Incorrect: it returns Plug and Play properties of a device, for example its location path for DDA. It does not report partition counts. Use it when you need device details."
+  ],
+  "explanation": "Partition counts are predefined by the GPU maker. Read ValidPartitionCounts with Get-VMHostPartitionableGpu and then set one of them with Set-VMHostPartitionableGpu -PartitionCount.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/partition-assign-vm-gpu"
+ },
+ {
+  "id": "3.1.7-03",
+  "obj": "3.1.7",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Proseware, Inc. has a standalone Windows Server 2025 Hyper-V host with a supported GPU and host driver, and a virtual machine named VM1 that is turned off. VM1 must use a partition of the GPU, and the GPU must be split into four partitions.\n\nWhich five actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `Set-VMHostPartitionableGpu -Name $gpu -PartitionCount 4`",
+   "Run `Add-VMGpuPartitionAdapter -VMName VM1`",
+   "Run `Start-VM -Name VM1`",
+   "Run `Get-VMHostPartitionableGpu`",
+   "Run `Dismount-VMHostAssignableDevice -LocationPath $path`",
+   "Install the GPU driver inside VM1",
+   "Run `Add-VMAssignableDevice -LocationPath $path -VMName VM1`"
+  ],
+  "answer": [
+   3,
+   0,
+   1,
+   2,
+   5
+  ],
+  "rationale": [
+   "Step 2: the count must be one of the valid counts read in the first step, and it is set before a partition is handed to a VM.",
+   "Step 3: this assigns one partition of the configured size to VM1.",
+   "Step 4: the guest can see the partition only after VM1 starts with the adapter attached.",
+   "Step 1: it returns the GPU name and the valid partition counts that the next command needs.",
+   "Incorrect: dismounting is a Discrete Device Assignment step. A dismounted GPU cannot be partitioned for several VMs. Use it when one VM must receive the entire device instead.",
+   "Step 5: driver installation needs a running guest that already detects the GPU partition.",
+   "Incorrect: this assigns a whole PCIe device with DDA instead of a partition of the GPU. It follows a dismount of the device and leaves nothing for other virtual machines."
+  ],
+  "explanation": "GPU partitioning is: discover the GPU and its valid counts, set the count, add the partition adapter, start the VM, and install the guest driver.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/partition-assign-vm-gpu"
+ },
+ {
+  "id": "3.1.8-01",
+  "obj": "3.1.8",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Alpine Ski House takes a checkpoint of a database virtual machine before software updates. The checkpoint must be data consistent. If a consistent checkpoint cannot be created, no checkpoint must be taken.\n\nWhich checkpoint type should you configure?",
+  "choices": [
+   "ProductionOnly",
+   "Production",
+   "Standard",
+   "Disabled"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: it creates a data-consistent checkpoint with VSS or file system freeze and, when that fails, does not fall back to a standard checkpoint.",
+   "Incorrect: Production also creates data-consistent checkpoints, but it falls back to a standard checkpoint when that fails, which the requirement forbids. Use it when any checkpoint is better than none.",
+   "Incorrect: a standard checkpoint saves memory and device state and is not application consistent, which is risky for a database. Use it in test and development to return to an exact running state.",
+   "Incorrect: with checkpoints disabled, no checkpoint can be taken at all, so there is nothing to revert to after an update. Use it for VMs that must not have checkpoint chains."
+  ],
+  "explanation": "Production checkpoints use VSS in Windows or file system freeze in Linux and exclude memory. ProductionOnly removes the fallback to a standard checkpoint.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/checkpoints"
+ },
+ {
+  "id": "3.1.8-02",
+  "obj": "3.1.8",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "VanArsdel, Ltd. developers need to return a test virtual machine to the exact running state, including open applications that have unsaved data in memory.\n\nWhat should you run before the developers create the checkpoint?",
+  "choices": [
+   "`Set-VM -Name VM1 -CheckpointType Standard`",
+   "`Set-VM -Name VM1 -CheckpointType Production`",
+   "`Set-VM -Name VM1 -CheckpointType ProductionOnly`",
+   "`Set-VM -Name VM1 -AutomaticStopAction Save`"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: a standard checkpoint includes the memory state, so applying it brings back running applications and unsaved content exactly as they were.",
+   "Incorrect: a production checkpoint takes no memory snapshot; after applying it the VM is off and open applications are gone. Use it for consistent restore points of production workloads.",
+   "Incorrect: like Production it stores no memory, and it also refuses to fall back to a standard checkpoint. Use it where only consistent checkpoints are acceptable.",
+   "Incorrect: the automatic stop action decides what happens when the host stops; it saves state for that event only and creates no restore point. Use it to resume VMs after host restarts."
+  ],
+  "explanation": "Only standard checkpoints capture memory. Production checkpoints behave like a backup: after applying one, you boot the VM from an off state.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/checkpoints"
+ },
+ {
+  "id": "3.1.8-03",
+  "obj": "3.1.8",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Trey Research has a Windows Server virtual machine with the checkpoint type set to Production. An administrator runs `Checkpoint-VM -Name VM1` while a text editor in VM1 contains unsaved text, and later applies that checkpoint.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "VM1 is in an off state immediately after the checkpoint is applied.",
+   "The unsaved text is present in the editor after VM1 starts.",
+   "If the production checkpoint had failed to be created, Hyper-V would have created a standard checkpoint instead."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "rationale": [
+   "Yes: a production checkpoint holds no memory state, so the VM has to be booted after it is applied, like after a restore from backup.",
+   "No: unsaved text exists only in memory, and production checkpoints do not snapshot memory. A standard checkpoint would have kept it.",
+   "Yes: with the Production type, Hyper-V falls back to a standard checkpoint when a production checkpoint fails. ProductionOnly disables that fallback."
+  ],
+  "explanation": "Know the three differences: consistency, memory state and fallback behaviour. Production is consistent without memory and can fall back; ProductionOnly cannot; Standard includes memory.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/checkpoints"
+ },
+ {
+  "id": "3.1.9-01",
+  "obj": "3.1.9",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has a two-node Windows Server failover cluster with the Hyper-V role. An existing virtual machine named VM1 is stored on a Cluster Shared Volume but does not fail over when its node stops.\n\nWhich cmdlet should you run?",
+  "choices": [
+   "Add-ClusterVirtualMachineRole",
+   "Move-ClusterVirtualMachineRole",
+   "Enable-VMReplication",
+   "Add-ClusterVMMonitoredItem"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: it makes the existing virtual machine a clustered role, so the cluster monitors it and restarts it on another node after a failure.",
+   "Incorrect: it live migrates a VM that is already a clustered role to another node. VM1 is not yet clustered. Use it for planned maintenance.",
+   "Incorrect: Hyper-V Replica copies the VM asynchronously to another server for disaster recovery and needs a manual failover. It does not give automatic cluster failover.",
+   "Incorrect: it monitors a service or event inside an already clustered VM and reacts to failures there. It does not make VM1 highly available by itself. Use it for application health."
+  ],
+  "explanation": "A VM on shared storage is not highly available until it is added to the cluster as a role with Add-ClusterVirtualMachineRole or Failover Cluster Manager.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/manage/live-migration-workgroup-cluster"
+ },
+ {
+  "id": "3.1.9-02",
+  "obj": "3.1.9",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. runs two domain controller virtual machines in a Hyper-V failover cluster. The cluster should place them on different nodes, but must still run both on one node if only one node is available.\n\nWhat should you configure?",
+  "choices": [
+   "The same anti-affinity class name on both roles, without cluster-enforced anti-affinity",
+   "The same anti-affinity class name on both roles, with cluster-enforced anti-affinity",
+   "A different preferred owner node for each of the two roles",
+   "A single possible owner node for each of the two roles"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: roles with the same AntiAffinityClassNames value are kept apart when possible. By default the rule is soft, so both can run on one node when no other node is eligible.",
+   "Incorrect: enforced anti-affinity keeps the second role offline when no node can satisfy the rule, which breaks the single-node requirement. Use it when co-location is unacceptable.",
+   "Incorrect: preferred owners express where a single role should run but create no relation between the two roles, so both can end up on one node even when another is available. Use it to favour a node.",
+   "Incorrect: with one possible owner, a role cannot fail over at all, so a node failure takes that domain controller down. Use possible owners only to exclude nodes that cannot host a role."
+  ],
+  "explanation": "Anti-affinity separates members of a class. It is a soft rule unless ClusterEnforcedAntiAffinity is set, in which case the role stays offline rather than sharing a node.",
+  "ref": "https://learn.microsoft.com/windows-server/failover-clustering/cluster-affinity"
+ },
+ {
+  "id": "3.1.9-03",
+  "obj": "3.1.9",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Woodgrove Bank has a clustered virtual machine that runs a line-of-business service. The cluster restarts the VM when a node fails, but takes no action when the service inside the guest stops while the VM keeps running. The cluster must respond to that failure.\n\nWhat should you configure?",
+  "choices": [
+   "Virtual machine monitoring for the service by using `Add-ClusterVMMonitoredItem`",
+   "Hyper-V Replica for the VM with a replication frequency of 30 seconds",
+   "Cluster-enforced anti-affinity between the VM and the other clustered VMs",
+   "The Heartbeat integration service as a resource dependency of the VM role"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: VM monitoring watches a chosen service or event in the guest and lets the cluster take the configured recovery action, such as restarting the VM, when the service fails.",
+   "Incorrect: Replica protects against loss of a site or host by keeping a copy elsewhere. It replicates a stopped service faithfully and never reacts to it. Use it for disaster recovery.",
+   "Incorrect: anti-affinity controls which node roles share. It does not look inside the guest. Use it to keep redundant VMs on separate hosts.",
+   "Incorrect: heartbeat only indicates that the guest OS is responding, which it still is when one service stops. It helps detect a hung operating system, not an application service failure."
+  ],
+  "explanation": "Host clustering handles node and VM failures. To react to application failures inside a running guest, add monitored items with the VM monitoring feature.",
+  "ref": "https://learn.microsoft.com/powershell/module/failoverclusters/add-clustervmmonitoreditem"
+ },
+ {
+  "id": "3.1.10-01",
+  "obj": "3.1.10",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Relecloud has a running virtual machine with a data disk in VHDX format. The disk is almost full and must be expanded without turning off the virtual machine.\n\nWhich controller should the disk be attached to?",
+  "choices": [
+   "SCSI controller",
+   "IDE controller 0",
+   "IDE controller 1",
+   "Virtual floppy controller"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Resize-VHD can change the size of a virtual disk while the VM runs only when the disk is attached to a SCSI controller.",
+   "Incorrect: disks on the IDE chain cannot be resized while the VM is online, so you would have to turn the VM off. IDE is used for the boot disk of generation 1 VMs.",
+   "Incorrect: the second IDE controller has the same restriction as the first: no online resize. In generation 1 VMs it often holds the virtual DVD drive.",
+   "Incorrect: the floppy controller of generation 1 VMs takes small virtual floppy images, not VHDX data disks, and offers no online resize."
+  ],
+  "explanation": "Online resize of a VHDX requires a SCSI-attached disk. After the resize you still extend the partition and volume inside the guest.",
+  "ref": "https://learn.microsoft.com/powershell/module/hyper-v/resize-vhd"
+ },
+ {
+  "id": "3.1.10-02",
+  "obj": "3.1.10",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Litware, Inc. maintains virtual hard disks on a Hyper-V host. The disks are not in use while you work on them.\n\nWhich cmdlet should you use for each task? To answer, drag the appropriate cmdlets to the correct tasks. Each cmdlet may be used once, more than once, or not at all.",
+  "choices": [
+   "Optimize-VHD",
+   "Convert-VHD",
+   "Merge-VHD",
+   "Resize-VHD",
+   "Mount-VHD"
+  ],
+  "targets": [
+   "Reduce the file size of a dynamic VHDX after large files were deleted in the guest.",
+   "Change a dynamically expanding VHD into a fixed-size VHDX.",
+   "Combine a differencing disk with its parent disk."
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "Optimize-VHD reclaims unused blocks and shrinks the file on disk while the maximum size stays the same.",
+   "Convert-VHD writes a new file whose format comes from the extension and whose type is set with VHDType.",
+   "Merge-VHD writes the changes from the child into the parent, which shortens the disk chain."
+  ],
+  "notes": [
+   "Compacts a dynamically expanding or differencing disk by removing empty blocks. It does not change the maximum size.",
+   "Copies a disk to a new file with another format, type or block size. It is an offline operation.",
+   "Merges the data of a differencing disk into a parent or another disk in the chain. Offline operation.",
+   "Changes the maximum size of a disk. It expands VHD and VHDX and can shrink only VHDX.",
+   "Attaches a virtual disk to the host so that its contents can be read or serviced. It changes neither format nor size."
+  ],
+  "explanation": "Resize changes the maximum size, Optimize compacts the file, Convert changes format or type into a new file, and Merge collapses a differencing chain.",
+  "ref": "https://learn.microsoft.com/powershell/module/hyper-v/convert-vhd"
+ },
+ {
+  "id": "3.1.10-03",
+  "obj": "3.1.10",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Northwind Traders builds a two-node guest failover cluster on Hyper-V. The shared data disk must support online resizing and Hyper-V Replica.\n\nWhich disk should you create?",
+  "choices": [
+   "A VHD Set file with the .vhds extension",
+   "A shared VHDX file with the .vhdx extension",
+   "A differencing VHDX file for each cluster node",
+   "A fixed-size VHD file attached to an IDE controller"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: VHD Sets are the shared disk format for guest clusters that supports online resizing, Hyper-V Replica and application-consistent checkpoints.",
+   "Incorrect: the older shared VHDX model for guest clusters lacks the online resize and replica support that VHD Sets added. It is what Windows Server 2012 R2 guest clusters used.",
+   "Incorrect: differencing disks store changes against a parent and give each node its own private view, so the nodes would not share data. Use them for quick deployment from a base image.",
+   "Incorrect: the VHD format on IDE cannot be shared by two VMs and cannot be resized online. It only suits legacy boot disks in generation 1 VMs."
+  ],
+  "explanation": "VHD Set (.vhds) files were introduced for guest clustering and add online resize, Replica support and consistent checkpoints over shared VHDX.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/manage/create-vhdset-file"
+ },
+ {
+  "id": "3.1.11-01",
+  "obj": "3.1.11",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adatum Corporation hosts tenant virtual machines on a Hyper-V host. A tenant VM must not be able to answer DHCP requests from other machines, even if someone installs the DHCP Server role in it.\n\nWhat should you turn on for the virtual network adapter of the tenant VM?",
+  "choices": [
+   "DHCP guard",
+   "Router guard",
+   "MAC address spoofing",
+   "Port mirroring"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: with DHCP guard on, DHCP server replies sent by that virtual machine are dropped at the virtual switch port, so it cannot act as a rogue DHCP server.",
+   "Incorrect: router guard drops router advertisement and redirection messages so a VM cannot pose as a router. DHCP offers would still pass. Turn it on against rogue routers.",
+   "Incorrect: spoofing allows a VM to send with other source MAC addresses, which loosens security. It is needed for nested virtualization or some load balancers, not to block DHCP.",
+   "Incorrect: port mirroring copies the traffic of an adapter to a monitoring VM. It observes traffic and blocks nothing. Use it for troubleshooting or intrusion detection."
+  ],
+  "explanation": "DHCP guard and router guard are per-adapter protections set with Set-VMNetworkAdapter. They block a VM from offering services it should not provide.",
+  "ref": "https://learn.microsoft.com/powershell/module/hyper-v/set-vmnetworkadapter"
+ },
+ {
+  "id": "3.1.11-02",
+  "obj": "3.1.11",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "VanArsdel, Ltd. configures the virtual network adapters of several virtual machines.\n\nWhich adapter setting should you configure for each requirement? To answer, drag the appropriate settings to the correct requirements. Each setting may be used once, more than once, or not at all.",
+  "choices": [
+   "MaximumBandwidth",
+   "PortMirroring",
+   "DeviceNaming",
+   "RouterGuard",
+   "MinimumBandwidthWeight"
+  ],
+  "targets": [
+   "A backup VM must not use more than a fixed amount of bandwidth.",
+   "A security VM must receive a copy of the traffic of a web server VM.",
+   "Administrators must identify each virtual adapter by name inside a Generation 2 guest."
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "MaximumBandwidth sets a hard upper limit, which is what a cap requires; a weight would only reserve a share.",
+   "PortMirroring with a source and a destination adapter sends copies of the packets to the monitoring VM.",
+   "DeviceNaming exposes the name of the virtual adapter to the guest operating system."
+  ],
+  "notes": [
+   "Caps the throughput a virtual adapter can use. Use it to stop one VM from saturating the link.",
+   "Copies traffic between a source adapter and a destination adapter for analysis.",
+   "Passes the virtual adapter name into the guest so the adapter can be identified there. Generation 2 VMs only.",
+   "Drops router advertisement and redirection messages from the VM. Use it to stop a VM from posing as a router on the virtual network.",
+   "Reserves a relative share of bandwidth under congestion. It guarantees a floor and does not cap traffic."
+  ],
+  "explanation": "Set-VMNetworkAdapter controls per-adapter behaviour: bandwidth limits and reservations, mirroring, guard features and device naming.",
+  "ref": "https://learn.microsoft.com/powershell/module/hyper-v/set-vmnetworkadapter"
+ },
+ {
+  "id": "3.1.11-03",
+  "obj": "3.1.11",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Proseware, Inc. runs a network load-balancing appliance as a virtual machine. The appliance sends frames with source MAC addresses other than the address assigned to its virtual adapter, and the virtual switch drops these frames.\n\nWhich command should you run?",
+  "choices": [
+   "`Set-VMNetworkAdapter -VMName VM1 -MacAddressSpoofing On`",
+   "`Set-VMNetworkAdapter -VMName VM1 -StaticMacAddress 00155D010A01`",
+   "`Set-VMNetworkAdapter -VMName VM1 -AllowTeaming On`",
+   "`Set-VMNetworkAdapter -VMName VM1 -RouterGuard Off`"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: MAC address spoofing permits the VM to send and receive with MAC addresses other than its own, which load-balancing appliances and nested hypervisors need.",
+   "Incorrect: a static MAC address fixes which single address the adapter has, for example for licensing or DHCP reservations. Frames with other source addresses are still dropped.",
+   "Incorrect: AllowTeaming lets the guest team its adapters and keep connectivity after failover between members. It does not permit arbitrary source MAC addresses.",
+   "Incorrect: router guard only concerns router advertisement and redirection messages from the VM. It has no effect on the source MAC address check."
+  ],
+  "explanation": "The virtual switch drops frames with unexpected source MAC addresses unless MacAddressSpoofing is On for that adapter.",
+  "ref": "https://learn.microsoft.com/powershell/module/hyper-v/set-vmnetworkadapter"
+ },
+ {
+  "id": "3.1.12-01",
+  "obj": "3.1.12",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Tailspin Toys has a Windows Server 2025 Hyper-V host with two identical network adapters. The virtual switch must use both adapters and stay connected if one adapter fails.\n\nWhat should you create?",
+  "choices": [
+   "A virtual switch with Switch Embedded Teaming",
+   "An LBFO team with a virtual switch bound to it",
+   "Two external virtual switches, one per adapter",
+   "An internal virtual switch with a second adapter"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: SET builds the team into the Hyper-V virtual switch itself, giving failover and load distribution across the two identical adapters.",
+   "Incorrect: binding a Hyper-V virtual switch to an LBFO team is not the supported approach on current Windows Server; SET replaces it. LBFO remains usable for hosts or guests without that switch binding.",
+   "Incorrect: two separate switches do not fail over to each other; a VM adapter stays on one switch and loses connectivity with its NIC. This layout is used for teaming inside a guest.",
+   "Incorrect: an internal switch is not bound to physical adapters, so it offers neither external connectivity nor redundancy. Use it for host-to-VM communication."
+  ],
+  "explanation": "SET is the teaming technology of the Hyper-V virtual switch: create it with New-VMSwitch and several adapters. It supports up to eight symmetric adapters in switch-independent mode.",
+  "ref": "https://learn.microsoft.com/azure/azure-local/concepts/host-network-requirements"
+ },
+ {
+  "id": "3.1.12-02",
+  "obj": "3.1.12",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Relecloud creates a Switch Embedded Team on a Hyper-V host from the adapters NIC1 and NIC2. The host operating system must keep network access through the new switch.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\nNew-VMSwitch -Name SETswitch -NetAdapterName \"NIC1\",\"NIC2\" [[1]] $true [[2]] $true\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-EnableEmbeddedTeaming",
+     "-EnableIov",
+     "-EnablePacketDirect"
+    ],
+    "why": [
+     "Correct: this parameter creates the switch with Switch Embedded Teaming over the listed physical adapters. The listed adapters become members of the team and are managed by the virtual switch.",
+     "Incorrect: EnableIov turns on SR-IOV for the switch so VMs can use virtual functions. It does not team adapters. Use it when VMs need low-latency network access through capable adapters.",
+     "Incorrect: PacketDirect is a low-level packet processing path used with software-defined networking. It is unrelated to teaming. Enabling it does not add redundancy, so a failed adapter would still cut connectivity."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-AllowManagementOS",
+     "-EnableIov"
+    ],
+    "why": [
+     "Correct: it creates a host virtual adapter on the switch so the management operating system keeps connectivity. Without it, binding both physical adapters would cut the host off from that network.",
+     "Incorrect: EnableIov turns on SR-IOV so virtual machines can use virtual functions of the adapters. It does not create a network adapter for the host operating system. The host would still be without access to the network."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "explanation": "New-VMSwitch with several adapters and EnableEmbeddedTeaming creates a SET switch; AllowManagementOS shares it with the host.",
+  "ref": "https://learn.microsoft.com/powershell/module/hyper-v/new-vmswitch"
+ },
+ {
+  "id": "3.1.12-03",
+  "obj": "3.1.12",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Woodgrove Bank needs NIC teaming inside a virtual machine named VM1 that runs Windows Server. The Hyper-V host has two physical adapters, each bound to its own external virtual switch. VM1 has one virtual adapter on each switch.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "On the host, run `Set-VMNetworkAdapter -VMName VM1 -AllowTeaming On`.",
+   "In VM1, run `New-NetLbfoTeam -Name Team1 -TeamMembers \"Ethernet\",\"Ethernet 2\"`.",
+   "On the host, run `New-NetLbfoTeam -Name Team1 -TeamMembers \"NIC1\",\"NIC2\"`.",
+   "On the host, run `Set-VMNetworkAdapter -VMName VM1 -MacAddressSpoofing Off`.",
+   "On the host, add both physical adapters to one virtual switch with Switch Embedded Teaming."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: the host must allow teaming on the virtual adapters of VM1, or the guest team cannot keep traffic flowing through the other member after a failure.",
+   "Correct: the team itself is created inside the guest operating system across its two virtual adapters.",
+   "Incorrect: that teams the physical adapters in the host, which are already bound to separate switches, and creates no team in VM1. It is the form used to team NICs of a server without that binding.",
+   "Incorrect: turning spoofing off is the restrictive default and neither enables nor creates a guest team. You change spoofing for nested virtualization or appliances.",
+   "Incorrect: SET teams at the host level, which contradicts the given design of one switch per adapter and does not create a team inside VM1. Choose it when redundancy should be handled by the host."
+  ],
+  "explanation": "Guest teaming needs two virtual adapters, ideally on separate external switches, AllowTeaming On set from the host, and a team created in the guest.",
+  "ref": "https://learn.microsoft.com/powershell/module/netlbfo/new-netlbfoteam"
+ },
+ {
+  "id": "3.1.13-01",
+  "obj": "3.1.13",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Alpine Ski House needs a virtual switch for a test lab. Virtual machines on the host must communicate with each other and with the host operating system, but not with the physical network.\n\nWhich type of virtual switch should you create?",
+  "choices": [
+   "Internal",
+   "Private",
+   "External",
+   "External with management OS sharing turned off"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: an internal switch connects the VMs with each other and with the host, and is not bound to a physical adapter.",
+   "Incorrect: a private switch connects only the virtual machines; the host cannot reach them through it. Choose it when the lab must be isolated from the host too.",
+   "Incorrect: an external switch binds to a physical adapter and reaches the physical network, which the requirement forbids. Choose it for production connectivity.",
+   "Incorrect: it still binds to a physical adapter, so VMs reach the physical network while the host does not. Use it to dedicate a NIC to virtual machines."
+  ],
+  "explanation": "External reaches the physical network, internal reaches VMs and host, private reaches VMs only.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/plan/plan-hyper-v-networking-in-windows-server"
+ },
+ {
+  "id": "3.1.13-02",
+  "obj": "3.1.13",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Contoso, Ltd. needs a virtual switch on a Hyper-V host for the adapter NIC2. VMs must reach the physical network, and the host operating system must not use NIC2. VM1 must tag its traffic with VLAN 20.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\nNew-VMSwitch -Name VMNet -NetAdapterName NIC2 -AllowManagementOS [[1]]\nSet-VMNetworkAdapterVlan -VMName VM1 [[2]] -VlanId 20\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "$false",
+     "$true"
+    ],
+    "why": [
+     "Correct: with AllowManagementOS set to false, no host virtual adapter is created, so NIC2 is used only by virtual machines. This dedicates the physical adapter to virtual machine traffic, so host management needs another NIC.",
+     "Incorrect: true creates a host virtual adapter on the switch, so the management operating system also uses NIC2. Choose it when the host has no other NIC. The requirement explicitly keeps the host off NIC2, so this value is ruled out."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-Access",
+     "-Trunk",
+     "-Untagged"
+    ],
+    "why": [
+     "Correct: access mode places the adapter in a single VLAN and tags its traffic with the given VlanId. The guest sends untagged frames and the virtual switch adds and removes the tag for it.",
+     "Incorrect: trunk mode carries several VLANs and needs an allowed list and a native VLAN ID. Use it when the guest handles VLAN tags itself. VM1 needs only VLAN 20 and the VlanId parameter does not belong to trunk mode.",
+     "Incorrect: Untagged removes VLAN tagging and takes no VlanId. Use it to return an adapter to the default configuration. VM1 would then not be in VLAN 20, which fails the requirement."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "explanation": "Binding a physical adapter makes the switch external. AllowManagementOS decides host access, and Set-VMNetworkAdapterVlan sets access or trunk mode per virtual adapter.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/get-started/create-a-virtual-switch-for-hyper-v-virtual-machines"
+ },
+ {
+  "id": "3.1.13-03",
+  "obj": "3.1.13",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Litware, Inc. needs virtual machines on a Hyper-V host to reach the internet through network address translation (NAT) on the host, by using the subnet 192.168.100.0/24. The host has no NAT network and no switch for it.\n\nWhich three actions should you perform on the host? Each correct answer presents part of the solution.",
+  "choices": [
+   "Run `New-VMSwitch -Name LabNAT -SwitchType Internal`.",
+   "Run `New-NetIPAddress -InterfaceAlias \"vEthernet (LabNAT)\" -IPAddress 192.168.100.1 -PrefixLength 24`.",
+   "Run `New-NetNat -Name LabNAT -InternalIPInterfaceAddressPrefix 192.168.100.0/24`.",
+   "Run `New-VMSwitch -Name LabNAT -SwitchType Private`.",
+   "Run `Set-VMNetworkAdapter -VMName VM1 -MacAddressSpoofing On`."
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "Correct: an internal switch connects the VMs with the host and creates the host adapter vEthernet (LabNAT), which serves as the gateway of the NAT subnet.",
+   "Correct: the host adapter needs an address in the subnet; the VMs use 192.168.100.1 as their default gateway.",
+   "Correct: this creates the NAT network object that translates traffic from the internal subnet to the address of the host.",
+   "Incorrect: a private switch gives the host no network adapter, so the host cannot act as the gateway. Use it for VMs that must stay isolated from the host and the network.",
+   "Incorrect: NAT hides the VM MAC addresses behind the host, so spoofing is not needed. Spoofing is the other approach for nested VMs that sit directly on the outer network."
+  ],
+  "explanation": "Host NAT consists of an internal switch, a gateway IP address on its host adapter and a NetNat object for the subnet. The VMs connect to the switch and use the gateway address.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/enable-nested-virtualization"
+ },
+ {
+  "id": "3.1.14-01",
+  "obj": "3.1.14",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. replicates virtual machines to a second site by using Hyper-V Replica. The destination is a failover cluster, and replication must continue when a replica VM moves between cluster nodes.\n\nWhat should you configure on the destination cluster?",
+  "choices": [
+   "The Hyper-V Replica Broker role",
+   "A Cluster Shared Volume witness",
+   "Extended replication to a third host",
+   "Replica authorization for one cluster node"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the broker is a clustered role that gives the primary server one connection point for the replica cluster, wherever the replica VM currently runs.",
+   "Incorrect: a witness provides a quorum vote for the cluster. It does not accept replication traffic. Configure a witness to keep quorum when nodes fail.",
+   "Incorrect: extended replication copies from the replica server to another location for a third copy. It does not provide a stable endpoint for a cluster.",
+   "Incorrect: pointing replication at a single node breaks when the replica VM moves or that node fails. Authorization entries only limit which primary servers may send data."
+  ],
+  "explanation": "Replication to or between clusters uses the Hyper-V Replica Broker as the client access point; a standalone replica server is configured directly with Set-VMReplicationServer.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/configure-replication-failover-cluster"
+ },
+ {
+  "id": "3.1.14-02",
+  "obj": "3.1.14",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank plans Hyper-V Replica between two hosts in different untrusted Active Directory forests. The replication traffic must be encrypted.\n\nWhat should you use?",
+  "choices": [
+   "Certificate-based authentication over HTTPS",
+   "Kerberos authentication over HTTP",
+   "Kerberos authentication with compression enabled",
+   "Replica authorization limited to the primary host name"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: certificate authentication does not depend on a domain trust and protects the replication traffic with HTTPS.",
+   "Incorrect: Kerberos needs hosts in the same or trusted domains, and HTTP does not encrypt the traffic. Use it between domain-joined hosts on a trusted network.",
+   "Incorrect: compression reduces bandwidth but is not encryption, and the Kerberos requirement for trust is still unmet. Turn on compression to save WAN capacity.",
+   "Incorrect: an authorization entry restricts which server may replicate, but provides neither authentication across forests nor encryption. Combine it with an authentication method."
+  ],
+  "explanation": "Hyper-V Replica offers Kerberos over HTTP (default port 80) and certificates over HTTPS (default port 443). Only certificates cover untrusted domains and workgroups with encryption.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/replication-virtual-machines"
+ },
+ {
+  "id": "3.1.14-03",
+  "obj": "3.1.14",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Proseware, Inc. replicates VM1 from Host1 to Host2 by using Hyper-V Replica. Both hosts are healthy. You need to move production to Host2 without data loss and keep VM1 protected afterwards.\n\nWhich five actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "On Host2, run `Start-VMFailover -VMName VM1`",
+   "On Host1, run `Stop-VM -Name VM1`",
+   "On Host2, run `Start-VM -Name VM1`",
+   "On Host2, run `Start-VMFailover -VMName VM1 -AsTest`",
+   "On Host1, run `Start-VMFailover -VMName VM1 -Prepare`",
+   "On Host2, run `Set-VMReplication -VMName VM1 -Reverse`",
+   "On Host2, run `Complete-VMFailover -VMName VM1`"
+  ],
+  "answer": [
+   1,
+   4,
+   0,
+   5,
+   2
+  ],
+  "rationale": [
+   "Step 3: after the primary has sent its last changes, the failover is started on the replica server.",
+   "Step 1: a planned failover requires the primary VM to be shut down so that no further changes occur.",
+   "Step 5: the VM is started after the failover and the reversal of the replication direction.",
+   "Incorrect: a test failover creates a separate test VM for validation; it does not move production. Use it to check that a recovery point boots while replication continues.",
+   "Step 2: preparation on the primary replicates the pending changes, which is what avoids data loss.",
+   "Step 4: reversing replication makes Host2 the primary and Host1 the replica, keeping VM1 protected.",
+   "Incorrect: completing removes the recovery points and is the closing step of the unplanned failover flow; here the direction is reversed instead. Run it on the replica after you are satisfied with a recovery point following a host or site failure."
+  ],
+  "explanation": "Planned failover: stop the primary VM, prepare on the primary, fail over on the replica, reverse replication, start the VM. Unplanned failover starts on the replica without the preparation step and can lose recent changes.",
+  "ref": "https://learn.microsoft.com/windows-server/virtualization/hyper-v/replication-failover"
+ }
+]

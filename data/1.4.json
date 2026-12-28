@@ -1,0 +1,475 @@
+[
+ {
+  "id": "1.4.1-01",
+  "obj": "1.4.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has an organizational unit (OU) named Sales. Two GPOs named GPO1 and GPO2 are linked to Sales and configure the same setting with different values. Neither link is enforced.\n\nThe value in GPO1 must apply to users in Sales. What should you do?",
+  "choices": [
+   "Enable Block Inheritance on the Sales organizational unit.",
+   "Move the GPO1 link to link order 1 on the Sales OU.",
+   "Move the GPO2 link to link order 1 on the Sales OU.",
+   "Move the GPO1 link from the Sales OU to the domain."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Group Policy uses last-writer-wins: local, site, domain, then OU. Within one container the link with the lowest link order number has the highest precedence because it is processed last.",
+  "rationale": [
+   "Incorrect: Block Inheritance stops non-enforced GPOs from higher containers. It has no effect on two GPOs linked directly to Sales. Use it to isolate an OU from site and domain policy.",
+   "Correct: links on the same container are processed from the highest link order number to the lowest, so link order 1 is applied last and wins the conflict between the two GPOs on Sales.",
+   "Incorrect: link order 1 has the highest precedence, so this makes the GPO2 value win, which is the opposite of the requirement. Do this when GPO2 should override GPO1.",
+   "Incorrect: domain links are processed before OU links, so the GPO2 value on the OU would override GPO1. Link at the domain when you want a default that lower OUs can override."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope"
+ },
+ {
+  "id": "1.4.1-02",
+  "obj": "1.4.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has several administrators who edit GPOs from different management computers. Each computer shows a different set of Administrative Templates.\n\nAll administrators must use the same ADMX and ADML files. What should you do?",
+  "choices": [
+   "Back up all GPOs to a shared folder and import them on each management computer.",
+   "Create a PolicyDefinitions folder under Policies in SYSVOL and copy the templates to it.",
+   "Copy the templates to C:\\Windows\\PolicyDefinitions on each domain controller.",
+   "Create a starter GPO that contains the Administrative Template settings that you need."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "The Central Store is a PolicyDefinitions folder in SYSVOL. Language-specific ADML files go in subfolders such as en-US. When it exists, the Group Policy editor uses it instead of each computer's local folder.",
+  "rationale": [
+   "Incorrect: backup and import move GPO settings between GPOs, not template definition files. Use it to recover or migrate GPO settings, for example between a test and a production domain.",
+   "Correct: this is the Central Store. The Group Policy tools check it by default and SYSVOL replication makes the same ADMX and ADML files available on every domain controller.",
+   "Incorrect: that folder is the local store of each individual computer. It is not replicated and management computers do not read it from a domain controller. Use it for a standalone test of new templates.",
+   "Incorrect: a starter GPO is a reusable baseline of Administrative Template settings for new GPOs. It does not distribute ADMX or ADML files to editors. Use it to standardize initial settings."
+  ],
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-client/group-policy/create-and-manage-central-store"
+ },
+ {
+  "id": "1.4.1-03",
+  "obj": "1.4.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. updates a computer setting in a GPO that is linked to an OU containing 60 member servers. You must refresh policy on all the servers within a few minutes from your management computer by using Group Policy Management Console (GPMC).\n\nWhich action should you use?",
+  "choices": [
+   "Right-click the GPO link on the OU and select Enforced.",
+   "Start the Group Policy Results Wizard for the OU.",
+   "Run gpupdate /force on your management computer.",
+   "Right-click the OU and select Group Policy Update."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Clients and member servers refresh policy every 90 minutes plus a random offset of up to 30 minutes. An immediate refresh can be triggered with gpupdate locally, Invoke-GPUpdate remotely, or Group Policy Update on an OU in GPMC.",
+  "rationale": [
+   "Incorrect: Enforced changes precedence so that lower containers cannot override the GPO. It does not trigger a refresh. Use it for mandatory settings that must win conflicts.",
+   "Incorrect: Group Policy Results reports the policy that was already applied to one computer and user. It does not refresh anything. Use it to troubleshoot which GPOs won.",
+   "Incorrect: gpupdate refreshes policy only on the computer where the command runs, so the 60 servers are unaffected. Use it to test a change on the local machine.",
+   "Correct: GPMC can trigger a remote policy refresh for the computers in an OU, so all 60 servers are refreshed from one console without signing in to them."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing"
+ },
+ {
+  "id": "1.4.1-04",
+  "obj": "1.4.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank links a GPO named SecBaseline to the domain. The administrators of the Trading OU enabled Block Inheritance and link their own GPOs that change some baseline settings.\n\nThe SecBaseline settings must apply to all OUs, including Trading, and lower-level GPOs must not override them. What should you do?",
+  "choices": [
+   "Enable loopback processing in Merge mode in SecBaseline.",
+   "Set the SecBaseline link on the domain to Enforced.",
+   "Change the SecBaseline link to link order 1 on the domain.",
+   "Link SecBaseline to the Trading OU at the lowest link order number."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Enforced is a property of a GPO link and takes precedence over Block Inheritance, which is a property of a domain or OU. When several enforced links conflict, the one highest in the hierarchy wins.",
+  "rationale": [
+   "Incorrect: loopback controls how user settings are chosen based on the computer a user signs in to. It does not overcome Block Inheritance. Use it for kiosks or shared computers.",
+   "Correct: an enforced link applies even when a child OU blocks inheritance, and its settings cannot be overridden by GPOs linked lower in the hierarchy, which meets both requirements.",
+   "Incorrect: link order only ranks GPOs linked to the same container. Block Inheritance still removes the domain GPO from Trading. Use it to resolve conflicts between domain-level GPOs.",
+   "Incorrect: this covers only the existing Trading OU and not other child OUs that block inheritance later, and it must be repeated per OU. It suits a setting that is meant for one OU."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing"
+ },
+ {
+  "id": "1.4.1-05",
+  "obj": "1.4.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Tailspin Toys has public kiosk computers in an OU named Kiosks. Employees who sign in to a kiosk must receive only the user settings from GPOs that apply to the kiosk computer. The user settings from the employees' own OUs must not apply.\n\nWhich Group Policy configuration should you use?",
+  "choices": [
+   "Security filtering that applies a user GPO only to the kiosk computers.",
+   "Loopback processing in Replace mode in a GPO linked to Kiosks.",
+   "Loopback processing in Merge mode in a GPO linked to Kiosks.",
+   "Block Inheritance enabled on the Kiosks organizational unit."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Without loopback, user settings come from the user's location in Active Directory. Loopback makes user settings depend on the computer: Merge appends the computer's GPO list, Replace uses only that list.",
+  "rationale": [
+   "Incorrect: user settings apply to user objects, so filtering to computer accounts means the settings reach no user without loopback. Security filtering suits limiting a GPO to selected principals.",
+   "Correct: Replace mode does not gather the user's own GPO list. Only the user settings from GPOs in scope of the computer object apply, which is exactly what the kiosks require.",
+   "Incorrect: Merge mode applies the user's normal GPOs first and then the computer's GPOs, so settings from the employee OUs still apply. Use it when kiosk settings should only override conflicts.",
+   "Incorrect: Block Inheritance affects which GPOs reach objects inside the OU, here the computers. It does not stop GPOs linked to the OUs that contain the user accounts."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing"
+ },
+ {
+  "id": "1.4.1-06",
+  "obj": "1.4.1",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Relecloud must create a GPO named Branch-Lockdown, link it to the Branch OU so that lower OUs cannot override it, and prevent non-enforced domain GPOs from applying to an OU named Lab.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\nNew-GPO -Name \"Branch-Lockdown\" |\n    New-GPLink -Target \"OU=Branch,DC=relecloud,DC=com\" [[1]]\n\n[[2]] -Target \"OU=Lab,DC=relecloud,DC=com\" -IsBlocked Yes\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-Enforced Yes",
+     "-LinkEnabled Yes",
+     "-Order 1"
+    ],
+    "why": [
+     "Correct: an enforced link cannot be overridden by GPOs linked to lower OUs and is not stopped by Block Inheritance, which meets the requirement for the Branch hierarchy.",
+     "Incorrect: LinkEnabled controls whether the link is processed at all, which is already the default. It adds no precedence. Use it to re-enable or create a disabled link.",
+     "Incorrect: Order 1 gives the link the highest precedence only among links on the same OU, so GPOs on child OUs still override it. Use it to rank sibling GPO links."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Set-GPPermission",
+     "Set-GPInheritance",
+     "Set-GPLink"
+    ],
+    "why": [
+     "Incorrect: Set-GPPermission grants or changes permissions on a GPO, for example to adjust security filtering. It does not change how an OU inherits policy.",
+     "Correct: this cmdlet blocks or unblocks inheritance for a domain or OU and takes the Target and IsBlocked parameters shown in the command.",
+     "Incorrect: Set-GPLink changes properties of an existing GPO link, such as enabled, enforced and order. It has no IsBlocked parameter because blocking belongs to the container."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "New-GPLink sets link properties (LinkEnabled, Enforced, Order), while Set-GPInheritance sets the Block Inheritance property of a domain or OU.",
+  "ref": "https://learn.microsoft.com/powershell/module/grouppolicy/set-gpinheritance?view=windowsserver2025-ps"
+ },
+ {
+  "id": "1.4.1-07",
+  "obj": "1.4.1",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Adatum Corporation must move the settings of a GPO named App-Settings from a test forest to a production forest. There is no trust between the forests. The GPO contains UNC paths and security groups that are different in production.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `New-GPLink` to link App-Settings to the target OU in production.",
+   "Create a migration table from the backup and enter the production paths and groups.",
+   "Run `Import-GPO` with `-MigrationTable` and `-CreateIfNeeded` in the production domain.",
+   "Run `Copy-GPO` from the test domain to the production domain.",
+   "Run `Restore-GPO` for the backup in the production domain.",
+   "Run `Backup-GPO` for App-Settings in the test domain and copy the backup to production."
+  ],
+  "answer": [
+   5,
+   1,
+   2,
+   0
+  ],
+  "explanation": "For untrusted domains use backup plus import. A migration table maps security principals and UNC paths, and importing changes settings only, so security filtering and links are configured separately.",
+  "rationale": [
+   "Step 4: an import transfers settings only and does not create links, so linking is the last step, after the production GPO exists with the translated settings.",
+   "Step 2: the migration table is populated from the backed-up GPO and maps test UNC paths and security principals to production values. It is needed as input for the import.",
+   "Step 3: Import-GPO writes the backed-up settings into a production GPO, creating it if it does not exist, and translates the values by using the migration table.",
+   "Incorrect: a copy between domains needs a trust so that you can reach both domains in one operation. The stem states there is none. Use Copy-GPO between trusted domains or forests.",
+   "Incorrect: Restore-GPO recovers a GPO in the domain where it was backed up, keeping its identity. It is not for moving settings to another forest. Use it after accidental changes or deletion.",
+   "Step 1: without a trust the settings can only travel as a file-based backup, so the backup has to exist before anything else can be done with it."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-backup-restore"
+ },
+ {
+  "id": "1.4.1-08",
+  "obj": "1.4.1",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Northwind Traders has a GPO that contains only user settings and is linked to the domain. An administrator removed Authenticated Users from Security Filtering and added a group named HR-Users. The settings no longer apply to members of HR-Users.\n\nThe GPO must still apply only to HR-Users. What should you do? Each correct answer presents a complete solution.",
+  "choices": [
+   "On the domain link of the GPO, turn on the Enforced property.",
+   "In the GPO, enable loopback processing in Replace mode.",
+   "On the Delegation tab, grant Authenticated Users the Read permission.",
+   "On the Delegation tab, grant Domain Computers the Read permission.",
+   "On the Scope tab, add Authenticated Users back to Security Filtering."
+  ],
+  "answer": [
+   2,
+   3
+  ],
+  "explanation": "Applying a GPO needs Read and Apply Group Policy for the target, and user GPOs also need Read for the computer account. Grant Read only on the Delegation tab to keep the filtering scope unchanged.",
+  "rationale": [
+   "Incorrect: Enforced only changes precedence and Block Inheritance behavior. A GPO that the computer cannot read is still not processed. Use it for settings that lower OUs must not override.",
+   "Incorrect: loopback changes which GPOs supply user settings, based on the computer object. It does not grant the missing Read permission and would discard users' own policies. Use it for kiosks.",
+   "Correct: since MS16-072, user policy is retrieved in the computer's security context. Computer accounts are in Authenticated Users, so Read lets them fetch the GPO without granting Apply to everyone.",
+   "Correct: Domain Computers contains the computer accounts that retrieve user policy. Read without Apply Group Policy restores retrieval while HR-Users remains the only group that applies the settings.",
+   "Incorrect: Security Filtering grants both Read and Apply Group Policy, so every user would receive the settings. This suits a GPO that is meant for all users and computers."
+  ],
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions"
+ },
+ {
+  "id": "1.4.1-09",
+  "obj": "1.4.1",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Proseware, Inc. has the OU structure Domain > Servers > Web. GPO-A is linked to the domain and the link is enforced. GPO-B is linked to Servers. GPO-C is linked to Web. Block Inheritance is enabled on Web. All three GPOs configure the same computer setting with different values. No filtering is configured.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "A computer in the Web OU receives the value from GPO-A.",
+   "A computer in the Web OU processes the non-enforced link of GPO-B.",
+   "A computer directly in the Servers OU receives the value from GPO-B."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Enforced links beat Block Inheritance and beat lower-level GPOs. Block Inheritance removes only non-enforced links from higher containers.",
+  "rationale": [
+   "Yes: GPO-A is enforced, so it passes Block Inheritance and also takes precedence over GPO-C even though GPO-C is linked closer to the computer.",
+   "No: Block Inheritance on Web stops non-enforced links from the domain and parent OUs, so GPO-B is not in scope for computers in Web.",
+   "No: GPO-A is enforced at the domain, so GPO-B cannot override it. GPO-B would win here only if the GPO-A link were not enforced."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing"
+ },
+ {
+  "id": "1.4.2-01",
+  "obj": "1.4.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. wants to set a default value for an environment variable on member servers by using a GPO. Administrators must be able to change the value locally, and Group Policy must not lock the setting.\n\nWhat should you configure?",
+  "choices": [
+   "A security setting under Windows Settings in Computer Configuration.",
+   "A starter GPO that is based on the Administrative Templates.",
+   "A Group Policy preference item of the Environment type.",
+   "An Administrative Templates setting in Computer Configuration."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Policy settings enforce a configuration and block user changes. Preferences deploy a preferred value through client-side extensions and do not prevent changes; by default they are reapplied at refresh.",
+  "rationale": [
+   "Incorrect: security settings are enforced policy for items such as audit policy and user rights. They do not create a changeable environment variable. Use them for hardening.",
+   "Incorrect: a starter GPO is a template for creating new GPOs with Administrative Template settings. It applies nothing to computers by itself. Use it to standardize new GPOs.",
+   "Correct: preference items create a registry-backed configuration, here an environment variable, without locking it, so local administrators can still change the value.",
+   "Incorrect: policy settings are enforced and users cannot change them in the interface, which conflicts with the requirement. Use them when a configuration must remain unchanged."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+ },
+ {
+  "id": "1.4.2-02",
+  "obj": "1.4.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. deploys a shortcut to users by using a Group Policy preference item. Users must be able to delete the shortcut, and Group Policy must not create it again for them.\n\nWhich option should you select on the Common tab?",
+  "choices": [
+   "Run in logged-on user's security context",
+   "Stop processing items in this extension if an error occurs",
+   "Apply once and do not reapply",
+   "Remove this item when it is no longer applied"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "By default preference items are reapplied at every Group Policy refresh. Apply once and do not reapply lets users keep their own changes after the first application.",
+  "rationale": [
+   "Incorrect: this controls which account processes a user preference item, for access to user resources. It does not change how often the item is applied. Use it for resources SYSTEM cannot reach.",
+   "Incorrect: this only skips later items in the same extension and GPO after a failure. It has no effect on reapplication. Use it when items depend on one another.",
+   "Correct: the item is processed a single time for the user or computer. Later refreshes leave it alone, so a deleted shortcut stays deleted.",
+   "Incorrect: this removes the setting when the item falls out of scope and switches the action to Replace. It does not stop the shortcut from being recreated while in scope. Use it for cleanup."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+ },
+ {
+  "id": "1.4.2-03",
+  "obj": "1.4.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. uses one GPO that contains several mapped drive preference items for all users. The drive item for the finance share must apply only to members of a group named Finance.\n\nWhat should you configure?",
+  "choices": [
+   "A WMI filter on the GPO that returns true on computers in Finance.",
+   "A separate link of the GPO to the Finance group object in Active Directory.",
+   "Item-level targeting of the Security Group type on the finance drive item.",
+   "Security filtering on the GPO that grants Apply group policy to Finance."
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Item-level targeting adds per-item conditions on top of GPO scoping. Targeting items evaluate to true or false and can be combined with AND, OR and collections.",
+  "rationale": [
+   "Incorrect: a WMI filter affects the whole GPO and evaluates properties of the destination computer, not one drive item. Use it for conditions such as operating system version.",
+   "Incorrect: GPOs can be linked to sites, domains and OUs, not to groups. Linking to an OU is right when all objects that need the GPO are located in that OU.",
+   "Correct: targeting filters a single preference item inside a GPO, so only Finance members receive this drive while the other items in the same GPO still apply to everyone.",
+   "Incorrect: security filtering applies to the whole GPO and cannot be used per setting, so the other drive items would also be limited to Finance. Use it when an entire GPO targets one group."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+ },
+ {
+  "id": "1.4.2-04",
+  "obj": "1.4.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank maps a drive to members of a group named Projects by using a preference item with item-level targeting. When a user is removed from Projects, the mapped drive must also be removed from that user at policy processing.\n\nWhat should you configure on the drive item?",
+  "choices": [
+   "The Apply once and do not reapply option.",
+   "The Stop processing items on error option.",
+   "An Enforced link for the GPO that contains the item.",
+   "The Remove this item when it is no longer applied option."
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Removing a GPO or failing item-level targeting does not undo preference settings by default. The Remove option changes this and sets the action to Replace.",
+  "rationale": [
+   "Incorrect: this prevents reapplication after the first time and does nothing to remove the drive when targeting no longer matches. Use it to set an initial value that users may change.",
+   "Incorrect: this affects only what happens after an item fails to apply. Losing group membership is not an error. Use it when later items depend on an earlier one.",
+   "Incorrect: Enforced sets precedence for a GPO link. It does not make preference extensions clean up settings that are out of scope. Use it for settings lower OUs must not override.",
+   "Correct: preferences leave settings behind by default. This option removes a setting that was applied earlier once the item falls out of scope through targeting or GPO changes."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+ },
+ {
+  "id": "1.4.2-05",
+  "obj": "1.4.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Tailspin Toys copies a configuration file to user profiles by using a Files preference item in User Configuration. The source share grants access to domain users only. The item fails with access denied because it is processed by the SYSTEM account.\n\nWhat should you do?",
+  "choices": [
+   "Select Run in logged-on user's security context on the item.",
+   "Move the Files item to Computer Configuration in the same GPO.",
+   "Select Apply once and do not reapply on the item.",
+   "Enable loopback processing in Merge mode in the same GPO."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Drive Maps and Printers preferences use the user context automatically. Other user preference items run as SYSTEM unless Run in logged-on user's security context is selected.",
+  "rationale": [
+   "Correct: user preference items are processed as SYSTEM by default. This option processes the item with the permissions and environment of the user, who has access to the share.",
+   "Incorrect: computer preference items run in the computer's context, so the user permissions on the share still do not apply and the profile is not the target. Use it for machine-wide files.",
+   "Incorrect: this changes how often the item runs, not the account that runs it, so the same access denied error occurs on the first attempt. Use it to let users change the file later.",
+   "Incorrect: loopback changes which user settings apply based on the computer. It does not change the security context of a preference item. Use it for shared or special-purpose computers."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+ },
+ {
+  "id": "1.4.2-06",
+  "obj": "1.4.2",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Relecloud uses item-level targeting in Group Policy preferences.\n\nWhich targeting item should you use for each requirement? To answer, drag the appropriate items to the correct requirements. Each item may be used once, more than once, or not at all.",
+  "choices": [
+   "Site",
+   "IP Address Match",
+   "Operating System",
+   "RAM",
+   "Organizational Unit"
+  ],
+  "targets": [
+   "Apply a printer only on computers in one subnet that shares an AD site with other subnets",
+   "Apply a registry value only on computers that run a specific Windows Server edition",
+   "Apply a scheduled task only on computers that have at least 32 GB of memory"
+  ],
+  "answer": [
+   1,
+   2,
+   3
+  ],
+  "rationale": [
+   "The subnet is only part of a site, so only an IP range can isolate it. Site would also match the other subnets in the same site.",
+   "The condition concerns the edition of the operating system, which the Operating System targeting item evaluates directly.",
+   "The requirement is a minimum amount of physical memory, which is exactly what the RAM targeting item compares."
+  ],
+  "notes": [
+   "Evaluates the Active Directory site of the processing computer. Use it for location-specific settings that follow your AD DS site design.",
+   "Evaluates whether an IP address of the computer is in a given range. Use it for a network segment that does not correspond to its own AD site.",
+   "Evaluates the product name, release, edition or computer role. Use it to separate, for example, servers from client computers.",
+   "Evaluates whether total physical memory is at least a given amount. Use it when a setting depends on hardware capacity.",
+   "Evaluates whether the user or computer is a member of a given OU. Use it when directory placement decides who gets the setting."
+  ],
+  "explanation": "Targeting items each test one property and return true or false. Choose the item whose property matches the requirement as narrowly as needed.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+ },
+ {
+  "id": "1.4.2-07",
+  "obj": "1.4.2",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "An audit at Northwind Traders finds that an old GPO in the domain sets a local administrator password by using a Local Users and Groups preference item. The domain controllers have all current updates.\n\nWhich two actions should you perform to remediate the exposure? Each correct answer presents part of the solution.",
+  "choices": [
+   "Change the password of each local account that the item configured.",
+   "Reinstall the MS14-025 security update on every domain controller.",
+   "Select Apply once and do not reapply on the preference item.",
+   "Configure item-level targeting so that the item applies to no computers.",
+   "Remove the preference items that contain password data from the GPO."
+  ],
+  "answer": [
+   0,
+   4
+  ],
+  "explanation": "Passwords in Group Policy preferences can be decrypted with a publicly available key. Remove the items from GPOs, rotate the passwords, and manage local administrator passwords with Windows LAPS.",
+  "rationale": [
+   "Correct: the stored password might already have been read, and removing the data does not invalidate it. Only a new password, ideally managed by Windows LAPS, ends the exposure.",
+   "Incorrect: the stem states the servers are current, and the update removes the ability to configure passwords without deleting existing preference data. It is right for unpatched management computers.",
+   "Incorrect: this only controls reapplication on clients. The password remains stored in SYSVOL and readable. Use it when users may change a preference after first application.",
+   "Incorrect: targeting stops the item from being processed but the file with the encrypted password stays in SYSVOL. Targeting is useful to narrow where a safe item applies.",
+   "Correct: the MS14-025 update stops new passwords from being configured but leaves existing data in SYSVOL, where domain users can read and decrypt it. The items have to be removed."
+  ],
+  "ref": "https://learn.microsoft.com/defender-for-identity/security-posture-assessments/group-policy"
+ },
+ {
+  "id": "1.4.2-08",
+  "obj": "1.4.2",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Proseware, Inc. has a GPO with three items in the Files preference extension. The second and third items must be processed only if the first item succeeds. Items in other preference extensions must still be processed.\n\nWhat should you do?",
+  "choices": [
+   "Place the item first and select Stop processing items in this extension if it fails.",
+   "Place the item first and select Apply once and do not reapply on all three.",
+   "Place the item last and select Stop processing items in this extension if it fails.",
+   "Place each item in its own GPO and set the link order so the first GPO wins."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Within one GPO, a preference extension processes its items sequentially. By default a failure does not stop later items; the Stop processing option changes that for the same extension and GPO only.",
+  "rationale": [
+   "Correct: items are processed from top to bottom, and this option on the first item skips the later items of the same extension in this GPO when it fails, while other extensions continue.",
+   "Incorrect: this limits how often items run. A failure of the first item does not stop the second and third. Use it when users may change the result after first application.",
+   "Incorrect: items are processed from the top of the list, so the dependent items would already have run before the first item is attempted. The option skips only items listed after it.",
+   "Incorrect: link order sets precedence between GPOs, but a failed item in one GPO does not prevent processing in another. Separate GPOs suit different scoping needs."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+ },
+ {
+  "id": "1.4.2-09",
+  "obj": "1.4.2",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Adatum Corporation links a GPO to the Staff OU. The GPO contains a Drive Maps preference item that uses the default common options and the Update action, plus a Registry preference item that has Apply once and do not reapply selected. Both are user settings that have already applied to User1.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "A change that User1 makes to a setting of the drive item persists only until the next policy refresh.",
+   "A change that User1 makes to the registry value persists after later policy refreshes.",
+   "Removing the GPO link from the Staff OU removes the mapped drive from User1."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Preferences are reapplied by default, can be made one-time with Apply once, and stay behind after the GPO no longer applies unless the Remove option is used.",
+  "rationale": [
+   "Yes: with default options a preference item is reapplied at every Group Policy refresh, so the value that the administrator defined replaces the change that User1 made.",
+   "Yes: Apply once and do not reapply means the registry item is processed a single time, so later refreshes leave the value that User1 set.",
+   "No: preferences are not removed when a GPO goes out of scope unless Remove this item when it is no longer applied is selected, and the default options do not include it."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+ }
+]

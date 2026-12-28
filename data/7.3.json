@@ -1,0 +1,446 @@
+[
+ {
+  "id": "7.3.1-01",
+  "obj": "7.3.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. enabled the Active Directory Recycle Bin last year. An administrator deleted a user account yesterday. You need to recover the account with its group memberships, without restarting a domain controller.\n\nWhat should you use?",
+  "explanation": "The AD Recycle Bin preserves linked and nonlinked attributes of deleted objects, so an online restore returns the object as it was.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin",
+  "choices": [
+   "An authoritative restore of the object by using Ntdsutil in DSRM",
+   "The Deleted Objects container in Active Directory Administrative Center",
+   "A new account that has the same name as the deleted user account",
+   "A nonauthoritative system state restore of one domain controller"
+  ],
+  "rationale": [
+   "Incorrect: this works from a backup but requires the domain controller to start in Directory Services Restore Mode. It is the method when the Recycle Bin was not enabled before the deletion.",
+   "Correct: with the Recycle Bin enabled, a deleted object keeps its attributes and memberships, and you can restore it from Deleted Objects in Active Directory Administrative Center while the DC stays online.",
+   "Incorrect: a new account gets a new SID, so permissions and group memberships of the old account do not return. Create an account only when the old identity is not needed.",
+   "Incorrect: after a nonauthoritative restore, replication applies the newer deletion again. It is used to rebuild a damaged DC, not to bring back a deleted object."
+  ],
+  "answer": [
+   1
+  ]
+ },
+ {
+  "id": "7.3.1-02",
+  "obj": "7.3.1",
+  "difficulty": "medium",
+  "type": "order",
+  "stem": "Fabrikam, Inc. has a forest at the Windows Server 2016 functional level with the Active Directory Recycle Bin disabled. You must make sure that an OU and the users in it can be restored from the Recycle Bin if they are deleted, and then test this with a pilot OU.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "explanation": "Enable the Recycle Bin before you need it, and restore deleted trees from the parent downward. Enabling the feature cannot be reversed.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/get-started/adac/advanced-ad-ds-management-using-active-directory-administrative-center--level-200-",
+  "choices": [
+   "Raise the forest functional level to Windows Server 2025.",
+   "Restore the pilot OU first, and then restore the user accounts.",
+   "Restart a domain controller in Directory Services Restore Mode.",
+   "Delete the pilot OU together with the user accounts in it.",
+   "Enable the Active Directory Recycle Bin for the forest.",
+   "Restore the user accounts first, and then restore the pilot OU."
+  ],
+  "rationale": [
+   "Incorrect: the Recycle Bin requires a forest functional level of Windows Server 2008 R2 or higher, which the forest already meets.",
+   "Step 3: a child object needs its parent container to exist, so the OU is restored before the users that belonged to it.",
+   "Incorrect: Recycle Bin restores are online operations. DSRM is needed for restores of the database from backup.",
+   "Step 2: the test deletion happens after the feature is active, so the objects keep all their attributes in the Deleted Objects container.",
+   "Step 1: only objects deleted after the feature is enabled can be recovered with it, so it has to be turned on before the pilot deletion.",
+   "Incorrect: the users cannot be returned to their original location while the parent OU is still deleted. Restore the hierarchy from the top down."
+  ],
+  "answer": [
+   4,
+   3,
+   1
+  ]
+ },
+ {
+  "id": "7.3.1-03",
+  "obj": "7.3.1",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Woodgrove Bank has the Active Directory Recycle Bin enabled. The user account of User1 was deleted last week, and its original OU no longer exists. You must restore the account into an OU named Recovered.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\nGet-ADObject -Filter 'samAccountName -eq \"User1\"' [[1]] | [[2]] -TargetPath \"OU=Recovered,DC=woodgrovebank,DC=com\"\n```",
+  "explanation": "Deleted objects are hidden from normal queries. Restore-ADObject can restore to the original parent or to a different one with -TargetPath.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-SearchScope Base",
+     "-ShowMemberTimeToLive",
+     "-IncludeDeletedObjects"
+    ],
+    "why": [
+     "Incorrect: this limits the query to the single object at the search base and still ignores deleted objects. Use it to read one specific live object.",
+     "Incorrect: this displays the remaining lifetime of time-bound group memberships. It does not include deleted objects in the results.",
+     "Correct: without this switch the query returns only live objects, so the deleted account is not found and nothing is passed to the restore cmdlet."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Move-ADObject",
+     "Restore-ADObject",
+     "Set-ADObject"
+    ],
+    "why": [
+     "Incorrect: this moves a live object between containers and cannot take an object out of the deleted state by itself. Use it after a restore if the location must change again.",
+     "Correct: this cmdlet restores a deleted object, and -TargetPath places it in another container when the original parent is gone.",
+     "Incorrect: this changes attribute values on an object and has no -TargetPath parameter. Use it to edit properties such as a description."
+    ]
+   }
+  ],
+  "answer": [
+   2,
+   1
+  ]
+ },
+ {
+  "id": "7.3.2-01",
+  "obj": "7.3.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "The only administrator who knew the Directory Services Restore Mode password of DC1 has left Litware, Inc. DC1 is running normally. You need to set a new DSRM password.\n\nWhat should you use?",
+  "explanation": "Each domain controller has its own DSRM administrator password in its local account database. Ntdsutil resets it while AD DS is running.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/reset-directory-services-restore-mode-admin-pwd",
+  "choices": [
+   "The netdom resetpwd command with the server parameter",
+   "The set dsrm password command in Ntdsutil",
+   "The Reset Password action in Active Directory Users and Computers",
+   "The Set-ADAccountPassword cmdlet for the domain Administrator"
+  ],
+  "rationale": [
+   "Incorrect: netdom resetpwd resets the computer account password used by the secure channel. Use it for trust or replication authentication failures of the machine account.",
+   "Correct: Ntdsutil can reset the DSRM administrator password on a running domain controller, either locally or for a named remote server.",
+   "Incorrect: this changes passwords of accounts stored in AD DS. The DSRM administrator is kept in the local SAM of the DC and is not listed there.",
+   "Incorrect: this changes a domain account. The DSRM password is separate, so the domain Administrator password has no effect on restore mode sign-in."
+  ],
+  "answer": [
+   1
+  ]
+ },
+ {
+  "id": "7.3.2-02",
+  "obj": "7.3.2",
+  "difficulty": "medium",
+  "type": "order",
+  "stem": "DC1 at Tailspin Toys has a corrupted AD DS database. A system state backup is available on a backup volume, and other domain controllers are healthy. You must recover DC1 without overwriting newer changes held by the other domain controllers.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "explanation": "A nonauthoritative restore in DSRM recovers one domain controller and lets replication supply everything that changed after the backup.",
+  "ref": "https://learn.microsoft.com/azure/backup/backup-azure-restore-system-state",
+  "choices": [
+   "Run `wbadmin start systemstaterecovery` with the `-authsysvol` switch.",
+   "Sign in with the DSRM account and run `wbadmin get versions`.",
+   "Run `ntdsutil` and mark the domain partition for authoritative restore.",
+   "Run `wbadmin start systemstaterecovery` for the chosen version.",
+   "Run `bcdedit /deletevalue safeboot` and restart DC1.",
+   "Run `bcdedit /set safeboot dsrepair` and restart DC1."
+  ],
+  "rationale": [
+   "Incorrect: that switch makes the restored SYSVOL authoritative and would overwrite newer SYSVOL content on the other domain controllers.",
+   "Step 2: you need the version identifier of the backup before you can start the restore.",
+   "Incorrect: an authoritative restore raises version numbers so that old data from the backup replicates to other DCs, which the requirement forbids.",
+   "Step 3: the system state restore brings back the database. Without authoritative options, replication later updates DC1 with newer data.",
+   "Step 4: removing the boot flag returns DC1 to normal mode, after which inbound replication brings it up to date.",
+   "Step 1: this boots DC1 into Directory Services Restore Mode, where AD DS is not running and the database can be replaced."
+  ],
+  "answer": [
+   5,
+   1,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "7.3.2-03",
+  "obj": "7.3.2",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "An OU that contains 200 users was deleted at Relecloud. The Active Directory Recycle Bin is not enabled. A system state backup of DC1 predates the deletion. You must recover the OU so that the deletion does not remove it again through replication.\n\nWhat should you do after you restore the system state in Directory Services Restore Mode and before you restart DC1 normally?",
+  "explanation": "A restored object is older than the deletion, so it must be marked authoritative. Restrict the authoritative restore to the lowest container that holds the lost objects.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/retore-deleted-accounts-and-groups-in-ad",
+  "choices": [
+   "Run the Ntdsutil authoritative restore command for the OU subtree",
+   "Run the Ntdsutil files integrity command against the database",
+   "Run the Ntdsutil compact command to write a new database file",
+   "Run the repadmin syncall command to push changes from DC1 to partners"
+  ],
+  "rationale": [
+   "Correct: restore subtree in Ntdsutil increases the version numbers of the objects under the OU, so the restored copies win and replicate to the other domain controllers.",
+   "Incorrect: an integrity check validates the database file at a low level. It does not change which copy of an object wins. Use it when corruption is suspected.",
+   "Incorrect: compacting is offline defragmentation that reclaims disk space. It has no effect on object versions or on the deleted OU.",
+   "Incorrect: replication cannot run while DC1 is in DSRM, and without higher version numbers the newer deletion would still win. It is useful after DC1 is back in normal mode."
+  ],
+  "answer": [
+   0
+  ]
+ },
+ {
+  "id": "7.3.3-01",
+  "obj": "7.3.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "One of three domain controllers at Adatum Corporation has stale Group Policy files in SYSVOL. SYSVOL uses DFS Replication, and the other two domain controllers are correct.\n\nWhat should you perform on the affected domain controller?",
+  "explanation": "SYSVOL recovery with DFSR mirrors the old D2 and D4 options: nonauthoritative pulls from partners, authoritative pushes one copy to everyone.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/group-policy/force-authoritative-non-authoritative-synchronization",
+  "choices": [
+   "An authoritative restore of the Policies container by using Ntdsutil",
+   "A nonauthoritative synchronization of the DFSR SYSVOL subscription",
+   "A forced seizure of the PDC emulator role to that domain controller",
+   "An authoritative synchronization of the DFSR SYSVOL subscription"
+  ],
+  "rationale": [
+   "Incorrect: Ntdsutil restores objects in the AD database, such as the Group Policy container, not the files in SYSVOL that are replicated by DFSR.",
+   "Correct: a nonauthoritative synchronization makes the affected DC discard its state and pull SYSVOL content again from a healthy partner, leaving the good copies in place.",
+   "Incorrect: operations master roles do not control the content of SYSVOL. Seize a role only when the current holder is permanently unavailable.",
+   "Incorrect: this declares the local copy to be the master for all other DCs, so the stale files would spread. Use it when every copy of SYSVOL is inconsistent and one must win."
+  ],
+  "answer": [
+   1
+  ]
+ },
+ {
+  "id": "7.3.3-02",
+  "obj": "7.3.3",
+  "difficulty": "medium",
+  "type": "order",
+  "stem": "DC2 at Northwind Traders must receive a fresh copy of SYSVOL from its partners. SYSVOL uses DFS Replication.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "explanation": "Nonauthoritative SYSVOL synchronization is disable, confirm, enable, and confirm again on the single affected domain controller.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/group-policy/force-authoritative-non-authoritative-synchronization",
+  "choices": [
+   "Set msDFSR-Enabled to FALSE on the SYSVOL Subscription object of DC2.",
+   "Set msDFSR-options to 1 on the SYSVOL Subscription object of DC2.",
+   "Replicate AD DS, run `dfsrdiag pollad`, and verify events 4614 and 4604.",
+   "Run `ntfrsutl forcerepl` against a healthy domain controller.",
+   "Replicate AD DS and run `dfsrdiag pollad` on DC2 to log event 4114.",
+   "Set msDFSR-Enabled to TRUE on the SYSVOL Subscription object of DC2."
+  ],
+  "rationale": [
+   "Step 1: disabling the membership for the SYSVOL replicated folder begins the reinitialization of DC2.",
+   "Incorrect: this marks the DC as the authoritative source, which would replace the content on the partners with the copy of DC2.",
+   "Step 4: these events show that DC2 waited for and then completed the initial synchronization of SYSVOL.",
+   "Incorrect: this belongs to the legacy File Replication Service. A domain that replicates SYSVOL with DFSR does not use it.",
+   "Step 2: the DFSR service must read the disabled setting, and event 4114 confirms that SYSVOL is no longer replicated.",
+   "Step 3: enabling the membership again tells DFSR to perform an initial synchronization from a partner."
+  ],
+  "answer": [
+   0,
+   4,
+   5,
+   2
+  ]
+ },
+ {
+  "id": "7.3.3-03",
+  "obj": "7.3.3",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "All domain controllers at Proseware, Inc. hold different versions of the SYSVOL content. SYSVOL uses DFS Replication. You have identified the PDC emulator as the server that has the correct files and must make its copy the source for all others.\n\nWhat should you configure on the SYSVOL Subscription object of the PDC emulator?",
+  "explanation": "In a DFSR authoritative synchronization the DFSR service is stopped on all domain controllers, one DC is marked authoritative and initialized first, and the others follow.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/group-policy/force-authoritative-non-authoritative-synchronization",
+  "choices": [
+   "Set msDFSR-Enabled to TRUE and msDFSR-ReadOnly to TRUE",
+   "Set msDFSR-Enabled to FALSE and leave msDFSR-options unchanged",
+   "Set msDFSR-Enabled to FALSE and msDFSR-options to 1",
+   "Set msDFSR-Enabled to TRUE and BurFlags to D4 in the registry"
+  ],
+  "rationale": [
+   "Incorrect: a read-only membership prevents local changes on a replica, as on an RODC, and does not make its content authoritative.",
+   "Incorrect: this is what you set on the other domain controllers, or for a nonauthoritative synchronization. Without the options flag no DC is declared the source.",
+   "Correct: for an authoritative synchronization the chosen DC is disabled and flagged with msDFSR-options 1, then enabled first; other DCs are disabled and resynchronize from it.",
+   "Incorrect: the BurFlags D4 value belongs to authoritative restores of the legacy File Replication Service, which DFSR does not read."
+  ],
+  "answer": [
+   2
+  ]
+ },
+ {
+  "id": "7.3.4-01",
+  "obj": "7.3.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "You need a forest-wide summary at Alpine Ski House that shows which domain controllers have replication failures and how long ago replication last succeeded.\n\nWhich command should you run?",
+  "explanation": "Repadmin has separate operations for reporting (replsummary, showrepl) and for acting (syncall, kcc). Start troubleshooting with reporting.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/active-directory-replication-event-id-2042",
+  "choices": [
+   "repadmin /syncall",
+   "repadmin /queue",
+   "repadmin /kcc",
+   "repadmin /replsummary"
+  ],
+  "rationale": [
+   "Incorrect: syncall triggers replication with partners; it starts work instead of summarizing health. Use it to force convergence after a change.",
+   "Incorrect: queue lists the inbound replication requests that one domain controller still has to process. Use it when a DC appears to be backed up.",
+   "Incorrect: kcc makes the Knowledge Consistency Checker recalculate the inbound topology of a DC. Use it when connection objects are missing or outdated.",
+   "Correct: replsummary reports the largest replication delta and the failure counts for each source and destination domain controller, which gives a quick forest-wide view."
+  ],
+  "answer": [
+   3
+  ]
+ },
+ {
+  "id": "7.3.4-02",
+  "obj": "7.3.4",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "DC3 at Wide World Importers was offline for longer than the tombstone lifetime. After it restarts, replication partners log events that show that it has not replicated in too long. DC3 holds no unique data, and two other domain controllers are healthy.\n\nWhat should you do to return the domain to a consistent state?",
+  "explanation": "Replication is stopped after the tombstone lifetime to protect the forest from deleted objects coming back. Rebuilding the outdated domain controller is the clean fix.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/active-directory-replication-event-id-2042",
+  "choices": [
+   "Raise the tombstone lifetime above the number of days that DC3 was offline",
+   "Set the partners to allow replication with divergent and corrupt partners",
+   "Restore DC3 from the system state backup made before it went offline",
+   "Demote or remove DC3, clean up its metadata, and promote it again"
+  ],
+  "rationale": [
+   "Incorrect: changing the value later does not restore tombstones that other domain controllers already removed. Set a suitable lifetime before outages happen.",
+   "Incorrect: this override lets outdated data flow again and can reintroduce deleted objects. It is used only briefly after lingering objects have been removed.",
+   "Incorrect: that backup is at least as old as the outage and older than the tombstone lifetime, so it has the same lingering object risk.",
+   "Correct: a DC that missed the tombstone lifetime can hold lingering objects. Removing it and promoting it again gives it a current copy, and no unique data is lost."
+  ],
+  "answer": [
+   3
+  ]
+ },
+ {
+  "id": "7.3.5-01",
+  "obj": "7.3.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Clients at Contoso, Ltd. cannot locate a domain controller named DC1. DC1 has the correct DNS client settings, but its service location records are missing from the DNS zone.\n\nWhat should you do on DC1?",
+  "explanation": "Domain controller discovery depends on SRV records that Netlogon registers. A records come from ipconfig /registerdns; locator records come from Netlogon.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/windows-security/troubleshoot-domain-controller-location-issues",
+  "choices": [
+   "Restart the DNS Client service",
+   "Run the ipconfig /flushdns command",
+   "Restart the Netlogon service",
+   "Run the gpupdate /force command"
+  ],
+  "rationale": [
+   "Incorrect: the DNS Client service caches lookups. The domain controller locator records are registered by Netlogon, not by this service.",
+   "Incorrect: this empties the local DNS resolver cache of the computer. It does not register anything in the zone. Use it when a client holds an outdated answer.",
+   "Correct: the Netlogon service registers the SRV records of a domain controller, so restarting it writes the missing records again when DNS accepts dynamic updates.",
+   "Incorrect: this reapplies Group Policy and has no role in registering DNS locator records. Use it after you change a policy setting."
+  ],
+  "answer": [
+   2
+  ]
+ },
+ {
+  "id": "7.3.5-02",
+  "obj": "7.3.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "The domain controller that holds the RID master role at Fabrikam, Inc. failed and its hardware will not be repaired. New user accounts must continue to be created in the future.\n\nWhat should you do?",
+  "explanation": "Transfer a role when the holder is available; seize it only when the holder cannot be brought back. RID pools on other DCs eventually run out without a RID master.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/transfer-or-seize-operation-master-roles-in-ad-ds",
+  "choices": [
+   "Wait for Active Directory replication to elect a new RID master",
+   "Promote a replacement server that has the same computer name",
+   "Transfer the RID master role by using the Operations Masters dialog",
+   "Seize the RID master role on a healthy domain controller"
+  ],
+  "rationale": [
+   "Incorrect: operations master roles do not move automatically. Replication copies the current assignment, which still names the failed server.",
+   "Incorrect: a new server with the old name does not inherit the role. Clean up the old metadata and assign the role explicitly.",
+   "Incorrect: a normal transfer needs the current role holder to be online so that it can hand over. It is the right method for planned maintenance.",
+   "Correct: when the role holder is permanently gone, another DC seizes the role. The failed server must not return to the network afterwards."
+  ],
+  "answer": [
+   3
+  ]
+ },
+ {
+  "id": "7.3.6-01",
+  "obj": "7.3.6",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Users of a web application at Tailspin Toys receive authentication errors. The domain controller logs indicate that the service principal name of the application is registered on two accounts.\n\nWhich command should you run first to find duplicate service principal names?",
+  "explanation": "A service principal name must be unique so that the KDC knows which key to encrypt the service ticket with. Find duplicates, remove the wrong one, then add it where it belongs.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/windows-security/kerberos-error-kdc-err-s-principal-unknown-or-not-unique",
+  "choices": [
+   "setspn -L",
+   "setspn -X",
+   "setspn -D",
+   "klist purge"
+  ],
+  "rationale": [
+   "Incorrect: -L lists the service principal names of one account that you specify. It helps after you know which account to inspect, not to discover duplicates.",
+   "Correct: the -X option searches for duplicate service principal names, which identifies the accounts that conflict before you change anything.",
+   "Incorrect: -D deletes a service principal name from an account. Run it after you have found which account holds the wrong registration.",
+   "Incorrect: klist purge discards cached Kerberos tickets in a logon session. It does not query the directory for duplicate registrations."
+  ],
+  "answer": [
+   1
+  ]
+ },
+ {
+  "id": "7.3.6-02",
+  "obj": "7.3.6",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Member servers in one rack at Woodgrove Bank fail Kerberos authentication with KRB_AP_ERR_SKEW. The servers synchronize their clocks from a manually configured source that has drifted, while the rest of the domain is correct.\n\nWhat should you do on the affected servers?",
+  "explanation": "Kerberos uses timestamps to prevent replay, so large clock differences make authentication fail. Domain members should take time from the domain hierarchy, with the forest root PDC emulator synchronized to a reliable source.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/windows-security/kerberos-authentication-troubleshooting-guidance",
+  "choices": [
+   "Register the service principal names of the servers again",
+   "Reset the computer account password of each affected server",
+   "Enable AES encryption types on the servers and their accounts",
+   "Configure them to synchronize time from the domain hierarchy"
+  ],
+  "rationale": [
+   "Incorrect: SPN problems cause unknown or duplicate principal errors, not a time skew error. Use this when the KDC cannot identify the service.",
+   "Incorrect: this repairs a broken secure channel caused by mismatched machine passwords. It does not correct a clock difference.",
+   "Incorrect: encryption type mismatches produce an unsupported type error. The message here is about time, so ciphers are not the cause.",
+   "Correct: the error indicates that clocks differ too much between the parties. Domain members that follow the domain hierarchy stay aligned with the domain controllers."
+  ],
+  "answer": [
+   3
+  ]
+ },
+ {
+  "id": "7.3.7-01",
+  "obj": "7.3.7",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Users cannot sign in to Server1 at Litware, Inc. with domain accounts and receive a trust relationship error. You can sign in with a local administrator account, and Server1 can reach a domain controller. You must repair the trust without removing Server1 from the domain.\n\nWhat should you run on Server1?",
+  "explanation": "The secure channel depends on a computer account password known to both the member and the domain. A repair sets a new one on both sides.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/join-computer-to-domain",
+  "choices": [
+   "Test-ComputerSecureChannel -Repair -Credential (Get-Credential)",
+   "Test-ComputerSecureChannel without any additional parameters",
+   "Reset-ADAccountPassword for the computer object on a DC",
+   "Add-Computer -DomainName litware.com -Force -Restart"
+  ],
+  "rationale": [
+   "Correct: the cmdlet with -Repair resets the secure channel between Server1 and the domain by using the supplied domain credentials, and the domain membership is kept.",
+   "Incorrect: without -Repair the cmdlet only reports True or False. Use it to confirm the fault or to verify the result.",
+   "Incorrect: resetting the password only in the directory leaves Server1 with a different secret, so the mismatch remains. Both sides must be updated together.",
+   "Incorrect: this joins a computer to a domain and is not the repair of an existing membership. Use it for a machine that is not yet a member."
+  ],
+  "answer": [
+   0
+  ]
+ },
+ {
+  "id": "7.3.7-02",
+  "obj": "7.3.7",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "A virtual member server at Relecloud was reverted to an old snapshot, and domain sign-ins now fail with a trust relationship error.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "explanation": "Snapshots and restores roll back the local machine password. Diagnose with nltest or Test-ComputerSecureChannel, then reset the password on both sides.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/windows-security/broken-trust-relationship-domain-joined-device-its-domain-secure-channel-issues",
+  "choices": [
+   "A difference between the computer account password on the server and in AD DS can cause this error.",
+   "Running nltest /sc_query for the domain on the server can be used to check the state of the secure channel.",
+   "Restarting the Netlogon service on the server is enough to replace the mismatched password."
+  ],
+  "rationale": [
+   "Yes: an older snapshot holds an earlier machine password than the one now stored in the directory, so the secure channel cannot be established.",
+   "Yes: nltest reports the status of the secure channel to the domain and returns an error such as access denied when the trust is broken.",
+   "No: restarting the service tries the same stored secret again. Use Test-ComputerSecureChannel -Repair, Reset-ComputerMachinePassword or netdom resetpwd."
+  ],
+  "answer": [
+   0,
+   1
+  ]
+ }
+]

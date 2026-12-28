@@ -1,0 +1,706 @@
+[
+ {
+  "id": "4.2.1-01",
+  "obj": "4.2.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has an Active Directory domain. A technician installs the DHCP Server role on a member server named Server1 and creates an active IPv4 scope. Clients on the same subnet receive no leases from Server1.\n\nWhat should you do first?",
+  "choices": [
+   "Authorize Server1 in Active Directory Domain Services",
+   "Add a DHCP relay agent to the client subnet",
+   "Create a superscope that contains the new scope",
+   "Enable dynamic DNS updates for the new scope"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "In an AD DS environment the DHCP server service checks whether it is authorized and stays idle if it is not. Authorization is a separate step from installing the role and activating a scope.",
+  "rationale": [
+   "Correct: a DHCP server that is a domain member does not issue leases until it is authorized, which you can do with Add-DhcpServerInDC or the DHCP console.",
+   "Incorrect: a relay agent forwards client broadcasts to a server on another subnet. The clients and Server1 share a subnet here, so no forwarding is needed. Use a relay when the server is behind a router.",
+   "Incorrect: a superscope groups several scopes so that one physical network can use more than one logical subnet. Nothing in the scenario calls for a second subnet, and grouping does not let an unauthorized server lease.",
+   "Incorrect: dynamic DNS updates control how the server registers A and PTR records for leased clients. They have no effect on whether leases are offered. Configure them after leasing works."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/module/dhcpserver/add-dhcpserverindc?view=windowsserver2025-ps"
+ },
+ {
+  "id": "4.2.1-02",
+  "obj": "4.2.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. wants to add the DHCP Server role to Server1, which runs Windows Server 2025 without the DHCP management console. The console and the PowerShell module must be available after the installation.\n\nWhich command should you run?",
+  "choices": [
+   "Install-WindowsFeature DHCP -IncludeAllSubFeature",
+   "Install-WindowsFeature RSAT-DHCP -IncludeAllSubFeature",
+   "Add-DhcpServerInDC -DnsName Server1.litware.com",
+   "Install-WindowsFeature DHCP -IncludeManagementTools"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Management tools are not installed by default with Install-WindowsFeature, so the switch is needed to get the console and module together with the role.",
+  "rationale": [
+   "Incorrect: -IncludeAllSubFeature adds subordinate role services of the named feature, not the management tools. The requirement for the console and module rules it out. It is useful for features that have several role services.",
+   "Incorrect: RSAT-DHCP installs only the administration tools. The server would not get the DHCP Server role itself. It suits an admin workstation or jump server that manages DHCP remotely.",
+   "Incorrect: this cmdlet authorizes an existing DHCP server in Active Directory. It installs nothing. Run it after the role is in place on a domain-joined server.",
+   "Correct: the cmdlet installs the role and, with -IncludeManagementTools, also the DHCP console and DHCP Server PowerShell module."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/quickstart-install-configure-dhcp-server"
+ },
+ {
+  "id": "4.2.1-03",
+  "obj": "4.2.1",
+  "difficulty": "medium",
+  "type": "order",
+  "stem": "Fabrikam, Inc. needs to deploy the first DHCP server in its Active Directory domain on a member server named Server1, which already has a static IP address. You must install the role, create the DHCP security groups, make the service use the groups, and allow the server to lease addresses in the domain. The server must be authorized only after the delegation groups are in use.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run Add-DhcpServerInDC with the FQDN and IP address of Server1.",
+   "Run Install-WindowsFeature DHCP -IncludeManagementTools.",
+   "Run Add-DhcpServerv4Failover with a partner server.",
+   "Run netsh dhcp add securitygroups.",
+   "Install the Remote Access role with the Routing role service.",
+   "Run Restart-Service dhcpserver."
+  ],
+  "answer": [
+   1,
+   3,
+   5,
+   0
+  ],
+  "explanation": "The documented post-installation flow is install, create the security groups, restart the service, and authorize the server in AD DS.",
+  "rationale": [
+   "Step 4: authorization in Active Directory lets the domain member start leasing.",
+   "Step 1: the role and tools must exist before any DHCP configuration can run.",
+   "Incorrect: failover needs a second authorized DHCP server and existing scopes, and this task deploys a single server. Use it when you want high availability later.",
+   "Step 2: this creates the DHCP Administrators and DHCP Users local groups after the role is present.",
+   "Incorrect: that role provides the DHCP Relay Agent in RRAS and is not needed to run a DHCP server. Install it on a router that forwards client broadcasts.",
+   "Step 3: the restart makes the service pick up the newly created security groups."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/quickstart-install-configure-dhcp-server"
+ },
+ {
+  "id": "4.2.1-04",
+  "obj": "4.2.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank runs a DHCP server on a virtual machine hosted on Hyper-V. The server must lease addresses to physical client computers on the same VLAN as the Hyper-V host's physical network adapter.\n\nHow should you connect the virtual machine?",
+  "choices": [
+   "Attach its network adapter to an internal virtual switch",
+   "Attach its network adapter to an external virtual switch",
+   "Attach its network adapter to a private virtual switch",
+   "Attach its network adapter to the Default Switch"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "DHCP discovery relies on broadcasts, so a virtualized DHCP server must sit on a virtual switch that is bridged to the physical network.",
+  "rationale": [
+   "Incorrect: an internal switch connects virtual machines and the host only. Physical clients cannot reach it. It fits lab setups where the host needs to talk to guests.",
+   "Correct: an external switch binds to the physical adapter, so client broadcasts from the physical network reach the virtual machine.",
+   "Incorrect: a private switch connects virtual machines on the same host to each other and nothing else. Physical clients are excluded. It suits fully isolated test networks.",
+   "Incorrect: the Default Switch gives guests outbound access through network address translation, so clients on the physical VLAN cannot send DHCP broadcasts to the guest. It suits quick desktop testing."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/quickstart-install-configure-dhcp-server"
+ },
+ {
+  "id": "4.2.1-05",
+  "obj": "4.2.1",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Relecloud installs the DHCP Server role on Server1. The server must register A and PTR records for every client that leases an address, remove the records when leases expire, and use a dedicated domain account for those DNS updates.\n\nWhat should you configure on Server1? Each correct answer presents part of the solution.",
+  "choices": [
+   "Run Set-DhcpServerv4DnsSetting with DynamicUpdates set to Always and DeleteDnsRRonLeaseExpiry set to True.",
+   "Run Set-DhcpServerDnsCredential with the credential of the dedicated account.",
+   "Run Set-DhcpServerv4OptionValue with the DnsServer parameter.",
+   "Add the Server1 computer account to the DnsAdmins group.",
+   "Run netsh dhcp add securitygroups and restart the DHCP service."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "DNS dynamic update behavior and the update credential are two separate server settings. Client options only tell clients where to resolve names.",
+  "rationale": [
+   "Correct: these settings make the server update A and PTR records for all clients and delete them when a lease expires.",
+   "Correct: the server then performs DNS updates with that account instead of its computer account.",
+   "Incorrect: option 006 tells clients which DNS servers to query. It does not change how the server registers records. Configure it so clients can resolve names.",
+   "Incorrect: DnsAdmins membership grants DNS management rights to an account and does not make DHCP use a dedicated credential. It applies to administrators who manage DNS servers.",
+   "Incorrect: this creates the DHCP Administrators and DHCP Users groups for delegation. It has no influence on DNS registration. Run it as a post-installation step."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/dhcp-deploy-wps"
+ },
+ {
+  "id": "4.2.2-01",
+  "obj": "4.2.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "A user at Tailspin Toys reports that a Windows 11 computer cannot reach any server. The output of ipconfig shows the address 169.254.83.12.\n\nWhat should you conclude from this address?",
+  "choices": [
+   "The computer did not get a response from any DHCP server",
+   "The computer received a lease from a rogue DHCP server",
+   "The computer has a duplicate address on the subnet",
+   "The computer has an expired DNS record for its name"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "An APIPA address is the sign that DHCP discovery went unanswered, so troubleshooting moves to the server, scope, authorization and relay path.",
+  "rationale": [
+   "Correct: an address in 169.254.0.0/16 is assigned by Automatic Private IP Addressing when a DHCP client receives no offer.",
+   "Incorrect: a rogue server hands out its own configured range, which is not the link-local range. The 169.254 address is self-assigned. Suspect a rogue server when the gateway or DNS values look unfamiliar.",
+   "Incorrect: a conflict shows as a warning and event log entry and can leave BAD_ADDRESS entries on the server. It does not by itself produce a link-local address as described. Check for conflicts when two devices share one address.",
+   "Incorrect: DNS records affect name resolution, not how the adapter gets an address. The scenario shows an addressing result. Check DNS when the adapter has a valid address but names fail."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/troubleshoot/troubleshoot-dhcp-issue"
+ },
+ {
+  "id": "4.2.2-02",
+  "obj": "4.2.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Contoso, Ltd. uses DHCP on a Windows Server. Clients in a new branch subnet behind a router receive no leases, while clients on the server subnet do. A scope for the branch subnet is active, and the server is authorized.\n\nWhat should you do?",
+  "choices": [
+   "Create a superscope that includes both scopes",
+   "Add an exclusion range to the branch subnet scope",
+   "Authorize the DHCP server again in Active Directory",
+   "Configure a DHCP relay agent for the branch subnet"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Working leases on the local subnet rule out server-wide problems and point at the path between the branch and the server.",
+  "rationale": [
+   "Incorrect: a superscope combines scopes for a single physical segment with multiple logical subnets. The branch is separated by a router, so the broadcasts still never arrive. Use superscopes when one segment runs out of addresses.",
+   "Incorrect: exclusions stop the server from leasing specific addresses. They reduce the pool and do not help requests reach the server. Use exclusions for statically configured devices.",
+   "Incorrect: the server already leases addresses on its own subnet, which proves that authorization works. Reauthorizing changes nothing. Authorization matters when a domain DHCP server leases nothing at all.",
+   "Correct: routers do not forward DHCP broadcasts, so a relay agent or IP helper on the branch interface must forward requests to the server."
+  ],
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/networking/troubleshoot-dhcp-guidance"
+ },
+ {
+  "id": "4.2.2-03",
+  "obj": "4.2.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has an Azure virtual machine that runs Windows Server. An administrator set a static IP address inside the guest operating system that differs from the address of the network interface in Azure, and the VM no longer accepts RDP connections.\n\nWhat should you do to restore connectivity?",
+  "choices": [
+   "Add a secondary IP configuration to the Azure network interface",
+   "Create a route table that sends traffic to the guest address",
+   "Use Serial Console to set the adapter back to DHCP",
+   "Add an inbound network security group rule for TCP port 3389"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "In Azure the guest should keep DHCP enabled. A static guest address that differs from the NIC configuration cuts the VM off, and Serial Console works without the network.",
+  "rationale": [
+   "Incorrect: a secondary configuration adds another address to the interface but does not change the primary address the guest must use. The guest stays misconfigured. Use it for hosting multiple addresses on one VM.",
+   "Incorrect: user-defined routes direct traffic between subnets and appliances. They do not make Azure deliver packets to an address it did not assign to the interface. Use them for forced tunneling or firewalls.",
+   "Correct: Azure assigns the address to the guest through DHCP, so returning the adapter to DHCP restores the address that Azure routes to.",
+   "Incorrect: an NSG rule permits traffic, but the guest still listens on an address that the platform does not route. The cause is the addressing mismatch. Add such a rule when RDP is blocked by filtering."
+  ],
+  "ref": "https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/troubleshoot-rdp-static-ip"
+ },
+ {
+  "id": "4.2.2-04",
+  "obj": "4.2.2",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Woodgrove Bank connects an on-premises network to an Azure virtual network through a site-to-site VPN. An on-premises DHCP server will move to an Azure VM and serve on-premises clients. Clients must be able to get and renew leases.\n\nWhich two actions should you include? Each correct answer presents part of the solution.",
+  "choices": [
+   "Configure a DHCP relay agent on the on-premises network that forwards to the Azure VM.",
+   "Add the DHCP server address as a secondary IP configuration on the VM NIC and use a loopback adapter for it.",
+   "Configure the on-premises clients to send unicast requests directly to the Azure VM.",
+   "Enable broadcast forwarding in the subnet of the Azure virtual network.",
+   "Change the NIC private IP address inside the guest with a static value only."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "Azure virtual networks neither broadcast nor multicast, so on-premises clients need a relay and the Azure VM needs the documented secondary IP configuration.",
+  "rationale": [
+   "Correct: broadcasts do not cross the VPN or exist in a virtual network, so a relay forwards requests as unicast to the server.",
+   "Correct: this is the documented setup that lets the DHCP role in an Azure VM respond to relayed requests.",
+   "Incorrect: direct client unicast to an Azure DHCP server is not a supported design and renewals time out. Relay based forwarding is what the platform supports.",
+   "Incorrect: virtual networks do not support broadcast or multicast and offer no setting to enable it. This option does not exist for any scenario.",
+   "Incorrect: a static address set only in the guest that Azure does not know about breaks connectivity to the VM. Assign addresses on the NIC resource."
+  ],
+  "ref": "https://learn.microsoft.com/azure/virtual-network/how-to-dhcp-azure"
+ },
+ {
+  "id": "4.2.2-05",
+  "obj": "4.2.2",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Litware, Inc. troubleshoots connectivity between an on-premises server and an Azure VM over VPN. You must check which next hop Azure uses for the on-premises destination and whether a network security group blocks the traffic.\n\nHow should you choose the Network Watcher tools? To answer, select the appropriate options in the answer area.\n\nRouting decision: [[1]]\n\nPacket filtering decision: [[2]]",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Next hop",
+     "IP flow verify",
+     "Packet capture"
+    ],
+    "why": [
+     "Correct: Next hop returns the next hop type and route table used from the VM to the destination address.",
+     "Incorrect: IP flow verify tests whether a packet is allowed or denied by security rules. It does not report the routing path. Use it for the filtering question.",
+     "Incorrect: Packet capture records traffic on the VM for analysis. It does not report the route that Azure selects. Use it when you need the raw packets."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "IP flow verify",
+     "Next hop",
+     "VPN troubleshoot"
+    ],
+    "why": [
+     "Correct: IP flow verify returns Allow or Deny and names the NSG rule that matched.",
+     "Incorrect: Next hop reports routing only and does not evaluate security rules. Use it for the routing question in the first box.",
+     "Incorrect: VPN troubleshoot diagnoses the gateway and its connections, not NSG rules on a VM. Use it when the tunnel itself is down."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "explanation": "Network Watcher separates routing diagnostics from filtering diagnostics, so each question has its own tool.",
+  "ref": "https://learn.microsoft.com/azure/network-watcher/network-watcher-overview"
+ },
+ {
+  "id": "4.2.3-01",
+  "obj": "4.2.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has a DHCP scope for 10.20.0.0/24. Printers on that subnet use static addresses from 10.20.0.10 through 10.20.0.30. The DHCP server must never lease those addresses to other devices.\n\nWhat should you configure in the scope?",
+  "choices": [
+   "An exclusion range for 10.20.0.10 through 10.20.0.30",
+   "A reservation for each address from 10.20.0.10 through 10.20.0.30",
+   "A second scope that covers 10.20.0.10 through 10.20.0.30",
+   "A policy that matches the MAC addresses of the printers"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Exclusion ranges are the way to keep a scope from handing out addresses that are already in use by static devices.",
+  "rationale": [
+   "Correct: an exclusion range removes addresses from the pool that the server offers, which protects statically configured devices.",
+   "Incorrect: a reservation binds an address to a MAC address of a DHCP client. The printers use static addresses and do not request leases. Use reservations for devices that obtain their address by DHCP.",
+   "Incorrect: a server allows one scope per subnet with one contiguous range, so a second scope cannot overlap. Use exclusions to carve out parts of the range instead.",
+   "Incorrect: a policy changes options or ranges for matching DHCP clients. It does not remove addresses from the pool. Use policies to give device classes special settings."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/dhcp-scopes"
+ },
+ {
+  "id": "4.2.3-02",
+  "obj": "4.2.3",
+  "difficulty": "easy",
+  "type": "dropdown",
+  "stem": "Litware, Inc. needs a new IPv4 scope on a DHCP server. The scope must lease 192.168.5.20 through 192.168.5.200 and give clients the router address 192.168.5.1.\n\nHow should you complete the PowerShell commands? To answer, select the appropriate options in the answer area.\n\n```\n[[1]] -Name \"Floor5\" -StartRange 192.168.5.20 -EndRange 192.168.5.200 -SubnetMask 255.255.255.0 -State Active\nSet-DhcpServerv4OptionValue -ScopeId 192.168.5.0 -OptionId [[2]] -Value 192.168.5.1\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Add-DhcpServerv4Scope",
+     "Add-DhcpServerv4ExclusionRange",
+     "Set-DhcpServerv4Scope"
+    ],
+    "why": [
+     "Correct: this cmdlet creates the IPv4 scope with the range and mask.",
+     "Incorrect: this cmdlet removes addresses from an existing scope. It takes a ScopeId and does not create a scope. Use it after the scope exists.",
+     "Incorrect: this cmdlet changes an existing scope. The scope does not exist yet. Use it to rename a scope or change its state or lease duration."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "3",
+     "6",
+     "15"
+    ],
+    "why": [
+     "Correct: option 003 is the router, which is the default gateway that clients receive.",
+     "Incorrect: option 006 lists DNS servers. It would tell clients to resolve names at the router address. Use it for DNS server addresses.",
+     "Incorrect: option 015 is the DNS domain name suffix, a text value. It cannot carry a gateway. Use it to set the connection-specific suffix."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "explanation": "A scope is created first and options are then set on it. Option 003 carries the default gateway.",
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/dhcp-deploy-wps"
+ },
+ {
+  "id": "4.2.3-03",
+  "obj": "4.2.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has one physical network segment that is running out of addresses. You plan to add a second logical subnet on the same segment and manage both scopes as a single unit on the DHCP server.\n\nWhat should you create?",
+  "choices": [
+   "A multicast scope",
+   "A DHCP policy",
+   "A split scope",
+   "A superscope"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Superscopes exist for the multinet case where several logical subnets share one physical network.",
+  "rationale": [
+   "Incorrect: a multicast scope leases class D addresses for multicast applications by using MADCAP. It does not add unicast host addresses to the segment. Use it for streaming applications.",
+   "Incorrect: a policy applies options or ranges to matching clients inside one scope. It cannot add a second subnet. Use policies to treat device types differently.",
+   "Incorrect: a split scope divides one subnet range between two servers for redundancy. It adds no addresses and does not group subnets. Use it when failover is not available.",
+   "Correct: a superscope groups multiple scopes so that clients on one physical network can receive addresses from more than one logical subnet."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/dhcp-scopes"
+ },
+ {
+  "id": "4.2.3-04",
+  "obj": "4.2.3",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Tailspin Toys configures DHCP options on a server that hosts several scopes.\n\nWhich configuration level should you use for each requirement? To answer, drag the appropriate levels to the requirements. A level may be used once or not at all.",
+  "choices": [
+   "Server options",
+   "Scope options",
+   "Reservation options",
+   "Exclusion range"
+  ],
+  "targets": [
+   "All clients of all scopes must receive the same DNS suffix.",
+   "Only clients in the 10.1.2.0 subnet must receive gateway 10.1.2.1.",
+   "One reserved kiosk must receive a different DNS server than its neighbors."
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "explanation": "Option levels are applied from broad to narrow, so choose the narrowest level that matches the requirement and no narrower.",
+  "rationale": [
+   "Server options apply to every scope, so one setting covers all clients.",
+   "A gateway differs per subnet, so it belongs in the options of that scope.",
+   "Reservation options override the scope values for that single client only."
+  ],
+  "notes": [
+   "Applied to every client of the server unless a narrower level overrides them.",
+   "Applied to clients that lease from one scope and override server options.",
+   "Applied to one reserved client and override scope and server options.",
+   "Removes addresses from the pool and carries no option values."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/dhcp-scopes"
+ },
+ {
+  "id": "4.2.3-05",
+  "obj": "4.2.3",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Contoso, Ltd. has a scope of 10.30.0.0/23 that serves staff laptops and IP phones. Phones send a vendor class that identifies them. Phones must receive addresses from 10.30.1.100 through 10.30.1.200 and a separate option value, without creating a new subnet.\n\nWhat should you configure?",
+  "choices": [
+   "A server-level DHCP policy with a user class condition and an option value",
+   "A scope-level DHCP policy with a vendor class condition and an IP address range",
+   "A reservation for each phone with a description of the vendor class",
+   "A second scope with the range 10.30.1.100 through 10.30.1.200 inside a superscope"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Policies classify clients inside a scope. With an IP range added to the policy, matching devices receive addresses only from that part.",
+  "rationale": [
+   "Incorrect: a server policy cannot restrict phones to a range of this scope, and user class is not what the phones send. Use server policies for option values that apply across scopes.",
+   "Correct: a policy can match the vendor class, assign its own option values and use a dedicated part of the scope range.",
+   "Incorrect: reservations bind single MAC addresses and do not classify by vendor class. They would need upkeep for every new phone. Use them for a few fixed devices.",
+   "Incorrect: the requirement excludes a new subnet, and a server cannot have two scopes for one subnet. A superscope is for separate logical subnets on one segment."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/module/dhcpserver/add-dhcpserverv4policy?view=windowsserver2025-ps"
+ },
+ {
+  "id": "4.2.4-01",
+  "obj": "4.2.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a file print server that obtains its address by DHCP. It must always receive the same IP address while its network settings stay managed on the DHCP server.\n\nWhat should you create in the scope?",
+  "choices": [
+   "A reservation that uses the MAC address of the server",
+   "An exclusion range that contains the desired address",
+   "A policy that uses the fully qualified name of the server",
+   "A superscope that contains only the desired address"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Reservations are the method for a fixed address with central management, and the device must keep DHCP enabled.",
+  "rationale": [
+   "Correct: a reservation ties an address to the client identifier, so the device keeps one address and still gets options from DHCP.",
+   "Incorrect: an exclusion stops the server from leasing the address at all. The DHCP client would get a different one. Use exclusions when you configure the address statically on the device.",
+   "Incorrect: a policy assigns options or a range to matching clients but does not pin one address to one device. Use it for groups of clients.",
+   "Incorrect: a superscope groups whole scopes and cannot target one address or device. Use it when one segment carries several logical subnets."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/dhcp-scopes"
+ },
+ {
+  "id": "4.2.4-02",
+  "obj": "4.2.4",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Litware, Inc. has a lease for 10.10.10.11 on DHCP1. The device must keep that address permanently.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```\n[[1]] -ComputerName DHCP1 -IPAddress 10.10.10.11 | [[2]] -ComputerName DHCP1\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Get-DhcpServerv4Lease",
+     "Get-DhcpServerv4FreeIPAddress",
+     "Get-DhcpServerv4ScopeStatistics"
+    ],
+    "why": [
+     "Correct: it returns the current lease with its client identifier, which the pipeline passes to the reservation cmdlet.",
+     "Incorrect: this returns unused addresses in a scope. The device already holds an address. Use it to pick a new address for a reservation.",
+     "Incorrect: this returns usage counts per scope and no client identifier. Use it to check how full a scope is."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Add-DhcpServerv4Reservation",
+     "Add-DhcpServerv4ExclusionRange",
+     "Add-DhcpServerv4Lease"
+    ],
+    "why": [
+     "Correct: it accepts the lease object from the pipeline and creates the reservation.",
+     "Incorrect: an exclusion removes the address from the pool, so the device would lose it at renewal. Use it for static devices.",
+     "Incorrect: a manual lease is not a permanent binding and still expires. Use it for migration or restore cases, not to pin an address."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "explanation": "Piping the existing lease into Add-DhcpServerv4Reservation converts it without typing the client identifier.",
+  "ref": "https://learn.microsoft.com/powershell/module/dhcpserver/add-dhcpserverv4reservation?view=windowsserver2025-ps"
+ },
+ {
+  "id": "4.2.4-03",
+  "obj": "4.2.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank must create reservations for 80 card terminals. The MAC addresses and planned IP addresses are listed in a CSV file that has ScopeId, IPAddress, ClientId, Name and Description columns.\n\nWhat should you run?",
+  "choices": [
+   "Import-DhcpServer -File Terminals.csv -BackupPath C:\\Backup",
+   "Get-DhcpServerv4Lease -ScopeId 10.0.0.0 | Add-DhcpServerv4Reservation",
+   "Import-Csv Terminals.csv | Add-DhcpServerv4ExclusionRange",
+   "Import-Csv Terminals.csv | Add-DhcpServerv4Reservation"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Bulk reservations come from piping rows into Add-DhcpServerv4Reservation, which accepts values by property name.",
+  "rationale": [
+   "Incorrect: Import-DhcpServer restores an XML file produced by Export-DhcpServer. A CSV file is not a valid input. Use it for migrating a server configuration.",
+   "Incorrect: this converts leases that already exist. Terminals that have no lease yet are skipped and planned addresses are ignored. Use it to lock in current addresses.",
+   "Incorrect: exclusions remove addresses from the pool and do not tie them to a MAC address. The terminals would not receive them. Use them for static devices.",
+   "Correct: the column names match the cmdlet parameters, so each row binds by property name and creates one reservation."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/module/dhcpserver/add-dhcpserverv4reservation?view=windowsserver2025-ps"
+ },
+ {
+  "id": "4.2.4-04",
+  "obj": "4.2.4",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Relecloud reserves 10.5.0.50 for a badge reader in scope 10.5.0.0. The reader must receive DNS server 10.5.0.5, while the other clients in the scope keep the scope DNS server.\n\nWhat should you do? Each correct answer presents part of the solution.",
+  "choices": [
+   "Create the reservation with the MAC address of the reader as ClientId.",
+   "Run Set-DhcpServerv4OptionValue with -ReservedIP 10.5.0.50 and -DnsServer 10.5.0.5.",
+   "Run Set-DhcpServerv4OptionValue with -ScopeId 10.5.0.0 and -DnsServer 10.5.0.5.",
+   "Run Set-DhcpServerv4OptionValue with -ScopeId and -ReservedIP in one command.",
+   "Add an exclusion range that contains only 10.5.0.50."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "A reservation gives the fixed address, and reservation-level options give the single device its own values.",
+  "rationale": [
+   "Correct: the reservation identifies the device and gives it a fixed address.",
+   "Correct: reservation-level values override the scope value for that device only.",
+   "Incorrect: this changes the value for every client of the scope, which the scenario forbids. Use it when the whole subnet needs the new server.",
+   "Incorrect: the two parameters cannot be specified together, so the command fails. Use one level at a time.",
+   "Incorrect: excluding the address stops the server from leasing it, so the reader would not receive it. Use exclusions for static devices."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/module/dhcpserver/set-dhcpserverv4optionvalue?view=windowsserver2025-ps"
+ },
+ {
+  "id": "4.2.4-05",
+  "obj": "4.2.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. replaces a failed network adapter in a lab instrument that uses a DHCP reservation. The instrument now receives a different address.\n\nWhat should you do?",
+  "choices": [
+   "Restart the DHCP Server service on the server",
+   "Update the client identifier in the reservation",
+   "Increase the lease duration of the whole scope",
+   "Add an exclusion range for the reserved address"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Reservations are bound to the adapter's identifier, so new hardware needs an updated reservation.",
+  "rationale": [
+   "Incorrect: a restart reloads the same reservation that still holds the old MAC address. The instrument is still not matched. Restart the service after installing the security groups.",
+   "Correct: a reservation matches on the client identifier, normally the MAC address, and the new adapter has a different one.",
+   "Incorrect: lease duration only changes how long a lease lasts. It does not connect the reservation to the new adapter. Change it when clients churn quickly or slowly.",
+   "Incorrect: an exclusion keeps the address from being leased to anyone, including the instrument. It makes the problem worse. Use exclusions for static devices."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/dhcp-scopes"
+ },
+ {
+  "id": "4.2.5-01",
+  "obj": "4.2.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Tailspin Toys has two DHCP servers in the same site. Both must actively answer client requests for the same IPv4 scope and share the load.\n\nWhat should you configure?",
+  "choices": [
+   "DHCP failover in hot standby mode",
+   "DHCP failover in load balance mode",
+   "A split scope with two exclusion ranges",
+   "A superscope that contains both servers"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Failover load balance mode is the choice when both partners should serve clients of one scope.",
+  "rationale": [
+   "Incorrect: hot standby keeps one server active and the other passive for the scope. The requirement is that both answer. It suits a central server that backs up a branch.",
+   "Correct: load balance mode lets both partners lease from the scope at the same time, with a default split of 50 percent each.",
+   "Incorrect: split scope divides the range between independent servers that do not share lease data. It is not the failover sharing that replicates leases. Use it where failover is not possible, such as stateful DHCPv6.",
+   "Incorrect: a superscope groups scopes on one server and cannot contain servers. It provides no redundancy. Use it for multiple subnets on one segment."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/dhcp-failover"
+ },
+ {
+  "id": "4.2.5-02",
+  "obj": "4.2.5",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Contoso, Ltd. configures DHCP failover between a branch server and a central server. The central server must take over only when the branch server fails, and it must keep 10 percent of the addresses for new clients while the partners cannot communicate.\n\nHow should you complete the command on the branch server? To answer, select the appropriate options in the answer area.\n\n```\nAdd-DhcpServerv4Failover -Name Branch -PartnerServer dc-dhcp.contoso.com -ScopeId 10.8.0.0 -ServerRole [[1]] [[2]] 10\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Active",
+     "Standby",
+     "Load balance"
+    ],
+    "why": [
+     "Correct: the role refers to the local server, and the branch server must be the one that leases during normal operation.",
+     "Incorrect: the role applies to the server that runs the command, so this would make the branch server passive. Use Standby when you run the command on the central server.",
+     "Incorrect: load balance is a mode, not a value of ServerRole. Use it by setting LoadBalancePercent instead of a server role."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-ReservePercent",
+     "-LoadBalancePercent",
+     "-MaxClientLeadTime"
+    ],
+    "why": [
+     "Correct: it sets the share of the address pool that the standby can lease during communication interruption.",
+     "Incorrect: it divides clients between two active partners and turns the relationship into load balance mode. Use it when both servers lease.",
+     "Incorrect: it defines the MCLT time span used for temporary leases and takes a time value, not a percentage. Use it to tune takeover timing."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "explanation": "Hot standby is defined by the server role and the reserve percentage, which defaults to 5 percent.",
+  "ref": "https://learn.microsoft.com/powershell/module/dhcpserver/add-dhcpserverv4failover?view=windowsserver2025-ps"
+ },
+ {
+  "id": "4.2.5-03",
+  "obj": "4.2.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a DHCP failover relationship. An administrator changes the DNS server option of one scope on the first server. The partner server still hands out the old value.\n\nWhat should you do?",
+  "choices": [
+   "Replicate the scope from the partner to the first server",
+   "Remove the failover relationship and then create it again",
+   "Wait for the maximum client lead time to expire",
+   "Replicate the scope from the first server to the partner"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Lease information is exchanged automatically, but scope configuration changes need a manual replication.",
+  "rationale": [
+   "Incorrect: replication copies the settings of the server that starts it and overwrites the other one. This would revert the new value. Run it from the server that holds the desired configuration.",
+   "Incorrect: recreating the relationship requires removing the scope on the partner and is far more work than needed. Do this when you must change servers in the relationship.",
+   "Incorrect: MCLT affects temporary leases and takeover during failures. It does not trigger configuration synchronization. It matters when a partner is down.",
+   "Correct: configuration changes are not synchronized automatically, and replication copies the scope settings from the initiating server to the partner."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/replicate-dhcp-failover"
+ },
+ {
+  "id": "4.2.5-04",
+  "obj": "4.2.5",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Woodgrove Bank configures DHCP failover between DHCP1 and DHCP2, which are separated from the clients by a DHCP relay agent.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "The relay agent must be configured to forward client requests to both DHCP1 and DHCP2.",
+   "The failover relationship can protect stateful DHCPv6 scopes on the two servers.",
+   "Changes to scope options on DHCP1 are copied to DHCP2 without any further action.",
+   "Firewalls between DHCP1 and DHCP2 must allow TCP port 647 for failover traffic."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "explanation": "Failover pairs two IPv4 DHCP servers, needs relay forwarding to both and uses TCP 647, while configuration changes must be replicated on demand.",
+  "rationale": [
+   "Yes: with a relay agent, both partners need to receive the requests so that either one can answer clients.",
+   "No: DHCP failover supports IPv4 scopes only. A split scope with separate ranges is the option for stateful DHCPv6.",
+   "No: configuration changes need a replication run; only lease information is synchronized automatically between the partners.",
+   "Yes: the failover protocol communicates on TCP 647, and the role installation adds local firewall rules for it."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/dhcp-failover"
+ },
+ {
+  "id": "4.2.5-05",
+  "obj": "4.2.5",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Litware, Inc. uses a split scope for subnet 10.9.0.0 on DHCP1 and DHCP2. You must replace the split scope with DHCP failover and keep the leases and settings of DHCP1. The exclusion ranges on DHCP1 are already removed. After the failover relationship exists, you must change the DNS server option of the scope on both servers.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "On DHCP1, run Set-DhcpServerv4OptionValue for the scope with the new DNS server.",
+   "On DHCP1, run Invoke-DhcpServerv4FailoverReplication for the scope.",
+   "On DHCP2, run Invoke-DhcpServerv4FailoverReplication for the scope.",
+   "On DHCP2, delete the scope 10.9.0.0.",
+   "On DHCP1, create a superscope that contains scope 10.9.0.0.",
+   "On DHCP1, run Add-DhcpServerv4Failover with DHCP2 as the partner server."
+  ],
+  "answer": [
+   3,
+   5,
+   0,
+   1
+  ],
+  "explanation": "The partner must not already host the scope. Later configuration changes are pushed from the server where they were made.",
+  "rationale": [
+   "Step 3: the change is made on one partner after the relationship exists.",
+   "Step 4: configuration changes are not synchronized automatically, so replication pushes the new value to DHCP2.",
+   "Incorrect: replication copies from the server that starts it, so this would overwrite the new value on DHCP1 with the old one.",
+   "Step 1: failover cannot be enabled while the partner already has the scope, so it is removed first.",
+   "Incorrect: a superscope groups subnets on one segment and has no role in failover. It would not add redundancy.",
+   "Step 2: creating the relationship builds the scope on DHCP2 from the configuration on DHCP1."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/dhcp/replicate-dhcp-failover"
+ }
+]

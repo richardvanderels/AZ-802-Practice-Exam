@@ -1,0 +1,658 @@
+[
+ {
+  "id": "5.1.1-01",
+  "obj": "5.1.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. stores department data in Azure file shares in a storage account. An administrator might delete an entire share by mistake. You need to be able to bring back a deleted share, including its snapshots, for up to 30 days.\n\nWhat should you configure?",
+  "choices": [
+   "A daily share snapshot schedule that keeps 30 snapshots of each share",
+   "A CanNotDelete resource lock on the storage account that hosts the shares",
+   "Soft delete for file shares with a retention period of 30 days",
+   "Geo-zone-redundant storage (GZRS) for the storage account that hosts the shares"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: share snapshots belong to the share and are removed when the share is deleted, so they do not survive this mistake. They are the right tool to recover earlier versions of individual files.",
+   "Incorrect: an account lock protects the storage account resource from deletion, but the requirement is to recover a share that was deleted. Use a lock to stop someone removing the whole account.",
+   "Correct: soft delete keeps a deleted share in a recoverable state for 1 to 365 days. Undeleting it brings back the content and the snapshots, so a 30-day retention meets the goal.",
+   "Incorrect: redundancy copies data to other zones and a second region, and a deletion is applied to those copies too. Choose GZRS to survive a datacenter or regional outage, not an administrator error."
+  ],
+  "explanation": "Soft delete protects at the file share level and is set on the storage account, with a retention of 1 to 365 days. Snapshots and Azure Backup cover individual files, while redundancy covers infrastructure failures. Match the protection to the thing that can be lost.",
+  "ref": "https://learn.microsoft.com/azure/storage/files/storage-files-prevent-file-share-deletion"
+ },
+ {
+  "id": "5.1.1-02",
+  "obj": "5.1.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "A user at Fabrikam, Inc. overwrote a spreadsheet on an SMB Azure file share. A share snapshot was taken before the change. The user has the share mounted on a Windows 11 computer and wants to get back only that file.\n\nWhat should the user use?",
+  "choices": [
+   "The Undelete action for the file share in the Azure portal",
+   "A change of the access tier of the file share to the Cool tier",
+   "A Robocopy job that mirrors the live share to the local computer",
+   "The Previous Versions tab in the file properties in File Explorer"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: Undelete restores a soft-deleted file share as a whole. The share was not deleted here, only one file was overwritten. Use it when someone removes the share itself.",
+   "Incorrect: access tiers only change the price of storage and transactions for pay-as-you-go shares and hold no file history. Change the tier to tune costs for rarely used data.",
+   "Incorrect: mirroring the live share copies the current, already overwritten file. Robocopy is useful when you point it at a snapshot path or when you migrate data between shares.",
+   "Correct: Windows exposes SMB share snapshots through Previous Versions, the same way it shows VSS copies. The user can open the older version and copy just that one file back."
+  ],
+  "explanation": "An SMB share snapshot is a read-only point-in-time copy of the share. Individual files can be restored from it through Previous Versions in Windows or through the portal. Soft delete, in contrast, works on complete shares.",
+  "ref": "https://learn.microsoft.com/azure/storage/files/storage-snapshots-files"
+ },
+ {
+  "id": "5.1.1-03",
+  "obj": "5.1.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. plans a new SMB Azure file share for a general-purpose workload. The company wants a predictable monthly cost and wants to set storage, IOPS, and throughput independently of each other.\n\nWhich billing model should you use?",
+  "choices": [
+   "Provisioned v2 in a FileStorage storage account",
+   "Provisioned v1 in a FileStorage storage account",
+   "Pay-as-you-go with the Transaction optimized tier",
+   "Pay-as-you-go with the Cool access tier"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: provisioned v2 bills for what you provision and lets you set storage, IOPS, and throughput separately. It is available for HDD and SSD shares in FileStorage accounts and is the recommended model.",
+   "Incorrect: provisioned v1 also gives a predictable bill, but IOPS and throughput are derived from the provisioned size, so they cannot be set independently. It applies to SSD shares when you have a specific reason.",
+   "Incorrect: pay-as-you-go bills used storage plus every transaction, so the monthly cost varies with activity. The tier suits existing HDD shares with many transactions when budgeting is less important.",
+   "Incorrect: the Cool tier is still usage based, with low storage prices and high transaction prices, so costs are hard to predict. It fits rarely accessed data on pay-as-you-go shares."
+  ],
+  "explanation": "Azure Files has three billing models. Provisioned v2 separates the three performance dimensions, provisioned v1 ties IOPS and throughput to size, and pay-as-you-go charges for actual use. Provisioned models need a FileStorage account.",
+  "ref": "https://learn.microsoft.com/azure/storage/files/understanding-billing"
+ },
+ {
+  "id": "5.1.1-04",
+  "obj": "5.1.1",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Northwind Traders needs a new SMB file share on HDD storage that uses the provisioned v2 billing model and survives both a zone failure and a regional outage.\n\nHow should you complete the PowerShell script? To answer, select the appropriate options in the answer area.\n\n```powershell\nNew-AzStorageAccount -ResourceGroupName RG1 -Name nwtfiles01 -Location westeurope `\n  -Kind [[1]] -SkuName [[2]]\n\n[[3]] -ResourceGroupName RG1 -StorageAccountName nwtfiles01 -Name finance `\n  -QuotaGiB 2048 -ProvisionedIops 5000 -ProvisionedBandwidthMibps 200\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "StorageV2",
+     "FileStorage",
+     "BlobStorage"
+    ],
+    "why": [
+     "Incorrect: a StorageV2 account is what pay-as-you-go file shares use. It does not host provisioned v2 shares. Choose it when you want usage-based billing with access tiers.",
+     "Correct: provisioned file shares, v1 and v2, are created in FileStorage accounts, so the account kind must be FileStorage here.",
+     "Incorrect: a BlobStorage account is an account type for blob data and cannot contain Azure file shares. It is not relevant to any SMB file share scenario."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Standard_GZRS",
+     "PremiumV2_ZRS",
+     "StandardV2_GZRS"
+    ],
+    "why": [
+     "Incorrect: Standard_GZRS is the SKU family without provisioned v2 and is used with pay-as-you-go general-purpose accounts, so it does not give the required billing model.",
+     "Incorrect: PremiumV2_ZRS creates SSD provisioned v2 shares with zone redundancy only. It does not protect against a regional outage and is not HDD storage.",
+     "Correct: StandardV2 selects HDD provisioned v2, and GZRS combines zone redundancy in the primary region with replication to a second region."
+    ]
+   },
+   {
+    "label": "Box 3",
+    "options": [
+     "New-AzRmStorageShare",
+     "New-AzStorageShare",
+     "Update-AzRmStorageShare"
+    ],
+    "why": [
+     "Correct: New-AzRmStorageShare creates the share through the resource provider and accepts QuotaGiB, ProvisionedIops, and ProvisionedBandwidthMibps.",
+     "Incorrect: New-AzStorageShare creates a share through a storage context on the data plane and does not take the provisioned IOPS and throughput parameters used here.",
+     "Incorrect: Update-AzRmStorageShare changes a share that already exists, such as raising its provisioned values later. The finance share has not been created yet."
+    ]
+   }
+  ],
+  "answer": [
+   1,
+   2,
+   0
+  ],
+  "explanation": "Provisioned v2 classic shares require a FileStorage account with a StandardV2 SKU for HDD or a PremiumV2 SKU for SSD. Geo-zone redundancy exists for HDD only. The share is then created with New-AzRmStorageShare, which accepts the provisioned values.",
+  "ref": "https://learn.microsoft.com/azure/storage/files/create-classic-file-share"
+ },
+ {
+  "id": "5.1.2-01",
+  "obj": "5.1.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adatum Corporation uses identity-based authentication for an SMB Azure file share. A group of auditors must be able to read files on the share but must not create, change, or delete files.\n\nWhich Azure role should you assign to the group on the share?",
+  "choices": [
+   "Storage File Data SMB Share Contributor",
+   "Storage File Data SMB Share Elevated Contributor",
+   "Reader and Data Access on the storage account",
+   "Storage File Data SMB Share Reader"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: this role grants read, write, and delete access, which breaks the requirement that auditors cannot change files. Assign it to users who work with the data.",
+   "Incorrect: this role adds the right to modify Windows ACLs on top of read, write, and delete. It suits people who manage permissions on the share, not auditors.",
+   "Incorrect: this management role lets a principal view the account and list its keys, which gives far more than read access. It is used with tools such as Storage Explorer, not as an SMB share permission.",
+   "Correct: this share-level role grants read access to files and directories over SMB, comparable to a Read share permission on a Windows file server, and nothing that allows writes."
+  ],
+  "explanation": "Share-level permissions for Azure Files are Azure RBAC data roles. Reader, Contributor, and Elevated Contributor grant increasing access, and Windows ACLs then restrict further at directory and file level.",
+  "ref": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-assign-share-level-permissions"
+ },
+ {
+  "id": "5.1.2-02",
+  "obj": "5.1.2",
+  "difficulty": "medium",
+  "type": "yesno",
+  "stem": "Contoso, Ltd. has an SMB Azure file share with AD DS authentication. The storage account has a default share-level permission of Storage File Data SMB Share Reader. User1 is synced to Microsoft Entra ID and is also assigned Storage File Data SMB Share Contributor on the share. The NTFS permissions on \\Reports grant User1 Modify and User2 Modify. User2 has no role assignment.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "User1 can delete files in the Reports folder.",
+   "User2 can create new files in the Reports folder.",
+   "User2 can open and read files in the Reports folder."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "rationale": [
+   "Yes: the higher of the default permission and the role assignment applies, so User1 has Contributor at share level. NTFS Modify also allows delete, so both layers permit it.",
+   "No: User2 gets only the default Reader permission at share level. NTFS Modify cannot exceed the share level, because the more restrictive of the two layers applies.",
+   "Yes: the default share-level permission gives every authenticated identity Reader access, and the NTFS Modify entry includes read, so both layers allow reading."
+  ],
+  "explanation": "Between a default share-level permission and an RBAC assignment, the higher one wins. Between the resulting share-level permission and Windows ACLs, the most restrictive one wins.",
+  "ref": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-configure-file-level-permissions"
+ },
+ {
+  "id": "5.1.2-03",
+  "obj": "5.1.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank joined a storage account to its on-premises AD DS domain. Some computer accounts must read files from an Azure file share. Computer accounts are not synced as identities that can receive Azure role assignments.\n\nWhat should you do to grant the computers access to the share?",
+  "choices": [
+   "Assign a share-level Azure role to a group of the computer accounts",
+   "Configure a default share-level permission on the storage account",
+   "Grant the computer accounts NTFS permissions on the root of the share",
+   "Switch the storage account to Microsoft Entra Domain Services authentication"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: Azure RBAC cannot be assigned for computer accounts, because they have no identity in Microsoft Entra ID. Role assignments are right for synced users and groups.",
+   "Correct: a default share-level permission applies to every identity that AD DS can authenticate, including computer accounts, without needing an object in Microsoft Entra ID. NTFS ACLs then limit access.",
+   "Incorrect: NTFS permissions are needed, but without a share-level permission access is still denied. ACLs alone refine access for identities that already pass the share level.",
+   "Incorrect: this changes the identity source to a separate managed domain, so the on-premises computer accounts would no longer be recognised. It suits workloads joined to that managed domain."
+  ],
+  "explanation": "Identity-based access needs both a share-level permission and Windows ACLs. A default share-level permission covers identities that cannot receive RBAC assignments, such as computer accounts and unsynced objects.",
+  "ref": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-assign-share-level-permissions"
+ },
+ {
+  "id": "5.1.2-04",
+  "obj": "5.1.2",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Tailspin Toys has hybrid users synced from AD DS to Microsoft Entra ID. Their Windows 11 devices are Microsoft Entra joined and usually work from home without line of sight to a domain controller. The users must mount an SMB Azure file share with their own identities and edit files. No managed domain may be deployed.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "Enable Microsoft Entra Kerberos authentication on the storage account.",
+   "Enable on-premises AD DS authentication on the storage account.",
+   "Enable Microsoft Entra Domain Services authentication on the storage account.",
+   "Assign the Storage File Data SMB Share Contributor role to a synced group.",
+   "Assign the Storage Account Contributor role to a synced group."
+  ],
+  "answer": [
+   0,
+   3
+  ],
+  "rationale": [
+   "Correct: Microsoft Entra ID issues the Kerberos tickets, so Entra joined devices can authenticate without reaching a domain controller, and no managed domain is needed.",
+   "Incorrect: AD DS authentication requires clients to reach a domain controller to get tickets, which these home devices cannot do. It fits office or VPN-connected domain-joined clients.",
+   "Incorrect: this needs a deployed managed domain and clients joined to it, which the constraints rule out. Use it for Azure VMs that are joined to such a domain.",
+   "Correct: authentication alone does not authorize access. This role gives the group share-level read, write, and delete so the users can edit files, subject to NTFS ACLs.",
+   "Incorrect: this is a management role for configuring the storage account and is not an SMB share-level data permission. Use it for administrators who manage the account."
+  ],
+  "explanation": "Choose the identity source by what the clients can reach: AD DS needs domain controller connectivity, Microsoft Entra Kerberos does not. After authentication, a share-level role (or default permission) plus Windows ACLs authorizes the access.",
+  "ref": "https://learn.microsoft.com/azure/storage/files/storage-files-active-directory-overview"
+ },
+ {
+  "id": "5.1.3-01",
+  "obj": "5.1.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Relecloud syncs a file server with an Azure file share by using Azure File Sync. The data volume is filling up. You want Azure File Sync to keep at least 25 percent of the volume free by moving cool files to the cloud.\n\nWhat should you configure on the server endpoint?",
+  "choices": [
+   "Cloud tiering with a volume free space policy",
+   "Cloud tiering with only a date policy",
+   "An initial download policy that avoids tiered files",
+   "A proactive recall mode for new and changed files"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the volume free space policy tiers the coolest files until the chosen percentage of the volume is free. Tiered files stay visible and are recalled when opened.",
+   "Incorrect: a date policy tiers files that were not accessed for a number of days and guarantees no free space percentage. Use it to proactively push old data out of the cache.",
+   "Incorrect: this policy downloads each file completely when an endpoint is first provisioned and requires tiering to be off, so it uses more space. It suits servers that must hold all data.",
+   "Incorrect: proactive recall downloads changes from other endpoints before users ask, which consumes local space. It helps branch sites that want quick access to fresh files."
+  ],
+  "explanation": "Cloud tiering has two policies. The volume free space policy keeps a percentage of the volume free and takes precedence over the date policy, which tiers by last access age.",
+  "ref": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-cloud-tiering-policy"
+ },
+ {
+  "id": "5.1.3-02",
+  "obj": "5.1.3",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Alpine Ski House uses Azure File Sync. A nightly job writes new files directly into the folder Exports of the Azure file share that is the cloud endpoint. The files must reach the server endpoints without waiting for the scheduled detection. The folder holds 2,000 items.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\n[[1]] -ResourceGroupName RG1 -StorageSyncServiceName Sync1 `\n  -SyncGroupName SG1 -CloudEndpointName CE1 [[2]] \"Exports\" -Recursive\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Invoke-AzStorageSyncChangeDetection",
+     "Invoke-StorageSyncFileRecall",
+     "Invoke-StorageSyncCloudTiering"
+    ],
+    "why": [
+     "Correct: this cmdlet asks the service to enumerate the Azure file share for changes now, after which sync delivers the new files to the servers.",
+     "Incorrect: Invoke-StorageSyncFileRecall runs on a server and downloads tiered files that the server already knows about. It does not discover new files in the cloud share.",
+     "Incorrect: Invoke-StorageSyncCloudTiering runs on a server and tiers local files to free space. It moves content out of the cache instead of detecting cloud changes."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-DirectoryPath",
+     "-ServerLocalPath"
+    ],
+    "why": [
+     "Correct: DirectoryPath limits detection to a folder relative to the share root, and with Recursive it covers subfolders. The 2,000 items are within the 10,000 item limit.",
+     "Incorrect: ServerLocalPath is the local folder you specify when you create a server endpoint. Change detection works on paths in the Azure file share."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "explanation": "Changes made directly in the Azure file share are found by a change detection job that runs once every 24 hours. Invoke-AzStorageSyncChangeDetection starts detection on demand, for the whole share or for selected paths.",
+  "ref": "https://learn.microsoft.com/troubleshoot/azure/azure-storage/files/file-sync/file-sync-troubleshoot-sync-errors"
+ },
+ {
+  "id": "5.1.3-03",
+  "obj": "5.1.3",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Proseware, Inc. has a Storage Sync Service and a sync group that already contains a cloud endpoint. Server1 runs Windows Server 2022, has no Azure File Sync components, and holds data in D:\\Data. You need to sync D:\\Data with the Azure file share.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `New-AzStorageSyncServerEndpoint` for the path D:\\Data.",
+   "Install the Azure File Sync agent on Server1.",
+   "Run `New-AzStorageSyncCloudEndpoint` for the Azure file share.",
+   "Run `Register-AzStorageSyncServer` to register Server1.",
+   "Run `New-AzStorageSyncGroup` in the Storage Sync Service.",
+   "Install the DFS Replication role service on Server1."
+  ],
+  "answer": [
+   1,
+   3,
+   0
+  ],
+  "rationale": [
+   "Step 3: a server endpoint needs a registered server, referenced by its server resource ID, and a sync group. It can be created only after the registration.",
+   "Step 1: the agent provides the service, drivers, and server cmdlets that registration depends on, so nothing else on Server1 works before it.",
+   "Incorrect: the sync group already has a cloud endpoint, and a sync group is built around one Azure file share. This step is for a new, empty sync group.",
+   "Step 2: registration establishes trust between Server1 and the Storage Sync Service and makes the server available for endpoints. It requires the installed agent.",
+   "Incorrect: the required sync group already exists. A second group would be for a different data set with its own Azure file share.",
+   "Incorrect: Azure File Sync does its own synchronization and does not depend on DFS Replication. The role service is for replication between Windows servers without Azure."
+  ],
+  "explanation": "The server side of a File Sync deployment follows a fixed chain: install the agent, register the server with the Storage Sync Service, then create the server endpoint in the sync group that holds the cloud endpoint.",
+  "ref": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-deployment-guide"
+ },
+ {
+  "id": "5.1.3-04",
+  "obj": "5.1.3",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Lucerne Publishing runs Azure File Sync on a server whose operating system volume C: also stores a shared folder that must be synced. A second volume is formatted with ReFS. The company wants to sync the data and use cloud tiering to limit local storage.\n\nWhat should you do first?",
+  "choices": [
+   "Move the data to the ReFS volume and create the endpoint there",
+   "Create the endpoint on C: and set a volume free space policy",
+   "Share the folder and create the endpoint on its UNC path",
+   "Move the data to an NTFS data volume and create the endpoint there"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: Azure File Sync supports server endpoints only on NTFS volumes, so a ReFS path is not usable. ReFS remains a good choice for workloads that do not use File Sync.",
+   "Incorrect: an endpoint on the system volume can sync, but only with cloud tiering disabled, so a free space policy cannot be used. This works when tiering is not required.",
+   "Incorrect: a server endpoint must be a local path on a registered server, not a mounted or network share. Other computers can still access the folder through SMB after sync is set up.",
+   "Correct: server endpoints require NTFS, and cloud tiering is not supported on the system volume. An NTFS data volume satisfies both, so the endpoint can sync and tier."
+  ],
+  "explanation": "A server endpoint is a local path on a registered server, on NTFS. It can be on the system volume only without cloud tiering. Plan data volumes before creating endpoints, because the path cannot be changed afterwards.",
+  "ref": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-server-endpoint-create"
+ },
+ {
+  "id": "5.1.4-01",
+  "obj": "5.1.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. uses Azure File Sync with several branch servers. You need an Azure Monitor alert that fires when a registered server stops communicating with the Storage Sync Service.\n\nWhich metric should you use in the alert rule?",
+  "choices": [
+   "Sync session result",
+   "Server online status",
+   "Files not syncing",
+   "Cloud tiering recall size"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: this metric shows whether sync sessions succeed. It is the right signal when a server endpoint shows a sync error, not for loss of the server heartbeat.",
+   "Correct: this metric counts heartbeats from registered servers. An alert for a value below 1 shows that a server has stopped reaching the service.",
+   "Incorrect: this metric counts files that fail to sync, for example because of unsupported characters. Use it to catch per-item errors on a connected server.",
+   "Incorrect: this metric measures how much tiered data is recalled from Azure. Alert on it to spot unexpected recalls, such as those caused by scanning software."
+  ],
+  "explanation": "Azure File Sync sends metrics to Azure Monitor. Server online status reflects heartbeats, Sync session result reflects session success, Files not syncing reflects item errors, and recall size reflects tiering egress.",
+  "ref": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-monitoring"
+ },
+ {
+  "id": "5.1.4-02",
+  "obj": "5.1.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fourth Coffee noticed unexpected Azure egress charges. The team suspects that antivirus software on an Azure File Sync server is downloading tiered files. You want an alert when more than 500 GiB is downloaded from tiered files in a day.\n\nWhich metric should you use?",
+  "choices": [
+   "Cloud tiering size of data tiered",
+   "Server cache size",
+   "Cloud tiering recall size",
+   "Bytes synced"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: this metric shows data that moved from the server to the cloud by tiering, which is the opposite direction. It helps you judge how much local space tiering saves.",
+   "Incorrect: this metric shows how much data is cached on the server, not the volume of downloads over time. Use it to track local storage use for capacity planning.",
+   "Correct: it measures the data recalled from Azure for tiered files. A total above 500 GiB in 24 hours flags unusual access such as antivirus, backup, or indexing software.",
+   "Incorrect: this metric covers data transferred by sync sessions, both upload and download, and is not the measure of recalls of tiered files. Use it to follow sync throughput."
+  ],
+  "explanation": "Opening a tiered file recalls its content from the Azure file share and can create egress costs. The recall size metrics, also available split by application, show who is causing it.",
+  "ref": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-monitoring"
+ },
+ {
+  "id": "5.1.4-03",
+  "obj": "5.1.4",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "A. Datum Corporation troubleshoots Azure File Sync on Server1 by using the FileSync Agent Telemetry event log.\n\nWhich event ID should you review for each task? To answer, drag the appropriate event IDs to the correct tasks. Each event ID may be used once, more than once, or not at all.",
+  "choices": [
+   "9102",
+   "9121",
+   "9301",
+   "9302",
+   "9016"
+  ],
+  "targets": [
+   "Check whether a finished sync session succeeded, by looking at its HResult",
+   "Follow the progress of a sync session that is still running",
+   "Confirm that the server can query the service for jobs"
+  ],
+  "answer": [
+   0,
+   3,
+   2
+  ],
+  "rationale": [
+   "Event 9102 is logged when a sync session completes. HResult 0 means success, and PerItemErrorCount shows files that failed.",
+   "Event 9302 is logged every 5 to 10 minutes during an active session, with total and applied item counts.",
+   "Event 9301 is logged every 30 seconds when the server asks for jobs. Status 0 means it can communicate with the service."
+  ],
+  "notes": [
+   "Sync session completion event with HResult, direction, and error counts. Use it to judge the outcome of a finished session.",
+   "Per-item error event logged after a session, with persistent and transient counts. Use it to see which errors stop individual files from syncing.",
+   "GetNextJob event from the server's regular poll of the service. Use it to verify connectivity of a registered server.",
+   "Progress event for a running session, showing total and applied items. Use it to see whether sync is moving forward.",
+   "Cloud tiering result for a volume, including free space and number of files tiered. Use it to check tiering, not sync."
+  ],
+  "explanation": "The Telemetry event log records the health of sync, server connectivity, and cloud tiering. The portal health view is built from several of these events, so they are the fastest local source.",
+  "ref": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-monitoring"
+ },
+ {
+  "id": "5.1.4-04",
+  "obj": "5.1.4",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Margie's Travel finds that the latest 9102 event on an Azure File Sync server has an HResult of 0, but a PerItemErrorCount of 14. You need a list of the specific files that fail to sync on that server.\n\nWhat should you run?",
+  "choices": [
+   "Debug-StorageSyncServer -FileSyncErrorsReport",
+   "Debug-StorageSyncServer -TestNetworkConnectivity",
+   "Invoke-AzStorageSyncChangeDetection",
+   "Invoke-StorageSyncFileRecall"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: an HResult of 0 with per-item errors means the session ran but some items failed. This option of the server cmdlet reports the files that are not syncing.",
+   "Incorrect: this option tests access to the service endpoints. The session succeeded, so connectivity is not the problem. Use it when a server appears offline or sessions fail.",
+   "Incorrect: this starts detection of changes made directly in the Azure file share. It does not list failing items. Run it when files added in the cloud are slow to appear.",
+   "Incorrect: this downloads tiered files to the server and says nothing about sync errors. Use it to pre-load content that users are about to need."
+  ],
+  "explanation": "A sync session can succeed overall while individual items fail. PerItemErrorCount in event 9102 reveals this, and the file sync errors report of Debug-StorageSyncServer identifies the affected files.",
+  "ref": "https://learn.microsoft.com/troubleshoot/azure/azure-storage/files/file-sync/file-sync-use-debug-cmdlet"
+ },
+ {
+  "id": "5.1.5-01",
+  "obj": "5.1.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. replaces DFS Replication with Azure File Sync on two file servers. Users must keep using a single UNC path that directs them to one of the servers.\n\nWhich technology should you use?",
+  "choices": [
+   "DFS Replication",
+   "Storage Replica",
+   "DFS Namespaces",
+   "Cloud tiering"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: DFS Replication keeps folder content in step between servers, which Azure File Sync now does. It does not provide the single path by itself.",
+   "Incorrect: Storage Replica replicates volumes at block level for disaster recovery and offers no namespace. Use it when you need volume replication between servers or clusters.",
+   "Correct: DFS Namespaces maps one friendly UNC path to shares on multiple servers and works fully with Azure File Sync, which takes over the replication role.",
+   "Incorrect: cloud tiering keeps cool file content in Azure to save local space. It does not direct users between servers or change the paths they use."
+  ],
+  "explanation": "DFS has two separate parts. Namespaces gives location-independent paths and works with Azure File Sync, while Replication is the part that Azure File Sync normally replaces.",
+  "ref": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-planning"
+ },
+ {
+  "id": "5.1.5-02",
+  "obj": "5.1.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. migrates a DFS Replication group to Azure File Sync. For several weeks DFS Replication and Azure File Sync will run side by side on the same volume of a server.\n\nWhat should you do on that volume?",
+  "choices": [
+   "Keep Data Deduplication disabled on the replicated volume",
+   "Mark the DFS Replication folders as read-only",
+   "Enable cloud tiering with a volume free space policy",
+   "Keep Azure File Sync cloud tiering disabled"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: deduplication does not decide whether DFS-R and File Sync can coexist, and it is supported with Azure File Sync. Disable it when a workload on the volume performs poorly with it.",
+   "Incorrect: server endpoints should not be configured on DFS-R read-only replicated folders, so this works against the migration. Read-only members suit one-way publishing.",
+   "Incorrect: tiering replaces content with placeholders while DFS-R still replicates the folder, which is not supported. This policy is appropriate once DFS-R is gone.",
+   "Correct: when DFS-R and Azure File Sync work side by side, cloud tiering must be disabled on volumes that hold DFS-R replicated folders. You can enable it after DFS-R is retired."
+  ],
+  "explanation": "During a migration both replication engines can coexist, but cloud tiering must be off on the volumes with DFS-R folders, and read-only DFS-R folders should not become server endpoints.",
+  "ref": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-planning"
+ },
+ {
+  "id": "5.1.5-03",
+  "obj": "5.1.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. uses DFS Replication between a hub server and branch servers. Policy prevents the branch servers from connecting to the internet. The company wants the data backed by an Azure file share.\n\nWhat should you do?",
+  "choices": [
+   "Add the hub server to Azure File Sync and keep DFS Replication to the branches",
+   "Add every server to Azure File Sync and then disable DFS Replication everywhere",
+   "Add one branch server to Azure File Sync and remove the hub from DFS Replication",
+   "Replace DFS Replication with a DFS Namespace that targets the Azure file share"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the branches cannot reach Azure, so they cannot run File Sync. A hub server consolidates their data through DFS-R and syncs it with the Azure file share.",
+   "Incorrect: each server with a server endpoint must communicate with Azure, which the branch policy forbids. This is the normal path when all servers have connectivity.",
+   "Incorrect: a branch server has no internet access and therefore cannot sync with the cloud. The server that syncs must be one that can reach Azure.",
+   "Incorrect: a namespace only redirects clients to targets and copies no data, so the branch servers would lose their local copies. It suits cloud-only access with a stable path."
+  ],
+  "explanation": "Azure File Sync normally replaces DFS-R, but the two are used together when some servers cannot connect to the internet or when branches consolidate onto a hub that syncs to Azure.",
+  "ref": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-planning"
+ },
+ {
+  "id": "5.1.5-04",
+  "obj": "5.1.5",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Northwind Traders replaces DFS Replication among Server1, Server2, and Server3 with Azure File Sync. Server1 holds the full data set. The agent is installed and all three servers are registered, and an empty Azure file share exists as the cloud endpoint of a new sync group.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Disable DFS Replication for the replicated folders.",
+   "Create server endpoints on Server2 and Server3 without cloud tiering.",
+   "Create a server endpoint on Server1 with cloud tiering disabled.",
+   "Enable cloud tiering on Server1 before the first upload starts.",
+   "Wait until the data from Server1 is synced to the Azure file share.",
+   "Create a separate sync group for each of Server2 and Server3.",
+   "Delete the DFS Namespace that points to the three servers."
+  ],
+  "answer": [
+   2,
+   4,
+   0,
+   1
+  ],
+  "rationale": [
+   "Step 3: after the cloud share holds the full data, DFS-R is turned off so that two engines do not replicate the folders while the other servers are added.",
+   "Step 4: the remaining servers join the sync group only after DFS-R is disabled, and then reconcile with the complete cloud copy.",
+   "Step 1: the server with the full data set goes first, so that the empty cloud share is populated from the most complete copy. Tiering stays off during migration.",
+   "Incorrect: cloud tiering must stay disabled while DFS-R is still replicating on that volume. It can be enabled on any endpoint after DFS-R is retired.",
+   "Step 2: the cloud endpoint has to hold all data before the replication topology is changed, while DFS-R keeps the three servers consistent.",
+   "Incorrect: servers that must hold the same data belong to one sync group. Separate groups need separate Azure file shares and would not keep them in sync.",
+   "Incorrect: DFS Namespaces works with Azure File Sync and keeps user paths intact, so it does not need to be removed. Only the replication part is retired."
+  ],
+  "explanation": "Migration from DFS-R starts with the most complete server, lets the cloud share fill, disables DFS-R, then adds the other servers. Cloud tiering waits until DFS-R is gone.",
+  "ref": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-deployment-guide"
+ },
+ {
+  "id": "5.1.6-01",
+  "obj": "5.1.6",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adventure Works moves a Windows file server share to an SMB Azure file share by copying over SMB from a Windows computer. NTFS permissions and timestamps must be preserved.\n\nWhich tool should you use?",
+  "choices": [
+   "AzCopy",
+   "Azure Storage Explorer",
+   "Azure Data Factory",
+   "Robocopy"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: AzCopy uses the REST API rather than SMB, and some file fidelity might be lost. It is useful for scripted cloud transfers where full NTFS fidelity is not required.",
+   "Incorrect: Storage Explorer loses most file fidelity, including ACLs, so permissions would not survive. Use it for browsing and small ad hoc transfers.",
+   "Incorrect: Data Factory does not copy file metadata, so permissions would be lost. It is designed for data integration pipelines rather than file server migration.",
+   "Correct: Robocopy copies over SMB to the mounted share and can preserve data, attributes, timestamps, NTFS ACLs, and owner information with its copy flags."
+  ],
+  "explanation": "A migration must keep file fidelity. Robocopy is a recommended SMB copy tool for Azure file shares, while REST-based or data pipeline tools can drop ACLs and other metadata.",
+  "ref": "https://learn.microsoft.com/azure/storage/files/storage-files-migration-overview"
+ },
+ {
+  "id": "5.1.6-02",
+  "obj": "5.1.6",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fourth Coffee must move 80 TiB from a Windows file server to Azure file shares for cloud-only use. The internet connection is slow and uploading over the network would take months. NTFS ACLs must be kept.\n\nWhat should you use for the bulk transfer?",
+  "choices": [
+   "Azure Data Box",
+   "Azure Storage Mover",
+   "Azure File Sync",
+   "Robocopy to a mounted share"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Data Box is an offline transfer device. You copy the data locally, ship it, and it is imported into SMB Azure file shares with ACLs, timestamps, and attributes preserved.",
+   "Incorrect: Storage Mover is a managed online migration service, so the data still crosses the slow connection. It is a strong choice for online moves or for delta copies after seeding.",
+   "Incorrect: File Sync uploads over the network and is aimed at hybrid caching or a move with adequate bandwidth. It does not remove the bandwidth limit.",
+   "Incorrect: Robocopy preserves fidelity but sends everything over the slow link. It suits online migrations and final catch-up passes after an offline transfer."
+  ],
+  "explanation": "When bandwidth is the limit, move the bulk offline with Azure Data Box and use an online tool for the changes made in the meantime.",
+  "ref": "https://learn.microsoft.com/azure/storage/files/storage-files-migration-overview"
+ },
+ {
+  "id": "5.1.6-03",
+  "obj": "5.1.6",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Tailspin Toys copies a busy on-premises share to an Azure file share with Robocopy. Users keep working during the copy. The outage must be as short as possible, and the target must match the source at cutover.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "Run Robocopy with /MIR repeatedly while users still work on the source.",
+   "Block user writes to the source and then run one final Robocopy /MIR pass.",
+   "Block user writes to the source before the first Robocopy run starts.",
+   "Use AzCopy sync for the final pass after users stop writing to the source.",
+   "Run Robocopy without /MIR for the final pass to protect the target data."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: the first run moves the bulk of the data and later mirror runs copy only the changes and deletions, which shortens the final pass without any outage.",
+   "Correct: freezing the source means the last mirror run captures every remaining change, so the target matches. The outage lasts only as long as that pass.",
+   "Incorrect: the first run can take a very long time, so users would be offline for most of the migration. This is acceptable only when downtime does not matter.",
+   "Incorrect: AzCopy sync does not remove files that were deleted on the source, so the target would not match, and it works over REST rather than SMB.",
+   "Incorrect: without mirroring, files deleted or renamed on the source remain on the target. Omit /MIR when you merge several sources into one target folder."
+  ],
+  "explanation": "Iterative mirror copies reduce the amount of data left for the cutover. Only the last pass needs the source to be read-only or offline, and its duration sets the downtime.",
+  "ref": "https://learn.microsoft.com/azure/storage/files/storage-files-migration-robocopy"
+ },
+ {
+  "id": "5.1.6-04",
+  "obj": "5.1.6",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Woodgrove Bank seeded an Azure file share with Azure Data Box from a folder on Server1. Users kept changing files on Server1 while the device was in transit. Server1 is now the first server endpoint in a new sync group. You must update the cloud share to match Server1 without creating conflict files.\n\nWhich initial sync option should you select?",
+  "choices": [
+   "Merge the server path content with the Azure file share content",
+   "Download the namespace first and then recall file content",
+   "Authoritatively overwrite the Azure file share with the server path",
+   "Download the namespace only and recall files when accessed"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: merge keeps both versions when same-named files differ, which creates conflict files, and keeps files deleted on the server. Use it when one side is empty.",
+   "Incorrect: this is an initial download option for bringing cloud data to a server, not for making the cloud match the server. It suits an empty server during recovery.",
+   "Correct: authoritative upload treats Server1 as the source of truth, mirrors its changes and deletions to the share, and avoids conflicts. It is made for Data Box seeding.",
+   "Incorrect: this also fills a server from the cloud as tiered files and does not push the newer server data as authoritative. It fits new branch endpoints with tiering."
+  ],
+  "explanation": "Authoritative upload is available only for the first server endpoint in a sync group and is meant for seeding scenarios where the server copy is slightly newer than the cloud. It behaves like a mirror from server to share.",
+  "ref": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-server-endpoint-create"
+ }
+]

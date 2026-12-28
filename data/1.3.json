@@ -1,0 +1,653 @@
+[
+ {
+  "id": "1.3.1-01",
+  "obj": "1.3.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "You run New-ADUser for User1 in the contoso.com domain and specify a name and SAM account name, but no password. The user cannot sign in.\n\nWhat should you expect about the new account?",
+  "choices": [
+   "The account is enabled and uses a blank password at first sign-in",
+   "The account is disabled until a password is set and it is enabled",
+   "The account is enabled and prompts User1 to choose a password",
+   "The account is locked out and unlocks automatically after some time"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: New-ADUser does not create a usable account with a blank password. Without a password the account is created disabled.",
+   "Correct: New-ADUser creates the account in a disabled state when no password is provided. Set a password and enable the account before the user can sign in.",
+   "Incorrect: A forced password change applies to an account that already has a password and is enabled. No prompt occurs for a disabled account.",
+   "Incorrect: Lockout results from repeated failed password attempts and follows the lockout policy. A newly created account without a password is disabled, not locked."
+  ],
+  "explanation": "New accounts without a password are disabled. Use -AccountPassword together with -Enabled $true to create an account that can sign in.",
+  "ref": "https://learn.microsoft.com/powershell/module/activedirectory/set-aduser"
+ },
+ {
+  "id": "1.3.1-02",
+  "obj": "1.3.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. wants a group that can be used to send email to a team in Exchange Server. The group must not be usable in access control lists on file servers.\n\nWhich group type should you create?",
+  "choices": [
+   "A security group",
+   "A domain local security group",
+   "A distribution group",
+   "A universal security group"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: Security groups can be mailed too, but they are security enabled and can be granted permissions, which the requirement excludes. Use them for access control.",
+   "Incorrect: Domain local scope describes where permissions can be granted and this is still a security group, so it could be placed in an access control list.",
+   "Correct: Distribution groups serve email collections and are not security enabled, so they cannot be added to a discretionary access control list.",
+   "Incorrect: Universal scope spans the forest, but a security group remains usable in access control lists. Choose it when members from several domains need permissions."
+  ],
+  "explanation": "Group type (security or distribution) is separate from group scope. Only security groups can be granted permissions.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups"
+ },
+ {
+  "id": "1.3.1-03",
+  "obj": "1.3.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. has a single domain. Finance users are placed in a group by department, and permissions on the finance share are assigned to a second group that describes the resource and access level. New hires should get access only by being added to the department group.\n\nWhich group design should you use?",
+  "choices": [
+   "Users into a domain local group, the domain local group into a global group with share permissions",
+   "Users into a distribution group, the distribution group into a domain local group with share permissions",
+   "Users into a universal group, the universal group into a global group with share permissions",
+   "Users into a global group, the global group into a domain local group with share permissions"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: A global group cannot contain a domain local group, so this nesting is not possible in AD DS.",
+   "Incorrect: A distribution group is not security enabled, so its membership does not add access to tokens for the share permissions.",
+   "Incorrect: A global group cannot contain universal groups. Universal groups fit multi-domain aggregation and nest into domain local groups.",
+   "Correct: This is the accounts, global, domain local, permissions pattern. Role membership lives in the global group and permissions stay on the resource group."
+  ],
+  "explanation": "Accounts go into global groups, global groups into domain local groups, and domain local groups receive permissions.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups"
+ },
+ {
+  "id": "1.3.1-04",
+  "obj": "1.3.1",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Woodgrove Bank wants to create a role group for claims staff in the OU named Groups. The group must hold only accounts from the woodgrovebank.com domain, be usable for permissions anywhere in the forest, be unable to contain accounts from other domains, and then receive the user adele.\n\nHow should you complete the PowerShell commands? To answer, select the appropriate options in the answer area.\n\n```powershell\nNew-ADGroup -Name Claims -Path \"OU=Groups,DC=woodgrovebank,DC=com\" -GroupCategory Security -GroupScope [[1]]\n[[2]] -Identity Claims -Members adele\n```\n\nWhich values should you use?",
+  "choices": [],
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Global",
+     "DomainLocal",
+     "Universal"
+    ],
+    "why": [
+     "Correct: Global groups hold accounts from their own domain and can be granted permissions in any domain of the forest and trusting domains.",
+     "Incorrect: A domain local group can be granted permissions only within its own domain, so it does not meet the forest-wide requirement.",
+     "Incorrect: Universal groups can hold accounts from any domain in the forest, which is broader than required and stored in the global catalog."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Add-ADGroupMember",
+     "Add-ADPrincipalGroupMembership",
+     "Set-ADGroup"
+    ],
+    "why": [
+     "Correct: Add-ADGroupMember adds members to the group named in -Identity through the -Members parameter.",
+     "Incorrect: Add-ADPrincipalGroupMembership works the other way around: -Identity is the principal and -MemberOf lists the groups, so these parameters do not fit.",
+     "Incorrect: Set-ADGroup changes group properties such as description or scope and has no -Members parameter."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "rationale": [],
+  "explanation": "New-ADGroup requires a name and a scope. Add-ADGroupMember manages membership from the group side.",
+  "ref": "https://learn.microsoft.com/powershell/module/activedirectory/new-adgroup"
+ },
+ {
+  "id": "1.3.1-05",
+  "obj": "1.3.1",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "The contoso.com forest has one domain. You review these groups: G1 is a global group that is a member of the global group G2. U1 is a universal group that contains another universal group.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "You can convert G1 to universal scope while it remains a member of G2.",
+   "You can convert U1 to global scope while it contains the other universal group.",
+   "A domain local group in contoso.com can contain G2."
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "No: A global group can be converted to universal only when it is not a member of another global group, because a universal group cannot be nested inside a global group.",
+   "No: Universal to global conversion requires that the group contains no other universal group, since global groups cannot contain universal groups.",
+   "Yes: Domain local groups accept global groups from any domain in the forest or a trusted domain, so G2 is a valid member."
+  ],
+  "explanation": "Scope conversions are blocked when the resulting nesting would break the scope rules of the parent or child group.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups"
+ },
+ {
+  "id": "1.3.1-06",
+  "obj": "1.3.1",
+  "difficulty": "easy",
+  "type": "order",
+  "stem": "Adatum Corporation wants to create the user Kim in an existing OU so that Kim can sign in. A new global security group named Sales must list Kim as its manager when it is created, and Kim must be a member of it.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "`New-ADUser -Name Kim -SamAccountName kim -AccountPassword $pw -Enabled $true`",
+   "`Set-ADUser -Identity kim -PasswordNotRequired $true`",
+   "`Add-ADGroupMember -Identity Sales -Members kim`",
+   "`$pw = Read-Host -AsSecureString`",
+   "`Add-ADPrincipalGroupMembership -Identity Sales -MemberOf kim`",
+   "`New-ADGroup -Name Sales -GroupScope Global -GroupCategory Security -ManagedBy kim`"
+  ],
+  "answer": [
+   3,
+   0,
+   5,
+   2
+  ],
+  "rationale": [
+   "Step 2: Creates the account with a password and enabled, so that the user can sign in.",
+   "Incorrect: This removes the password requirement for the account, which is not needed and weakens security for a normal user.",
+   "Step 4: Membership is added last because both the user and the group must already exist.",
+   "Step 1: The password must be captured as a secure string before it can be passed to New-ADUser.",
+   "Incorrect: The parameters are reversed: -Identity is the member and -MemberOf is the group, so this tries to add the group to the user.",
+   "Step 3: The group names kim as manager, so the user must already exist, and the group must exist before members are added."
+  ],
+  "explanation": "Objects must exist before they can be referenced, and a user needs a password and an enabled state to sign in.",
+  "ref": "https://learn.microsoft.com/powershell/module/activedirectory/add-adgroupmember"
+ },
+ {
+  "id": "1.3.1-07",
+  "obj": "1.3.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Tailspin Toys has a security group with domain local scope that is used for file permissions. The group contains user accounts and global groups from its domain. The forest is gaining more domains, and the same group must be assignable on resources in any of them.\n\nWhich action should you take?",
+  "choices": [
+   "Convert the group to global scope",
+   "Change the group category to distribution",
+   "Add the group to a new universal group",
+   "Convert the group to universal scope"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: A domain local group cannot be changed directly into a global group. Global groups also hold only accounts from their own domain.",
+   "Incorrect: A distribution group cannot be granted permissions at all, so this removes the access that the group provides.",
+   "Incorrect: A universal group cannot contain a domain local group, so this nesting fails. Universal groups take accounts, global groups and other universal groups.",
+   "Correct: A domain local group can be converted to universal when it contains no other domain local group, and universal groups can receive permissions in any domain of the forest."
+  ],
+  "explanation": "Universal scope is assignable forest-wide. Check the existing members before converting, because some nestings block conversion.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups"
+ },
+ {
+  "id": "1.3.1-08",
+  "obj": "1.3.1",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Relecloud plans a multi-domain forest. You need to choose two statements to include in the group design document that are accurate for AD DS security groups.\n\nWhich two statements should you include? Each correct answer presents a complete solution.",
+  "choices": [
+   "A universal group can contain global groups from any domain in the forest",
+   "A domain local group can contain global groups from any domain in the forest",
+   "A global group can contain user accounts from any domain in the forest",
+   "A domain local group can be granted permissions in any domain of the forest",
+   "A universal group can be a member of a global group in the same domain"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: Universal groups accept accounts, global groups and universal groups from any domain of the same forest, which is why they aggregate roles across domains.",
+   "Correct: Domain local groups accept accounts, global and universal groups from trusted domains, then receive permissions in their own domain.",
+   "Incorrect: Global groups hold only accounts and global groups from their own domain. Use a universal group to combine accounts from several domains.",
+   "Incorrect: Domain local groups can be assigned permissions only within their own domain. Choose a global or universal group for wider assignment.",
+   "Incorrect: Global groups cannot contain universal groups. Universal groups can be members of universal and domain local groups."
+  ],
+  "explanation": "Membership widens from global to universal to domain local, while permission assignment narrows to the domain local group's own domain.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups"
+ },
+ {
+  "id": "1.3.2-01",
+  "obj": "1.3.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has a forest with three domains. You need one group that contains global groups from all three domains and can be granted permissions on resources in any of the domains.\n\nWhich group scope should you use?",
+  "choices": [
+   "Global",
+   "Domain local",
+   "Universal",
+   "Builtin local"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: Global groups can contain only accounts and global groups from their own domain, so they cannot gather members from three domains.",
+   "Incorrect: Domain local groups accept members from other domains but can be granted permissions only in their own domain.",
+   "Correct: Universal groups can contain global groups from any domain in the forest and can be assigned permissions throughout the forest.",
+   "Incorrect: This scope belongs to default groups in the Builtin container and cannot be chosen for a group you create."
+  ],
+  "explanation": "Universal scope is designed to aggregate global groups from multiple domains. Its membership is kept in the global catalog.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups"
+ },
+ {
+  "id": "1.3.2-02",
+  "obj": "1.3.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a forest trust with a partner forest. You need to give users from the partner forest access to a shared folder. You plan to add their global group to a group in your domain that holds the folder permissions.\n\nWhich group scope should your group have?",
+  "choices": [
+   "Global",
+   "Universal",
+   "Distribution group of any scope",
+   "Domain local"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: A global group accepts members only from its own domain, so a group from another forest cannot be added to it.",
+   "Incorrect: A universal group accepts members only from domains in the same forest, so a partner forest group cannot be added.",
+   "Incorrect: Distribution groups are not security enabled and cannot grant folder access, regardless of scope.",
+   "Correct: Only domain local groups can contain accounts and groups from other forests, which is why they are used to grant cross-forest access."
+  ],
+  "explanation": "Cross-forest members go into domain local groups. They are represented by foreign security principal objects.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups"
+ },
+ {
+  "id": "1.3.2-03",
+  "obj": "1.3.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Northwind Traders has users in the AD DS domain corp.northwindtraders.local. Users must sign in with a name in the form user@northwindtraders.com. No new domain may be created.\n\nWhich action should you perform first?",
+  "choices": [
+   "Add northwindtraders.com as an alternative UPN suffix for the forest",
+   "Change the NetBIOS name of the domain to NORTHWINDTRADERS",
+   "Add northwindtraders.com as a conditional forwarder on the DNS servers",
+   "Create a realm trust to northwindtraders.com"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: An alternative UPN suffix in the forest can then be selected for user accounts without creating a domain.",
+   "Incorrect: The NetBIOS name affects the DOMAIN\\user format, not the suffix after the @ in a user principal name.",
+   "Incorrect: A forwarder changes how DNS queries are answered and does not offer a new UPN suffix to accounts.",
+   "Incorrect: A realm trust connects to a non-Windows Kerberos realm and is not needed to change sign-in names."
+  ],
+  "explanation": "A UPN suffix can be any domain name in the forest or an alternate name added to the forest's UPN suffix list.",
+  "ref": "https://learn.microsoft.com/windows/win32/ad/naming-properties"
+ },
+ {
+  "id": "1.3.2-04",
+  "obj": "1.3.2",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Litware, Inc. needs the UPN suffix litware.com added to the forest litware.local, and the existing user User1 must sign in as user1@litware.com.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\nGet-ADForest | [[1]] -UPNSuffixes @{Add=\"litware.com\"}\nSet-ADUser -Identity User1 [[2]] \"user1@litware.com\"\n```\n\nWhich values should you use?",
+  "choices": [],
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Set-ADForest",
+     "Set-ADDomain",
+     "Set-ADOrganizationalUnit"
+    ],
+    "why": [
+     "Correct: Set-ADForest modifies forest properties and has the -UPNSuffixes parameter, so the suffix becomes available in all domains.",
+     "Incorrect: Set-ADDomain changes domain properties. The alternative UPN suffix list shown here is managed on the forest object.",
+     "Incorrect: Set-ADOrganizationalUnit changes OU properties. It does not add the suffix for the forest."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-UserPrincipalName",
+     "-SamAccountName",
+     "-DisplayName"
+    ],
+    "why": [
+     "Correct: -UserPrincipalName sets the logon name in the name@suffix format, which is what the user signs in with.",
+     "Incorrect: -SamAccountName is the pre-Windows 2000 logon name used in the DOMAIN\\name format and does not carry a suffix.",
+     "Incorrect: -DisplayName is the friendly name shown in address books and has no effect on sign-in."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "rationale": [],
+  "explanation": "Add the suffix on the forest, then assign it to users by changing their userPrincipalName.",
+  "ref": "https://learn.microsoft.com/powershell/module/activedirectory/set-adforest"
+ },
+ {
+  "id": "1.3.2-05",
+  "obj": "1.3.2",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "The forest contoso.com has the domains contoso.com and emea.contoso.com. A group named DL1 with domain local scope exists in contoso.com. A forest trust with fabrikam.com is configured in which contoso.com trusts fabrikam.com.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "DL1 can contain a user account from emea.contoso.com.",
+   "DL1 can be granted permissions on a file server in emea.contoso.com.",
+   "A user from fabrikam.com added to DL1 is represented by a foreign security principal object."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "rationale": [
+   "Yes: A domain local group accepts accounts from any domain in the forest or any trusted domain.",
+   "No: A domain local group can be granted permissions only in its own domain, contoso.com. Use a universal or global group for the emea server.",
+   "Yes: Principals from a trusted external forest are referenced in contoso.com through foreign security principal objects in the ForeignSecurityPrincipals container."
+  ],
+  "explanation": "Domain local groups are the entry point for external accounts, but they are usable only for resources of their own domain.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/get-adgroupmember-error-remote-forest-members"
+ },
+ {
+  "id": "1.3.2-06",
+  "obj": "1.3.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Alpine Ski House has a branch site with a domain controller and poor WAN connectivity. The branch has 60 users who sign in often. You want to reduce sign-in dependency on a global catalog in the hub without making the branch domain controller a global catalog.\n\nWhich site setting should you enable?",
+  "choices": [
+   "Try Next Closest Site",
+   "Bridge all site links",
+   "A preferred bridgehead server",
+   "Universal group membership caching"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: This Group Policy setting helps clients choose a DC in a nearby site. It does not cache universal group memberships on the branch DC.",
+   "Incorrect: This affects how replication routes are formed between sites and has no role in sign-in group lookups.",
+   "Incorrect: A preferred bridgehead controls which DC handles intersite replication. It does not remove the need to query a global catalog at sign-in.",
+   "Correct: The branch DC caches universal group memberships, so sign-ins do not need a global catalog every time and full forest replication is avoided."
+  ],
+  "explanation": "Universal groups are resolved by using the global catalog. Caching them on branch DCs is an alternative to hosting a GC locally.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+ },
+ {
+  "id": "1.3.2-07",
+  "obj": "1.3.2",
+  "difficulty": "easy",
+  "type": "order",
+  "stem": "Lamna Healthcare Company has a one-way forest trust in which lamna.com trusts partner.com. Researchers from partner.com need Modify access to the folder Research on a file server in lamna.com. You must use group-based access. The change procedure requires that the partner forest is prepared first and that a group has its members before it receives permissions.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "In lamna.com, create a universal group and add the partner.com group to it",
+   "In lamna.com, create a domain local group",
+   "Grant the domain local group Modify permission on the Research folder",
+   "In partner.com, grant permissions on the folder to the global group",
+   "In partner.com, add the researchers to a global group",
+   "Add the partner.com global group to the domain local group"
+  ],
+  "answer": [
+   4,
+   1,
+   5,
+   2
+  ],
+  "rationale": [
+   "Incorrect: A universal group cannot contain members from another forest, so this nesting fails.",
+   "Step 2: Only a domain local group can contain members from another forest, so create it in the domain of the resource.",
+   "Step 4: Permissions go on the resource group last, so access follows group membership.",
+   "Incorrect: The folder is on a lamna.com server, so permissions are set in lamna.com and partner administrators do not manage that resource.",
+   "Step 1: Accounts from the trusted forest are grouped in their own domain first, which keeps membership with the partner administrators.",
+   "Step 3: The nesting links the trusted accounts to the local resource group."
+  ],
+  "explanation": "Across forests use the pattern: accounts into global groups in the trusted forest, then into domain local groups in the trusting domain that hold permissions.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups"
+ },
+ {
+  "id": "1.3.2-08",
+  "obj": "1.3.2",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Woodgrove Bank runs a PowerShell session on a domain controller in emea.woodgrovebank.com. You must add the user jsmith from apac.woodgrovebank.com to the universal group AllAuditors in emea.woodgrovebank.com.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "Retrieve the user with Get-ADUser and -Server apac.woodgrovebank.com",
+   "Pass that object to Add-ADGroupMember with -Server emea.woodgrovebank.com",
+   "Change the scope of AllAuditors to domain local",
+   "Create a shortcut trust between the emea and apac domains",
+   "Add jsmith to a foreign security principal object first"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: The cmdlet searches the current domain by default, so -Server points it at a domain controller of the user's domain to obtain the user object.",
+   "Correct: The group is in emea, so the membership change is made on a domain controller of the group's domain by using the retrieved user object.",
+   "Incorrect: A universal group already accepts accounts from any domain in the forest, so no scope change is needed.",
+   "Incorrect: Domains of one forest already trust each other transitively. A shortcut trust only shortens authentication paths.",
+   "Incorrect: Foreign security principals represent accounts from trusted domains outside the forest, not accounts from another domain of the same forest."
+  ],
+  "explanation": "Cross-domain membership changes are done by reading the member from its own domain and writing to the group's domain.",
+  "ref": "https://learn.microsoft.com/powershell/module/activedirectory/add-adgroupmember"
+ },
+ {
+  "id": "1.3.3-01",
+  "obj": "1.3.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. runs a web application on six IIS servers behind a load balancer. All instances must use the same domain identity, and the password must be managed automatically.\n\nWhich account type should you use?",
+  "choices": [
+   "A standalone managed service account (sMSA)",
+   "A virtual account",
+   "A delegated managed service account (dMSA)",
+   "A group managed service account (gMSA)"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: An sMSA can be used on one computer only, so it cannot serve six load-balanced servers.",
+   "Incorrect: A virtual account is local to each server and accesses the network as the computer account, so the farm would not share one identity.",
+   "Incorrect: A dMSA is bound to specified machine identities for one server and is not listed for load-balanced apps.",
+   "Correct: A gMSA provides one domain identity to several servers, with a password that domain controllers generate and rotate. That suits load-balanced farms."
+  ],
+  "explanation": "Use gMSA when a service runs on multiple servers or behind a load balancer.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-service-accounts"
+ },
+ {
+  "id": "1.3.3-02",
+  "obj": "1.3.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "A Windows service runs on a single member server and reads only local files. It does not need a domain account, and you want no password administration.\n\nWhich account type should you use?",
+  "choices": [
+   "A virtual account",
+   "A group managed service account",
+   "A standalone managed service account",
+   "A standard domain user account"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Virtual accounts are managed local accounts in the NT SERVICE form that need no password management and fit a single-server service.",
+   "Incorrect: A gMSA is a domain account that needs a KDS root key and is meant for services that share an identity across servers.",
+   "Incorrect: An sMSA is a domain account, which the requirement says the service does not need.",
+   "Incorrect: A standard domain account needs an administrator to set and rotate its password, which conflicts with the requirement."
+  ],
+  "explanation": "Virtual accounts give per-service local identities without password work. On the network they use the computer account.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-service-accounts"
+ },
+ {
+  "id": "1.3.3-03",
+  "obj": "1.3.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. wants to replace a standard user account that runs a service on one Windows Server 2025 member server. The new account must be bound to that machine identity, and the old account password must be disabled as part of a supported migration. The domain has Windows Server 2025 domain controllers.\n\nWhich account type should you use?",
+  "choices": [
+   "A group managed service account (gMSA)",
+   "A delegated managed service account (dMSA)",
+   "A standalone managed service account (sMSA)",
+   "A virtual account"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: A gMSA password can be retrieved by authorized hosts and is not device bound. It does not provide a migration that disables the old user account.",
+   "Correct: A dMSA can supersede a traditional service account, ties authentication to specified machine identities and disables the old account password.",
+   "Incorrect: An sMSA is limited to one computer but has no built-in migration that supersedes a standard account and disables its password.",
+   "Incorrect: A virtual account is a local identity that uses the computer account on the network and cannot take over a domain service account."
+  ],
+  "explanation": "dMSA is new in Windows Server 2025 and supports migrating a traditional service account to a machine-bound managed account.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-overview"
+ },
+ {
+  "id": "1.3.3-04",
+  "obj": "1.3.3",
+  "difficulty": "medium",
+  "type": "order",
+  "stem": "Litware, Inc. needs a gMSA named svcWeb for two servers that are members of the security group WebHosts. No KDS root key exists in the domain. The account must be usable on a member server.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "`Install-ADServiceAccount -Identity svcWeb` on each web server",
+   "`Reset-ADServiceAccountPassword -Identity svcWeb`",
+   "`Add-KdsRootKey -EffectiveImmediately` on a domain controller",
+   "`New-ADServiceAccount -Name svcWeb -RestrictToSingleComputer`",
+   "`Test-ADServiceAccount -Identity svcWeb` on each web server",
+   "`New-ADServiceAccount -Name svcWeb -DNSHostName svcWeb.litware.com -PrincipalsAllowedToRetrieveManagedPassword WebHosts`"
+  ],
+  "answer": [
+   2,
+   5,
+   0,
+   4
+  ],
+  "rationale": [
+   "Step 3: Installs the account on each host that will run the service, after the host is authorized.",
+   "Incorrect: Password reset applies to standalone managed service accounts, not to group managed service accounts, whose passwords the DCs manage.",
+   "Step 1: Domain controllers need a KDS root key before they can generate gMSA passwords. Allow time for replication before continuing.",
+   "Incorrect: This creates a standalone account for one computer, which cannot be shared by two web servers.",
+   "Step 4: Verifies that the host can retrieve the password and use the account.",
+   "Step 2: Creates the gMSA and authorizes the WebHosts group to retrieve its password."
+  ],
+  "explanation": "KDS root key, then account with authorized principals, then install and test on each host.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts"
+ },
+ {
+  "id": "1.3.3-05",
+  "obj": "1.3.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Adatum Corporation created a gMSA with the default password rotation interval. The security team now requires rotation every 15 days for this service.\n\nWhich action should you take?",
+  "choices": [
+   "Run Set-ADServiceAccount to change the interval on the existing account",
+   "Lower the maximum password age in the Default Domain Policy",
+   "Run Reset-ADServiceAccountPassword for the gMSA every 15 days",
+   "Create a new gMSA with the required interval and move the service to it"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: The interval cannot be changed after creation. Set-ADServiceAccount updates other properties such as the display name.",
+   "Incorrect: The domain password policy does not drive gMSA rotation, which follows the interval stored on the account.",
+   "Incorrect: Password reset applies to standalone managed service accounts and not to gMSAs.",
+   "Correct: The interval can be set only when a gMSA is created, so a new account with ManagedPasswordIntervalInDays set to 15 is required."
+  ],
+  "explanation": "gMSA passwords rotate every 30 days by default, and the interval is fixed at creation.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts"
+ },
+ {
+  "id": "1.3.3-06",
+  "obj": "1.3.3",
+  "difficulty": "easy",
+  "type": "dragdrop",
+  "stem": "You design service identities for Northwind Traders.\n\nWhich account type should you use for each workload? To answer, drag the appropriate account types to the correct workloads. Each account type may be used once, more than once, or not at all.",
+  "choices": [
+   "Group managed service account",
+   "Standalone managed service account",
+   "Virtual account",
+   "Standard domain user account"
+  ],
+  "targets": [
+   "Scheduled task that runs the same way on eight load-balanced servers with one identity",
+   "Domain identity with automatic passwords that cannot be used on a second server, without dMSA",
+   "Per-service local identity with no password work and no new AD object"
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "Only a gMSA gives several servers one managed domain identity among these options.",
+   "An sMSA is the managed domain account that is restricted to one computer, so it cannot be used on a second server.",
+   "A virtual account is created locally and requires no directory object or password."
+  ],
+  "notes": [
+   "A domain account with automatically managed passwords that several servers can share, for farms and load-balanced services.",
+   "A domain account with automatic password management for services on one computer. It cannot be shared among computers.",
+   "A managed local account that needs no password administration and uses the computer account on the network.",
+   "A normal user account whose password an administrator sets and rotates manually under domain password policy."
+  ],
+  "explanation": "Choose by scope: many servers, one server with a domain identity, or a local service identity.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-service-accounts"
+ },
+ {
+  "id": "1.3.3-07",
+  "obj": "1.3.3",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Tailspin Toys plans to use gMSAs for a service on four servers in one domain. You review the requirements before deployment.\n\nWhich two actions should you perform so that the servers can use the gMSA? Each correct answer presents part of the solution.",
+  "choices": [
+   "Authorize a group of the server computer accounts to retrieve the managed password",
+   "Ensure that a KDS root key exists and has replicated to the domain controllers",
+   "Set a password for the gMSA and record it in each server configuration",
+   "Create a standalone managed service account for each server instead",
+   "Enable Credential Guard on the servers and migrate from a standard account"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: Only principals listed in PrincipalsAllowedToRetrieveManagedPassword can get the password, and a security group simplifies adding hosts.",
+   "Correct: Domain controllers need the KDS root key to generate the password. New keys can take up to 10 hours to be used safely.",
+   "Incorrect: Domain controllers generate gMSA passwords and hosts retrieve them, so an administrator does not set or store one.",
+   "Incorrect: Four separate sMSAs would give each server a different identity and do not satisfy the shared gMSA design.",
+   "Incorrect: This relates to delegated managed service accounts and migration, which is not needed to use a gMSA."
+  ],
+  "explanation": "gMSA needs a KDS root key and authorized hosts; passwords are managed by the domain controllers.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/create-the-key-distribution-services-kds-root-key"
+ },
+ {
+  "id": "1.3.3-08",
+  "obj": "1.3.3",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Relecloud has Windows Server 2025 domain controllers. A team wants to adopt delegated managed service accounts.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "An existing gMSA can be migrated to a dMSA.",
+   "Three separate standard service accounts can be migrated into one shared dMSA.",
+   "After a standard service account is migrated, authentication with its old password is blocked."
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "No: Migration from an sMSA or gMSA to a dMSA is not supported. Migration applies to traditional service accounts.",
+   "No: Each service account needs its own dMSA, so several accounts cannot be migrated into a single one.",
+   "Yes: When a dMSA supersedes an account, the old password is disabled and requests are redirected to use the dMSA."
+  ],
+  "explanation": "dMSA migration supersedes one traditional account with one dMSA and disables the old password.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq"
+ }
+]

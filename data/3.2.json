@@ -1,0 +1,447 @@
+[
+ {
+  "id": "3.2.1-01",
+  "obj": "3.2.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. deploys a database on an Azure VM that runs Windows Server. The data disk must allow IOPS and throughput to be adjusted independently of its size, without downtime.\n\nWhich managed disk type should you use?",
+  "choices": [
+   "Premium SSD v2",
+   "Premium SSD v1",
+   "Standard SSD",
+   "Standard HDD"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Premium SSD v2 decouples performance from capacity. It cannot be an OS disk and does not support host caching, so check both before choosing it.",
+  "rationale": [
+   "Correct: Premium SSD v2 lets you set capacity, IOPS, and throughput separately and change performance without downtime, which matches both requirements for a data disk.",
+   "Incorrect: Premium SSD ties baseline IOPS and throughput to fixed size tiers, so more performance usually means a larger tier. Use it when predictable sizes or host caching are needed.",
+   "Incorrect: Standard SSD offers consistent performance for lighter workloads, with limits set by size. It suits web servers and test systems rather than tunable database I/O.",
+   "Incorrect: Standard HDD is the low-cost option for backups and infrequent access, with performance that is not independently adjustable."
+  ],
+  "ref": "https://learn.microsoft.com/azure/virtual-machines/disks-types"
+ },
+ {
+  "id": "3.2.1-02",
+  "obj": "3.2.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. runs SQL Server on an Azure VM. The transaction log files are on a dedicated Premium SSD data disk. You must configure host caching to protect write durability.\n\nWhat host caching setting should you use for the log disk?",
+  "choices": [
+   "Write Accelerator",
+   "None",
+   "Read-only",
+   "Read/write"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Match caching to the I/O pattern: ReadOnly for read-heavy data disks, None for write-heavy log disks, and the default for the OS disk.",
+  "rationale": [
+   "Incorrect: Write Accelerator is available only on M-series VMs, and the stem names no such size. Use it to lower log write latency on an M-series VM with Premium SSD.",
+   "Correct: Log writes are sequential and must reach stable storage at commit. None avoids the host cache acknowledging writes early and keeps cache capacity for data reads.",
+   "Incorrect: Read-only caching helps data file disks that are read often. For log disks it gives little benefit and SQL Server guidance says to disable caching.",
+   "Incorrect: Read/write caching can acknowledge writes before they are persisted, which risks data loss. It is the default for the OS disk, not for database files."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/performance-guidelines-best-practices-storage"
+ },
+ {
+  "id": "3.2.1-03",
+  "obj": "3.2.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. requires that the temporary disk and disk caches of a new Windows Server Azure VM be encrypted at rest and that data flow encrypted to storage. The solution must not use the VM CPU.\n\nWhat should you enable?",
+  "choices": [
+   "Server-side encryption with a customer-managed key",
+   "Double encryption at rest",
+   "Encryption at host",
+   "Azure Disk Encryption"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Server-side encryption is always on for managed disks. Encryption at host extends it to temporary disks and caches, and runs on the host instead of in the guest.",
+  "rationale": [
+   "Incorrect: Server-side encryption protects data persisted to managed disks, but it does not encrypt the temporary disk or the caches. Use a disk encryption set when you must control keys.",
+   "Incorrect: Double encryption adds a second encryption layer to persisted disks, snapshots, and images. It does not address temporary disks or caches.",
+   "Correct: Encryption at host encrypts the temporary disk and the OS and data disk caches on the host and keeps data encrypted to storage, without consuming guest CPU.",
+   "Incorrect: Azure Disk Encryption uses BitLocker inside the guest, which consumes VM CPU. It is also scheduled for retirement, so Microsoft recommends encryption at host for new VMs."
+  ],
+  "ref": "https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview"
+ },
+ {
+  "id": "3.2.1-04",
+  "obj": "3.2.1",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Tailspin Toys must increase the OS disk of an Azure VM named VM1 from 127 GiB to 256 GiB and make the space usable in Windows Server. OS disks require the VM to be deallocated for expansion.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `Stop-AzVM` to deallocate VM1.",
+   "Run `Start-AzVM` to start VM1.",
+   "Set `DiskSizeGB` to 256 on the disk object and run `Update-AzDisk`.",
+   "In VM1, run `Initialize-Disk` for the OS disk.",
+   "Run `New-AzDisk` to create a 256 GiB empty disk.",
+   "In VM1, extend the C: volume by using Disk Management or diskpart."
+  ],
+  "answer": [
+   0,
+   2,
+   1,
+   5
+  ],
+  "explanation": "Resizing is two layers: the Azure disk and then the Windows volume. Data disks can often grow online, but OS disks in this scenario need deallocation. Disks cannot be shrunk.",
+  "rationale": [
+   "Step 1: An OS disk can be resized only while the VM is deallocated, so this comes first.",
+   "Step 3: The guest operating system must be running before you can change its volume.",
+   "Step 2: Update-AzDisk applies the new size to the managed disk while the VM is deallocated.",
+   "Incorrect: The OS disk is already initialized and holds partitions. Initialization applies to new, empty disks.",
+   "Incorrect: An empty new disk does not contain Windows. The existing managed disk is resized in place.",
+   "Step 4: The larger disk adds unallocated space. Extending the volume makes it available to Windows."
+  ],
+  "ref": "https://learn.microsoft.com/azure/virtual-machines/windows/expand-disks"
+ },
+ {
+  "id": "3.2.2-01",
+  "obj": "3.2.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Northwind Traders has three VMs in an availability set. You try to resize one VM, but the new size is not available on the hardware cluster that hosts the set.\n\nWhat should you do?",
+  "choices": [
+   "Deallocate only the VM that you resize, then start it again",
+   "Restart the VM from the Azure portal, then run the resize again",
+   "Change the availability set fault domain count, then resize the VM",
+   "Deallocate all VMs in the availability set, then resize and start them"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Resizing restarts a VM. If the size is missing on the current cluster, deallocation is required, and for availability sets it applies to every member.",
+  "rationale": [
+   "Incorrect: The other running VMs keep the set tied to the current cluster, so the size stays unavailable. This works for a VM outside an availability set.",
+   "Incorrect: A restart keeps the VM on the same cluster and does not change which sizes it offers. Restart to resolve guest problems, not size availability.",
+   "Incorrect: The fault domain count cannot be changed after the set is created, and it does not control which VM sizes the cluster offers.",
+   "Correct: VMs in a set are pinned to a cluster. Deallocating all of them lets Azure allocate the set again on a cluster that offers the new size."
+  ],
+  "ref": "https://learn.microsoft.com/azure/virtual-machines/sizes/resize-vm"
+ },
+ {
+  "id": "3.2.2-02",
+  "obj": "3.2.2",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Fabrikam, Inc. has a virtual machine scale set named VMSS1. You must keep between 2 and 10 instances and add three instances when average CPU exceeds 70 percent for 5 minutes.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```azurecli\naz monitor autoscale create --resource-group RG1 --resource VMSS1 \\\n  --resource-type Microsoft.Compute/virtualMachineScaleSets --name auto1 \\\n  --min-count 2 [[1]] 10 --count 2\n\naz monitor autoscale rule create --resource-group RG1 --autoscale-name auto1 \\\n  --condition \"Percentage CPU > 70 avg 5m\" [[2]]\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "--count",
+     "--min-count",
+     "--max-count"
+    ],
+    "why": [
+     "Incorrect: --count is the default number of instances in the profile and is already set to 2 in the command.",
+     "Incorrect: --min-count sets the lower limit, which is already 2. Repeating it would not define an upper bound.",
+     "Correct: --max-count sets the upper limit of the autoscale profile, so the scale set does not exceed 10 instances."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "--scale to 3",
+     "--scale out 3",
+     "--scale in 3"
+    ],
+    "why": [
+     "Incorrect: --scale to sets the capacity to exactly 3, so it would not add three instances to the current number.",
+     "Correct: --scale out 3 adds three instances when the condition is met, which is the required action.",
+     "Incorrect: --scale in removes instances. It belongs to a rule that reacts to low load."
+    ]
+   }
+  ],
+  "answer": [
+   2,
+   1
+  ],
+  "explanation": "An autoscale setting defines minimum, maximum, and default capacity, and rules define when and how much to scale. Pair scale-out rules with scale-in rules.",
+  "ref": "https://learn.microsoft.com/azure/virtual-machine-scale-sets/tutorial-autoscale-cli"
+ },
+ {
+  "id": "3.2.2-03",
+  "obj": "3.2.2",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Wingtip Toys runs a web application on a virtual machine scale set. New image versions must reach existing instances in batches so that the application stays available, and when the set scales in, the oldest instances must be removed first.\n\nWhich two settings should you configure? Each correct answer presents part of the solution.",
+  "choices": [
+   "Set the scale-in policy to OldestVM",
+   "Set the upgrade policy mode to Automatic",
+   "Set the upgrade policy mode to Manual",
+   "Set the scale-in policy to NewestVM",
+   "Set the upgrade policy mode to Rolling"
+  ],
+  "answer": [
+   0,
+   4
+  ],
+  "explanation": "Upgrade policy decides how model changes reach instances. Scale-in policy decides which instances are deleted when capacity drops.",
+  "rationale": [
+   "Correct: The OldestVM scale-in policy removes the oldest instances first when capacity is reduced, after balancing across zones.",
+   "Incorrect: Automatic mode gives no guarantee about order and can take many instances down at the same time. Use it for development and test sets.",
+   "Incorrect: Manual mode leaves existing instances unchanged until you update them yourself. Use it when you want to control each instance update.",
+   "Incorrect: NewestVM removes the most recently created instances first, the opposite of the requirement. Use it to keep long-running instances.",
+   "Correct: Rolling mode updates existing instances in batches with health controls, so the application stays available while the new model is applied."
+  ],
+  "ref": "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy"
+ },
+ {
+  "id": "3.2.3-01",
+  "obj": "3.2.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adventure Works runs two Azure VMs behind a load balancer. The application must remain available if an entire datacenter in the region fails.\n\nWhat should you use?",
+  "choices": [
+   "Update domains",
+   "Proximity placement groups",
+   "Availability zones",
+   "Availability sets"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Match the construct to the failure: availability sets for hardware and maintenance within a datacenter, availability zones for datacenter failures.",
+  "rationale": [
+   "Incorrect: Update domains control which VMs restart together during planned maintenance. They offer no protection against a datacenter failure.",
+   "Incorrect: A proximity placement group keeps VMs physically close to reduce latency, which works against resilience to a datacenter failure.",
+   "Correct: Zones are physically separate datacenters with independent power, cooling, and networking, so placing the VMs in different zones survives a datacenter failure.",
+   "Incorrect: An availability set spreads VMs over racks within one datacenter area, so it protects against rack failures and maintenance but not loss of the datacenter."
+  ],
+  "ref": "https://learn.microsoft.com/azure/virtual-machines/availability"
+ },
+ {
+  "id": "3.2.3-02",
+  "obj": "3.2.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Proseware, Inc. has a running Windows Server Azure VM that was deployed without an availability set. The VM must become a member of a new availability set and keep its data.\n\nWhat should you do?",
+  "choices": [
+   "Update the VM properties to add the availability set while it is deallocated",
+   "Move the VM to a resource group that contains the availability set",
+   "Redeploy the VM so that it is placed on a new host in the set",
+   "Delete the VM, keep its disks, and create a new VM in the availability set"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Placement choices such as availability sets and zones are made at creation. Plan them up front, or recreate the VM from its existing disks.",
+  "rationale": [
+   "Incorrect: Availability set membership is not a property you can change after creation, even when the VM is deallocated. Resizing is what deallocation enables.",
+   "Incorrect: Moving resources changes their management container, not the physical placement of the VM in fault and update domains.",
+   "Incorrect: Redeploy moves a VM to another host to fix problems, but it does not assign an availability set.",
+   "Correct: A VM can join an availability set only when it is created. Keeping the disks and creating the VM again preserves the data and places it in the set."
+  ],
+  "ref": "https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/allocation-failure"
+ },
+ {
+  "id": "3.2.3-03",
+  "obj": "3.2.3",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Fourth Coffee places four VMs in an availability set that has 3 fault domains and 5 update domains in one region.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "You can change the number of fault domains of this availability set later.",
+   "During planned maintenance, only one update domain is restarted at a time.",
+   "The availability set protects the VMs against the loss of a whole datacenter."
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Availability sets use fault domains for shared power and switching and update domains for maintenance. They reach a 99.95 percent SLA with two or more VMs.",
+  "rationale": [
+   "No: Fault domain and update domain counts are fixed when the availability set is created. A different count requires a new set and new VMs.",
+   "Yes: Azure restarts one update domain at a time and allows it to recover before starting the next, which keeps other VMs running.",
+   "No: Availability sets isolate hardware and maintenance events but share infrastructure such as the datacenter network. Availability zones cover datacenter failures."
+  ],
+  "ref": "https://learn.microsoft.com/azure/virtual-machines/availability-set-overview"
+ },
+ {
+  "id": "3.2.4-01",
+  "obj": "3.2.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Relecloud has Azure VMs that need RDP from administrators occasionally. Port 3389 must be blocked by default and opened only on request, for an approved source address and a limited time.\n\nWhich feature should you use?",
+  "choices": [
+   "Azure Firewall DNAT rules that publish port 3389",
+   "Just-in-time VM access in Microsoft Defender for Cloud",
+   "Azure Bastion with a Basic SKU deployment",
+   "Application security groups in network security rules"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "JIT reduces the exposure of management ports by keeping them closed until a user with permission requests access. Rules revert when the window ends.",
+  "rationale": [
+   "Incorrect: DNAT publishes the port through the firewall permanently unless someone changes the rule. It does not provide per-request, time-bound access.",
+   "Correct: JIT creates deny rules for management ports and opens them only after an approved request, for chosen source IP addresses and a time window. It requires Defender for Servers Plan 2.",
+   "Incorrect: Bastion gives RDP through the portal without exposing the VM, but it does not open and close port 3389 on request with a time window.",
+   "Incorrect: Application security groups group network interfaces so rules can name roles instead of addresses. They add no request or time-limit workflow."
+  ],
+  "ref": "https://learn.microsoft.com/azure/defender-for-cloud/just-in-time-access-overview"
+ },
+ {
+  "id": "3.2.4-02",
+  "obj": "3.2.4",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Margie's Travel plans Azure Bastion for three environments.\n\nWhich Bastion SKU should you use for each environment? To answer, drag the appropriate SKUs to the correct environments. Each SKU may be used once, more than once, or not at all.",
+  "choices": [
+   "Developer",
+   "Basic",
+   "Standard",
+   "Premium"
+  ],
+  "targets": [
+   "A test subscription: one administrator connects to one VM at a time at no charge",
+   "A production network: administrators connect by using the RDP client on their own computers",
+   "A regulated network: sessions must be recorded for audit"
+  ],
+  "answer": [
+   0,
+   2,
+   3
+  ],
+  "rationale": [
+   "Developer is the free SKU on shared infrastructure and fits a single-connection test scenario.",
+   "Native client connections start at the Standard SKU, so Standard meets this need without paying for Premium features.",
+   "Session recording is a Premium feature, so only that SKU meets the audit requirement."
+  ],
+  "notes": [
+   "Free tier on shared infrastructure for development and test, supporting one VM connection at a time in select regions.",
+   "Dedicated deployment with fixed capacity for browser-based connections in production with moderate demand.",
+   "Adds scaling and features such as native client support, IP-based connections, shareable links, and custom ports.",
+   "Includes Standard features plus session recording and private-only deployment."
+  ],
+  "explanation": "Choose the lowest SKU that provides the required feature. Capability increases from Developer through Premium.",
+  "ref": "https://learn.microsoft.com/azure/bastion/bastion-overview"
+ },
+ {
+  "id": "3.2.4-03",
+  "obj": "3.2.4",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Coho Winery needs administrators to connect to an Azure VM in VNet1 by using the Windows Remote Desktop client through Azure Bastion. A Standard SKU public IP address already exists, and VNet1 has no Bastion subnet.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `az network bastion create` with `--sku Basic` in VNet1.",
+   "Run `az network bastion create` with `--sku Standard` in VNet1.",
+   "Run `az network bastion rdp` with `--target-resource-id` for the VM.",
+   "Run `az network bastion update` with `--enable-tunneling true`.",
+   "Run `az network vnet subnet create` with the name GatewaySubnet.",
+   "Run `az network vnet subnet create` with the name AzureBastionSubnet and a /26 prefix."
+  ],
+  "answer": [
+   5,
+   1,
+   3,
+   2
+  ],
+  "explanation": "Native client access needs a dedicated AzureBastionSubnet, a Standard or higher host, and native client support turned on.",
+  "rationale": [
+   "Incorrect: Basic does not support native client connections, so the RDP command would fail.",
+   "Step 2: The host is deployed into that subnet and uses the public IP. Standard is the minimum SKU for native client connections.",
+   "Step 4: With the host and tunneling ready, this command opens the local Remote Desktop client to the VM.",
+   "Step 3: Native client support is a setting on an existing host and must be enabled before the client can connect.",
+   "Incorrect: GatewaySubnet is reserved for VPN and ExpressRoute gateways. Bastion does not use it.",
+   "Step 1: Bastion requires a dedicated subnet with exactly this name, and /26 or larger, before the host can be deployed."
+  ],
+  "ref": "https://learn.microsoft.com/azure/bastion/bastion-connect-vm-rdp-windows"
+ },
+ {
+  "id": "3.2.5-01",
+  "obj": "3.2.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Tailspin Toys runs a domain controller on an Azure VM. The VM must keep the same private IP address after it is deallocated and started again.\n\nWhat should you do?",
+  "choices": [
+   "Set the IP configuration of the NIC to a static private IP assignment",
+   "Configure a manual IPv4 address in the Windows network adapter",
+   "Assign a static public IP address to the network interface",
+   "Add a second dynamic IP configuration to the network interface of the VM"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "In Azure, private IP assignment is managed on the network interface. Deallocation can release dynamic addresses, so servers such as DNS and domain controllers use static ones.",
+  "rationale": [
+   "Correct: A static assignment on the Azure network interface reserves the address for the NIC, and Azure supplies it to Windows, so it survives deallocation.",
+   "Incorrect: Azure does not learn about an address typed into the guest, so the platform and the OS can disagree and connectivity can be lost. Set the address in Azure instead.",
+   "Incorrect: A static public IP fixes the internet-facing address only. The private address could still change after deallocation.",
+   "Incorrect: A second dynamic configuration adds another address that can also change. Use extra IP configurations to host several services or sites."
+  ],
+  "ref": "https://learn.microsoft.com/azure/virtual-network/ip-services/virtual-network-multiple-ip-addresses-portal"
+ },
+ {
+  "id": "3.2.5-02",
+  "obj": "3.2.5",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Northwind Traders has an Azure VM named VM1 that uses a supported size and is not in an availability set. You must enable accelerated networking on its existing NIC named Nic1.\n\nHow should you complete the script? To answer, select the appropriate options in the answer area.\n\n```powershell\n[[1]] -ResourceGroupName RG1 -Name VM1\n$nic = Get-AzNetworkInterface -ResourceGroupName RG1 -Name Nic1\n$nic.[[2]] = $true\n$nic | Set-AzNetworkInterface\nStart-AzVM -ResourceGroupName RG1 -Name VM1\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Restart-AzVM",
+     "Set-AzVM",
+     "Stop-AzVM"
+    ],
+    "why": [
+     "Incorrect: A restart leaves the VM allocated and running, so the NIC setting cannot be enabled.",
+     "Incorrect: Set-AzVM changes VM state such as generalizing or redeploying. It does not deallocate the VM in this form.",
+     "Correct: The VM must be stopped or deallocated before accelerated networking can be enabled on a NIC, and Stop-AzVM does that."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Primary",
+     "EnableAcceleratedNetworking",
+     "EnableIPForwarding"
+    ],
+    "why": [
+     "Incorrect: Primary marks which NIC is the main one on a VM with several NICs. It is unrelated to accelerated networking.",
+     "Correct: This NIC property turns on accelerated networking when you save the object with Set-AzNetworkInterface.",
+     "Incorrect: IP forwarding lets a NIC pass traffic not addressed to it, as a network virtual appliance does. It does not accelerate networking."
+    ]
+   }
+  ],
+  "answer": [
+   2,
+   1
+  ],
+  "explanation": "Accelerated networking is a NIC setting that needs a supported VM size and OS, and existing VMs must be deallocated to enable it.",
+  "ref": "https://learn.microsoft.com/azure/virtual-network/manage-accelerated-networking"
+ },
+ {
+  "id": "3.2.5-03",
+  "obj": "3.2.5",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Contoso, Ltd. cannot reach a web service on port 443 of VM1 from the internet. The NSG on the VM1 subnet allows inbound TCP 443. The NSG on the VM1 network interface has only default rules.\n\nWhat should you do?",
+  "choices": [
+   "Add an outbound allow rule for TCP 443 to the subnet NSG",
+   "Enable IP forwarding on the network interface of VM1",
+   "Add an inbound allow rule for TCP 443 to the network interface NSG",
+   "Raise the priority of the TCP 443 allow rule in the NSG of the subnet"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "When NSGs exist at both subnet and NIC level, both must allow inbound traffic. Effective security rules and IP flow verify show which rule decides.",
+  "rationale": [
+   "Incorrect: NSGs are stateful, so replies to allowed inbound connections are permitted. An outbound rule does not help inbound connections.",
+   "Incorrect: IP forwarding is for VMs that route traffic for other addresses, such as firewalls. It does not change NSG filtering.",
+   "Correct: Inbound traffic must pass the subnet NSG and then the NIC NSG. The NIC NSG only has defaults, which deny internet traffic, so it also needs an allow rule.",
+   "Incorrect: Priority orders rules inside one NSG only. The subnet NSG already allows the traffic, so the block is in the NIC NSG."
+  ],
+  "ref": "https://learn.microsoft.com/azure/virtual-network/network-security-group-how-it-works"
+ }
+]

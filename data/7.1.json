@@ -1,0 +1,892 @@
+[
+ {
+  "id": "7.1.1-01",
+  "obj": "7.1.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has a file server named Server1 that runs Windows Server. Users report that opening files is slow. You plan to use Performance Monitor to measure how long the disk takes to complete each read request.\n\nWhich counter should you add?",
+  "choices": [
+   "\\LogicalDisk(*)\\Avg. Disk sec/Read",
+   "\\LogicalDisk(*)\\Disk Reads/sec",
+   "\\LogicalDisk(*)\\Disk Read Bytes/sec",
+   "\\Process(*)\\IO Read Operations/sec"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: this counter reports the average time each read takes, which is disk latency. Sustained values above roughly 25 ms are a warning sign and above 50 ms are critical, which directly answers the requirement to measure completion time.",
+   "Incorrect: this counter measures the rate of read operations (IOPS), not the time each one takes. A disk can show low IOPS and still be slow. Use it to size the load on the disk or compare it with the rated IOPS of the storage.",
+   "Incorrect: this counter measures read throughput in bytes per second. It shows how much data moves but not how long a request waits. Use it when you suspect a bandwidth limit, for example during large file copies or backups.",
+   "Incorrect: this counter shows the read operation rate of each process. It helps you find which process causes disk load after latency is confirmed, but it does not measure the time the disk needs for a request."
+  ],
+  "explanation": "Latency counters (Avg. Disk sec/Read, /Write, /Transfer) show how long I/O takes. Rate counters such as Disk Reads/sec and Disk Read Bytes/sec show how much work is done, which helps explain latency but does not replace it.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows"
+ },
+ {
+  "id": "7.1.1-02",
+  "obj": "7.1.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. has a server named App1 that runs low on available physical memory every afternoon. You need to use Performance Monitor to identify which running application holds the most RAM.\n\nWhich counter should you add?",
+  "choices": [
+   "\\Process(*)\\Working Set",
+   "\\Memory\\Available MBytes",
+   "\\Memory\\% Committed Bytes In Use",
+   "\\Memory\\Pool Nonpaged Bytes"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the working set is the amount of physical memory a process uses at a point in time, and the (*) instance list shows every process side by side. That meets both constraints: physical RAM and a result per application.",
+   "Incorrect: this counter shows how much RAM is left for the whole system. It confirms the shortage that the stem already describes but has no per-process instances. Use it to detect and trend memory pressure on the server.",
+   "Incorrect: this counter shows how much of the commit limit (RAM plus page file) is in use for the whole system. It does not separate applications or isolate RAM. Use it to judge whether virtual memory is running out.",
+   "Incorrect: this counter measures kernel memory that cannot be paged out, mostly consumed by drivers. It does not attribute memory to applications. Use it when you suspect a driver memory leak in the kernel."
+  ],
+  "explanation": "Memory object counters describe the system as a whole, while Process object counters describe each process. To find the consumer, correlate Process Working Set with the drop in Available MBytes.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows"
+ },
+ {
+  "id": "7.1.1-03",
+  "obj": "7.1.1",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Fabrikam, Inc. uses Performance Monitor to investigate three servers that run Windows Server.\n\nWhich counter should you use for each requirement? To answer, drag the appropriate counters to the correct requirements. Each counter may be used once, more than once, or not at all.",
+  "choices": [
+   "\\LogicalDisk(*)\\Avg. Disk sec/Write",
+   "\\Memory\\Pages Output/sec",
+   "\\Processor(*)\\% Interrupt Time",
+   "\\System\\Processor Queue Length",
+   "\\LogicalDisk(*)\\% Free Space"
+  ],
+  "targets": [
+   "Server1: measure how long the disk takes to complete write requests",
+   "Server2: determine whether RAM pressure forces pages to be written to disk",
+   "Server3: determine whether a hardware device or driver keeps the processors busy"
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "Server1 asks for time per write request, which is write latency. Only Avg. Disk sec/Write reports seconds per operation for writes.",
+   "Server2 asks about pages leaving RAM. Pages Output/sec counts pages written to disk to free physical memory; a value that stays near zero means paging is not a RAM problem.",
+   "Server3 points at hardware or drivers. A high % Interrupt Time means the processor spends much of its time servicing device interrupts."
+  ],
+  "notes": [
+   "Average time per write request. Use it to find storage that is slow to commit data; sustained values above about 25 ms deserve attention.",
+   "Pages written to the page file each second to free RAM frames. Use it to decide whether memory shortage is causing disk paging.",
+   "Share of processor time spent servicing hardware interrupts. Use it when you suspect a faulty device or driver.",
+   "Number of threads waiting for a processor. Use it with processor usage to confirm that the CPU is a bottleneck, not to find device problems.",
+   "Percentage of unused space on a volume. Use it for capacity monitoring; it says nothing about speed, paging or interrupts."
+  ],
+  "explanation": "Match each symptom to the counter object that measures it. Latency, paging to disk, interrupt load and processor queuing are separate signals that point to different bottlenecks.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/support-tools/troubleshoot-issues-performance-monitor"
+ },
+ {
+  "id": "7.1.1-04",
+  "obj": "7.1.1",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Tailspin Toys has a Hyper-V host named Server1 on which processor usage stays above 90 percent. You use Performance Monitor. You need to determine whether threads are waiting for processor time and whether servicing hardware interrupts is consuming the processors.\n\nWhich two counters should you add? Each correct answer presents part of the solution.",
+  "choices": [
+   "\\System\\Processor Queue Length",
+   "\\Processor(*)\\% Interrupt Time",
+   "\\Processor(*)\\% User Time",
+   "\\System\\Context Switches/sec",
+   "\\Memory\\Pages Output/sec"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: this counter shows the number of threads that wait for a processor. Two or more per processor together with high CPU usage indicates that work is queuing, which answers the first half of the requirement.",
+   "Correct: this counter shows the share of time each processor spends servicing hardware interrupts. Very high values point to a device or driver problem, which answers the second half of the requirement.",
+   "Incorrect: this counter shows time spent running application code in user mode. It shows neither waiting threads nor interrupt handling. Use it to decide whether applications or the kernel account for the CPU load.",
+   "Incorrect: this counter shows how often processors switch between threads. A high rate can accompany contention, but it does not count waiting threads or isolate interrupts. Use it to investigate excessive threading.",
+   "Incorrect: this counter measures pages written to disk to free RAM. It diagnoses memory pressure, not processor queuing or interrupt load. Use it when the server seems slow because it is paging."
+  ],
+  "explanation": "A processor bottleneck is confirmed by high usage plus a queue of waiting threads. The time-breakdown counters (% User Time, % Privileged Time, % Interrupt Time, % DPC Time) then show where the processor time goes.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/support-tools/troubleshoot-issues-performance-monitor"
+ },
+ {
+  "id": "7.1.2-01",
+  "obj": "7.1.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Relecloud has a server named Server1 that runs Windows Server. You create a data collector set in Performance Monitor. You need the set to capture computer settings, such as registry values, as they are at the time of collection.\n\nWhich type of data collector should you add?",
+  "choices": [
+   "Configuration data collector",
+   "Performance counter data collector",
+   "Event trace data collector",
+   "Performance counter alert data collector"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: a configuration data collector records computer settings, including registry keys, at the time of collection. That is exactly the point-in-time settings snapshot that the requirement describes.",
+   "Incorrect: this collector samples numeric performance counters at an interval and writes them to a log. It does not read registry settings. Use it to record CPU, memory or disk values over time.",
+   "Incorrect: this collector records events from Event Tracing for Windows providers into a trace file. It captures activity, not the current value of settings. Use it for detailed troubleshooting of a component.",
+   "Incorrect: this collector compares counter values with thresholds and performs an action when a threshold is crossed. It stores no configuration snapshot. Use it when you want a reaction to a high or low value."
+  ],
+  "explanation": "A data collector set can combine performance counter, event trace, configuration and alert collectors. Each type captures a different kind of data, so pick the type that matches what you need to see later.",
+  "ref": "https://learn.microsoft.com/windows/win32/api/_pla/"
+ },
+ {
+  "id": "7.1.2-02",
+  "obj": "7.1.2",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Adatum Corporation needs a data collector set on Server1 that records available memory every 15 seconds. The log file must be binary, must be limited to 500 MB, and must overwrite the oldest data when it is full.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```\nlogman create counter MemRec -c \"\\Memory\\Available MBytes\" -f [[1]] [[2]] 500 [[3]] 00:00:15\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "bin",
+     "bincirc",
+     "csv"
+    ],
+    "why": [
+     "Incorrect: bin creates a binary log that does not wrap around, so it would not overwrite the oldest data when the limit is reached. Use it when every sample from the run must be kept.",
+     "Correct: bincirc is the circular binary format, so the newest samples replace the oldest ones once the size limit is reached. It meets both the binary and the overwrite requirements.",
+     "Incorrect: csv produces a comma-separated text file, which is not binary and does not wrap. Use it when you want to open the results directly in a spreadsheet."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "-max",
+     "-sc",
+     "-rf"
+    ],
+    "why": [
+     "Correct: -max sets the maximum log file size in MB (or records for SQL logs), which is how you cap the file at 500 MB.",
+     "Incorrect: -sc sets the maximum number of samples that the collector gathers, not a file size. Use it when the run should end after a fixed number of readings.",
+     "Incorrect: -rf runs the collector for a specified period of time and takes a time value. Use it to limit how long collection lasts, not how large the file becomes."
+    ]
+   },
+   {
+    "label": "Box 3",
+    "options": [
+     "-si",
+     "-cnf",
+     "-rf"
+    ],
+    "why": [
+     "Correct: -si sets the sample interval for performance counter collectors, so 00:00:15 records one sample every 15 seconds.",
+     "Incorrect: -cnf creates a new file when the specified time elapses, which would split the log every 15 seconds instead of sampling at that rate. Use it to segment long captures.",
+     "Incorrect: -rf would stop the collector after 15 seconds in total. Use it for a short, time-boxed capture such as one minute during a test."
+    ]
+   }
+  ],
+  "answer": [
+   1,
+   0,
+   0
+  ],
+  "explanation": "logman create counter takes the counter list with -c, the log format with -f, the size limit with -max and the sample interval with -si. The bincirc format gives a circular binary log that suits long-running baseline recording.",
+  "ref": "https://learn.microsoft.com/windows-server/administration/windows-commands/logman-create-counter"
+ },
+ {
+  "id": "7.1.2-03",
+  "obj": "7.1.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Proseware, Inc. has a data collector set named Baseline on Server1. You need to create an identical data collector set on Server2 without adding the counters manually again.\n\nWhat should you do?",
+  "choices": [
+   "Run logman export on Server1, and then run logman import on Server2",
+   "Run relog on the Baseline log file, and then copy the output to Server2",
+   "Run logman query on Server1, and then run logman start on Server2",
+   "Copy the .blg log file to Server2, and then open it in Performance Monitor"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: logman export writes the data collector set definition to an XML file, and logman import creates a set from that file. The definition, including its counters and settings, is reproduced on Server2.",
+   "Incorrect: relog extracts counters from existing performance log files into other formats such as CSV or binary. It converts collected data and does not create a data collector set. Use it to reshape or filter a .blg file.",
+   "Incorrect: logman query displays the properties of a collector and logman start starts one that already exists. Neither creates the set on Server2. Use these commands to inspect and run existing sets.",
+   "Incorrect: a .blg file holds collected counter values, not the collector definition. Opening it lets you graph data from Server1 on Server2. Use this when you analyze results on another computer."
+  ],
+  "explanation": "Data collector set definitions are portable as XML through logman export and import, or as templates in the Performance Monitor wizard. Log files contain results only.",
+  "ref": "https://learn.microsoft.com/windows-server/administration/windows-commands/logman-import-export"
+ },
+ {
+  "id": "7.1.2-04",
+  "obj": "7.1.2",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Woodgrove Bank needs detailed processor data from Server1 only when total processor usage exceeds 90 percent. A data collector set named CpuDetail must record the detail, and an alert named CpuAlert must start it. Each command must reference only objects that already exist, and no detail data may be recorded before the threshold is crossed.\n\nWhich three commands should you run in sequence? To answer, move the appropriate commands from the list of commands to the answer area and arrange them in the correct order.",
+  "choices": [
+   "`logman create counter CpuDetail -c \"\\Processor(*)\\% Processor Time\" -si 00:00:01`",
+   "`logman create alert CpuAlert -th \"\\Processor(_Total)\\% Processor Time>90\" -rdcs CpuDetail`",
+   "`logman start CpuAlert`",
+   "`logman start CpuDetail`",
+   "`logman create cfg CpuAlert`",
+   "`relog CpuDetail.blg -f csv -o CpuDetail.csv`"
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "Step 1: the counter set that records the detail must exist before the alert can reference it by name. Creating it does not start collection.",
+   "Step 2: the alert defines the 90 percent threshold with -th and names CpuDetail in -rdcs, so CpuDetail starts when the alert fires.",
+   "Step 3: the alert must be running to evaluate the threshold. Only the alert is started; it starts CpuDetail when needed.",
+   "Incorrect: starting CpuDetail yourself records detail data immediately, which breaks the requirement. You would do this for an on-demand capture without any threshold.",
+   "Incorrect: logman create cfg creates a configuration data collector that records settings such as registry values. It cannot evaluate a counter threshold.",
+   "Incorrect: relog converts an existing log file to another format. It is useful after data is collected, but it is not part of configuring the triggered collection."
+  ],
+  "explanation": "An alert data collector watches thresholds and can start another data collector set through -rdcs. Create the target set first, create the alert that references it, and start only the alert.",
+  "ref": "https://learn.microsoft.com/windows-server/administration/windows-commands/logman-create-alert"
+ },
+ {
+  "id": "7.1.3-01",
+  "obj": "7.1.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. manages an on-premises server named Server1 by using Windows Admin Center. You need to receive an email message when Server1 has performance problems.\n\nWhich tool in Windows Admin Center should you use?",
+  "choices": [
+   "Azure Monitor",
+   "Performance Monitor",
+   "Events",
+   "System Insights"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the Azure Monitor tool onboards the server to Azure Monitor, after which performance data is sent to a Log Analytics workspace and you can create email alerts for it. It is the alerting path from Windows Admin Center.",
+   "Incorrect: this tool shows performance counters and reports while you look at them. It does not send email when a value changes. Use it to investigate a server interactively.",
+   "Incorrect: the Events tool lets you view the event logs of the server. It is for reading and filtering entries and does not provide email alerting. Use it after a problem to find related errors.",
+   "Incorrect: System Insights forecasts capacity and can run a PowerShell script for a prediction status. It predicts long-term trends rather than alerting on current performance. Use it for capacity planning."
+  ],
+  "explanation": "Windows Admin Center relies on Azure Monitor for alerting: the server is onboarded once, and alert rules with notifications are then managed in Azure.",
+  "ref": "https://learn.microsoft.com/windows-server/manage/windows-admin-center/azure/azure-monitor"
+ },
+ {
+  "id": "7.1.3-02",
+  "obj": "7.1.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Northwind Traders has a Server Core computer named Server2 that is managed through Windows Admin Center. An application on Server2 is slow right now. You need to watch performance counter values for Server2 in a browser, without opening a Remote Desktop session and without sending data to Azure.\n\nWhich tool should you use?",
+  "choices": [
+   "Performance Monitor",
+   "Azure Monitor",
+   "System Insights",
+   "Azure hybrid center"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the Performance Monitor tool in Windows Admin Center displays performance counters of the connected server in the browser. It needs no Remote Desktop session and no Azure onboarding.",
+   "Incorrect: this tool onboards the server to Azure and sends performance data to a Log Analytics workspace, which the requirement forbids. Use it when you need history and alert rules in Azure.",
+   "Incorrect: System Insights analyzes daily historical data to forecast CPU, network and storage usage. It does not show live counter values. Use it to plan capacity weeks ahead.",
+   "Incorrect: Azure hybrid center is the place to discover and onboard to Azure hybrid services. It does not chart performance counters of the server. Use it when you want to connect the server to services such as Azure Backup."
+  ],
+  "explanation": "Windows Admin Center offers separate tools for live counters, processes, events, forecasting and Azure-based monitoring. Choose by whether you need live values, history, or predictions.",
+  "ref": "https://learn.microsoft.com/windows-server/manage/windows-admin-center/use/manage-servers"
+ },
+ {
+  "id": "7.1.3-03",
+  "obj": "7.1.3",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Fourth Coffee uses a Windows Admin Center gateway that has never been connected to Azure. You need to configure email alerts for an on-premises server named Server1 by starting from Windows Admin Center.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Register the Windows Admin Center gateway with Azure.",
+   "In the Azure Monitor tool for Server1, run Setup to connect a Log Analytics workspace.",
+   "From the Azure Monitor tool, open the link to configure monitoring and alerts in the Azure portal.",
+   "Create an alert rule that uses an action group with an email notification.",
+   "In the System Insights tool for Server1, add a remediation script for the Warning status.",
+   "In the Events tool for Server1, export the System log to a file."
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "rationale": [
+   "Step 1: the gateway must be registered with Azure before Windows Admin Center can create or use Azure resources.",
+   "Step 2: Setup provisions or selects the Log Analytics workspace and installs the monitoring components, so Server1 starts sending data.",
+   "Step 3: the tool links to the Azure portal, where alert rules for the onboarded server are configured.",
+   "Step 4: the alert rule defines the condition and its action group delivers the email, which completes the requirement.",
+   "Incorrect: a System Insights remediation action runs a local PowerShell script for a capacity forecast. It is not part of Azure Monitor email alerting.",
+   "Incorrect: exporting a log creates a static copy of past events. It is useful for offline analysis or support cases and does not configure any alert."
+  ],
+  "explanation": "Azure features in Windows Admin Center require a registered gateway. The Azure Monitor tool then prepares the workspace and agent, and alert rules with notifications are created in the Azure portal.",
+  "ref": "https://learn.microsoft.com/windows-server/manage/windows-admin-center/azure/azure-monitor"
+ },
+ {
+  "id": "7.1.3-04",
+  "obj": "7.1.3",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "A. Datum Corporation uses Windows Admin Center to set up the default Azure Monitor alerts for a Storage Spaces Direct cluster.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "The default alerts apply to all servers in the Log Analytics workspace.",
+   "The default processor alert has a condition of more than 85 percent utilization for 10 minutes.",
+   "The default memory alert fires when available memory falls below 10 percent of installed RAM."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Yes: the default alerts configured in Windows Admin Center apply to all servers in the Log Analytics workspace, so plan the workspace scope before you opt in.",
+   "Yes: the documented default condition for the CPU utilization alert is over 85 percent for 10 minutes, the same percentage that the disk capacity alert uses.",
+   "No: the default memory utilization condition is an absolute value, available memory below 100 MB for 10 minutes, and not a percentage of installed RAM."
+  ],
+  "explanation": "Windows Admin Center can create a set of default log-based alerts, each with a fixed default condition, and they apply to the servers that report to the Log Analytics workspace.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/storage-spaces/configure-azure-monitor"
+ },
+ {
+  "id": "7.1.4-01",
+  "obj": "7.1.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. has a file server that runs Windows Server with several data volumes. You need to use System Insights to predict when individual volumes will run out of space.\n\nWhich capability should you use?",
+  "choices": [
+   "Volume consumption forecasting",
+   "Total storage consumption forecasting",
+   "CPU capacity forecasting",
+   "Networking capacity forecasting"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: this capability forecasts usage for each volume, so it tells you which individual volume is heading toward its capacity and meets the per-volume requirement.",
+   "Incorrect: this capability forecasts the sum of volume and disk usage against total capacity for the server. It cannot single out one volume. Use it to plan when to buy more storage overall.",
+   "Incorrect: this capability analyzes processor time to predict future CPU usage. It says nothing about disk space. Use it to plan when workloads need more processing capacity.",
+   "Incorrect: this capability analyzes bytes per second on network adapters to predict network usage. It does not track storage. Use it to plan network bandwidth upgrades."
+  ],
+  "explanation": "System Insights ships four default forecasting capabilities: CPU, networking, total storage consumption and volume consumption. Each runs locally and is managed individually.",
+  "ref": "https://learn.microsoft.com/windows-server/manage/system-insights/understanding-capabilities"
+ },
+ {
+  "id": "7.1.4-02",
+  "obj": "7.1.4",
+  "difficulty": "medium",
+  "type": "yesno",
+  "stem": "Contoso, Ltd. enables System Insights on a new server named Server1. The server has collected four days of data.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "If you invoke CPU capacity forecasting now, a usage forecast is produced.",
+   "A Critical status means the forecast exceeds available capacity within the next 7 days.",
+   "The default capabilities send the collected data to Azure to train the forecasting model."
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "No: with 0 to 5 days of input data no prediction is made, so the capability reports that it could not forecast. Predictions begin once about six days of data exist.",
+   "Yes: Critical means the forecast exceeds capacity in the next 7 days, while Warning covers the next 30 days and OK means capacity is not exceeded.",
+   "No: the forecasting model is trained locally on the machine's own data and each capability runs on the Windows Server instance, so Azure is not required."
+  ],
+  "explanation": "The default capabilities train locally on daily data. They need a minimum amount of history, and their status reflects how soon the forecast exceeds capacity.",
+  "ref": "https://learn.microsoft.com/windows-server/manage/system-insights/understanding-capabilities"
+ },
+ {
+  "id": "7.1.4-03",
+  "obj": "7.1.4",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a server on which the Volume consumption forecasting capability is enabled. A cleanup script must run automatically when a volume is predicted to fill up in more than 7 days but within 30 days.\n\nWhat should you do?",
+  "choices": [
+   "Run Set-InsightsCapabilityAction and set the type to Warning",
+   "Run Set-InsightsCapabilityAction and set the type to Critical",
+   "Run Set-InsightsCapabilitySchedule and set a daily interval",
+   "Run Enable-InsightsCapabilitySchedule and then invoke the capability"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the Warning status means the forecast exceeds capacity in the next 30 days, and an action registered for that status runs the script automatically. This matches the 8 to 30 day window.",
+   "Incorrect: the Critical status applies when capacity is predicted to be exceeded within 7 days, which is later than the stem requires. Use a Critical action for urgent remediation such as extending the volume.",
+   "Incorrect: this cmdlet controls when the capability produces predictions, not what happens afterwards. Use it to move predictions to off-peak hours or change their frequency.",
+   "Incorrect: these steps turn on periodic predictions and run one immediately, but no script is attached to any status. Use them when predictions were disabled or you need a fresh result."
+  ],
+  "explanation": "System Insights separates when a capability runs (schedule) from what happens with the outcome (action). Each prediction status can have its own PowerShell script and credential.",
+  "ref": "https://learn.microsoft.com/windows-server/manage/system-insights/managing-capabilities"
+ },
+ {
+  "id": "7.1.4-04",
+  "obj": "7.1.4",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Tailspin Toys needs CPU capacity forecasting on Server1 to run every day at 2:00 AM. Later, you need to review the last 30 prediction results.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\n[[1]] -Name \"CPU capacity forecasting\" -Daily -At 2:00AM\n[[2]] -Name \"CPU capacity forecasting\" -History\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Enable-InsightsCapabilitySchedule",
+     "Set-InsightsCapabilitySchedule",
+     "Invoke-InsightsCapability"
+    ],
+    "why": [
+     "Incorrect: this cmdlet turns periodic predictions back on for a capability. It does not define the time of day. Use it after predictions were disabled with Disable-InsightsCapabilitySchedule.",
+     "Correct: this cmdlet creates a custom prediction schedule and accepts -Daily with -At, which sets the 2:00 AM run that replaces the default 3 AM one.",
+     "Incorrect: this cmdlet runs the capability immediately for an on-demand prediction. It does not create a recurring schedule. Use it when you need a result now."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Get-InsightsCapabilityResult",
+     "Get-InsightsCapabilityAction",
+     "Get-InsightsCapabilitySchedule"
+    ],
+    "why": [
+     "Correct: this cmdlet returns prediction results, and the -History parameter lists the last 30 of them together with their status.",
+     "Incorrect: this cmdlet lists the remediation scripts that are configured per status. It holds no prediction results. Use it to audit which actions will run.",
+     "Incorrect: this cmdlet shows when a capability is scheduled to run, not what earlier runs predicted. Use it to verify the 2:00 AM schedule."
+    ]
+   }
+  ],
+  "answer": [
+   1,
+   0
+  ],
+  "explanation": "Set-InsightsCapabilitySchedule defines a custom schedule (the default is daily at 3 AM), and Get-InsightsCapabilityResult with -History returns the last 30 results.",
+  "ref": "https://learn.microsoft.com/windows-server/manage/system-insights/managing-capabilities"
+ },
+ {
+  "id": "7.1.5-01",
+  "obj": "7.1.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Relecloud needs to send the System event log of Server1 to a vendor as an .evtx file. The events must remain in the log on Server1.\n\nWhich command should you run?",
+  "choices": [
+   "wevtutil epl System C:\\Temp\\System.evtx",
+   "wevtutil cl System /bu:C:\\Temp\\System.evtx",
+   "wevtutil qe System /f:text /c:100",
+   "wevtutil sl System /lfn:C:\\Temp\\System.evtx"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: epl (export-log) writes the events of the System log to the file that you specify and leaves the log itself unchanged, which satisfies both requirements.",
+   "Incorrect: cl (clear-log) with /bu saves a backup but then removes the events from the log on Server1. Use it when you want to empty a log and keep a copy.",
+   "Incorrect: qe (query-events) reads events and prints them, here up to 100 as text, and does not create an .evtx file. Use it to inspect recent entries from a command line.",
+   "Incorrect: sl with /lfn changes the file in which the Event Log service stores this log. It reconfigures Server1 instead of producing a copy. Use it to move a log to another volume."
+  ],
+  "explanation": "wevtutil separates reading (qe), exporting (epl), clearing (cl) and configuring (sl) event logs. Only clearing removes events.",
+  "ref": "https://learn.microsoft.com/windows-server/administration/windows-commands/wevtutil"
+ },
+ {
+  "id": "7.1.5-02",
+  "obj": "7.1.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank requires that the Security log on Server1 is backed up automatically when it reaches its maximum size, so that no events are overwritten.\n\nWhich command should you run?",
+  "choices": [
+   "wevtutil sl Security /rt:true /ab:true",
+   "wevtutil sl Security /rt:true /ab:false",
+   "wevtutil sl Security /rt:false /ab:false",
+   "wevtutil sl Security /ms:1073741824"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: /ab:true backs up the log automatically when it reaches the maximum size, and auto-backup requires retention (/rt:true) so existing events are not overwritten.",
+   "Incorrect: with retention on and auto-backup off, a full log keeps the old events and discards new incoming ones. That loses new audit data and creates no backup.",
+   "Incorrect: this is the overwrite behavior, in which new events replace the oldest ones when the log is full. Use it when only recent history matters.",
+   "Incorrect: /ms only sets the maximum size in bytes, here 1 GB. A larger log fills up later, but nothing is backed up automatically. Use it together with a retention policy to size a log."
+  ],
+  "explanation": "Event log behavior at maximum size is set by retention and auto-backup: overwrite oldest events, keep events and drop new ones, or archive the full log automatically.",
+  "ref": "https://learn.microsoft.com/windows-server/administration/windows-commands/wevtutil"
+ },
+ {
+  "id": "7.1.5-03",
+  "obj": "7.1.5",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Adventure Works Cycles needs to retrieve error events (level 2) that were written to the System log of Server1 during the last 24 hours. The filter must be applied while the events are retrieved.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\nGet-WinEvent [[1]] @{ LogName='System'; [[2]]=2; StartTime=(Get-Date).AddDays(-1) }\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-FilterXPath",
+     "-FilterHashtable",
+     "-FilterXml"
+    ],
+    "why": [
+     "Incorrect: -FilterXPath expects an XPath string such as *[System[Level=2]], not a hash table. Use it when you copy a query from a data collection rule or Event Viewer.",
+     "Correct: -FilterHashtable accepts exactly this hash table syntax with LogName, Level and StartTime keys and filters as the events are read.",
+     "Incorrect: -FilterXml expects a structured XML query with a QueryList element, not a hash table. Use it for complex queries that span several logs or selectors."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Id",
+     "Level",
+     "Keywords"
+    ],
+    "why": [
+     "Incorrect: the Id key filters on the event ID, so this would return events with ID 2 regardless of severity. Use it when you know the event number.",
+     "Correct: the Level key filters on severity, and the value 2 selects error events as the requirement states.",
+     "Incorrect: the Keywords key matches a keyword bit mask, for example audit success or failure, and does not express severity. Use it to select event categories."
+    ]
+   }
+  ],
+  "answer": [
+   1,
+   1
+  ],
+  "explanation": "FilterHashtable takes key and value pairs such as LogName, Level, Id and StartTime, and filters during retrieval, which is more efficient than piping everything to Where-Object.",
+  "ref": "https://learn.microsoft.com/powershell/scripting/samples/creating-get-winevent-queries-with-filterhashtable"
+ },
+ {
+  "id": "7.1.5-04",
+  "obj": "7.1.5",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Proseware, Inc. configures a source-initiated subscription on a collector named Server1. Windows Remote Management is configured on all computers, and the source servers already have the Group Policy setting that points to Server1. The Event Collector service on Server1 has not been configured. The file Sub1.xml defines a subscription named Sub1.\n\nWhich three commands should you run on Server1 in sequence? To answer, move the appropriate commands from the list of commands to the answer area and arrange them in the correct order.",
+  "choices": [
+   "`wecutil qc /q`",
+   "`wecutil cs Sub1.xml`",
+   "`wecutil gr Sub1`",
+   "`wecutil ss Sub1 /esa:Server2 /aes /ese`",
+   "`wevtutil cl ForwardedEvents`",
+   "`wevtutil epl Application Sub1.evtx`"
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "Step 1: wecutil qc configures the Windows Event Collector service, which must be ready before subscriptions can be managed.",
+   "Step 2: wecutil cs creates the subscription from the XML configuration file, here Sub1, so sources can start forwarding to it.",
+   "Step 3: wecutil gr returns the runtime status of the subscription, which shows whether the sources have connected.",
+   "Incorrect: adding an event source address with /esa belongs to collector-initiated subscriptions. In a source-initiated subscription the sources register themselves through Group Policy.",
+   "Incorrect: clearing ForwardedEvents removes events that were already collected. Nothing in the setup requires it; use it only when you deliberately want to empty that log.",
+   "Incorrect: this exports the local Application log of the collector to a file. It does not configure or verify event forwarding."
+  ],
+  "explanation": "On the collector, the Windows Event Collector service must be configured before a subscription can be created, and runtime status can be checked only for an existing subscription.",
+  "ref": "https://learn.microsoft.com/windows/win32/wec/setting-up-a-source-initiated-subscription"
+ },
+ {
+  "id": "7.1.6-01",
+  "obj": "7.1.6",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has an Azure Arc-enabled server named Server1 with the Azure Monitor Agent installed. You create a data collection rule (DCR) for Windows event logs, but no events from Server1 arrive in the Log Analytics workspace. The DCR has no resources listed.\n\nWhat should you create?",
+  "choices": [
+   "A DCR association",
+   "A diagnostic setting",
+   "An action group",
+   "An alert processing rule"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the association links the DCR to Server1, so the agent receives the rule and starts collecting. A DCR with no resources is not applied to any machine.",
+   "Incorrect: diagnostic settings send platform logs and metrics of Azure resources to destinations. They do not make the Azure Monitor Agent collect guest event logs. Use them for resource logs of Azure services.",
+   "Incorrect: an action group defines notifications and automated actions for fired alerts. It collects no data. Use it after data arrives, together with an alert rule.",
+   "Incorrect: an alert processing rule adds or suppresses action groups on fired alerts. It has no effect on data collection. Use it for maintenance windows or central notification routing."
+  ],
+  "explanation": "A DCR describes what to collect and where to send it. Associations connect DCRs to machines, and one DCR can serve many machines while one machine can have many DCRs.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-rule-associations"
+ },
+ {
+  "id": "7.1.6-02",
+  "obj": "7.1.6",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Northwind Traders configures a data collection rule with a custom Windows event data source. The rule must collect only events with event ID 4648 from the System log.\n\nWhich XPath query should you enter?",
+  "choices": [
+   "System!*[System[EventID=4648]]",
+   "Security!*[System[EventID=4648]]",
+   "System!*[System[(Level=1 or Level=2)]]",
+   "System!*[System[(EventID != 4648)]]"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the format is LogName!XPathQuery. System names the log before the exclamation point and the query selects only events whose EventID is 4648.",
+   "Incorrect: the syntax is valid, but the part before the exclamation point selects the Security log. It would collect logon events from the wrong log. Use it when the events are written to Security.",
+   "Incorrect: this query selects all critical and error events in the System log, regardless of event ID. Use it when you filter by severity and not by a specific event.",
+   "Incorrect: the != operator selects every System event except 4648, which is the opposite of the requirement. Use this form to exclude a noisy event from broad collection."
+  ],
+  "explanation": "Custom Windows event collection in a DCR uses LogName!XPathQuery entries. Precise queries limit ingestion to the events you need, and Get-WinEvent -FilterXPath can test the query locally.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/vm/data-collection-windows-events"
+ },
+ {
+  "id": "7.1.6-03",
+  "obj": "7.1.6",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Fabrikam, Inc. collects Windows event logs from 200 servers into one Log Analytics workspace by using a data collection rule (DCR). Ingestion cost is too high, although only a few event IDs and columns are used. You need to reduce the amount of data that is ingested.\n\nWhich two actions should you perform? Each correct answer presents a complete solution.",
+  "choices": [
+   "Replace the log and severity selection with XPath queries for the needed events",
+   "Add a transformation to the DCR that filters out unneeded data",
+   "Add a second Log Analytics workspace as a destination in the DCR",
+   "Assign the DCR to the servers by using Azure Policy",
+   "Split the DCR into one DCR per server without changing the data sources"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: custom XPath queries make the agent collect only matching events, so unneeded events never reach the workspace and ingestion drops.",
+   "Correct: a transformation removes unwanted rows or columns in the ingestion pipeline before the data is stored in the workspace, which reduces what is ingested.",
+   "Incorrect: a second destination sends a duplicate copy of the data and adds cost. Multiple destinations are useful for requirements such as separate operational and security workspaces.",
+   "Incorrect: Azure Policy creates DCR associations at scale, including for new machines. It changes which machines use the rule, not how much each sends. Use it for consistent onboarding.",
+   "Incorrect: the same data sources on separate rules collect the same data, only with more rules to manage. Separate DCRs help when groups of machines need different data."
+  ],
+  "explanation": "Cost control for agent-based logs happens at two points: what the agent collects (log, level or XPath filters) and what the pipeline keeps (transformations).",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/vm/data-collection-windows-events"
+ },
+ {
+  "id": "7.1.6-04",
+  "obj": "7.1.6",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Adatum Corporation has an Azure VM named VM1 that already runs the Azure Monitor Agent. You need to send Windows event data from VM1 to a new Log Analytics workspace by using Azure CLI. You have a DCR JSON file that still lacks the destination workspace resource ID.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `az monitor log-analytics workspace create` to create the workspace.",
+   "Add the workspace resource ID to the destinations section of the JSON file.",
+   "Run `az monitor data-collection rule create` with `--rule-file` set to the JSON file.",
+   "Run `az monitor data-collection rule association create` with `--rule-id` and the resource ID of VM1.",
+   "Run `az monitor action-group create` to define an email notification.",
+   "Run `az connectedmachine extension create` to add the Azure Monitor Agent to VM1."
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "rationale": [
+   "Step 1: the workspace must exist before its resource ID is known.",
+   "Step 2: the DCR definition needs the workspace resource ID as its destination before the rule can be created.",
+   "Step 3: az monitor data-collection rule create builds the DCR from the completed JSON file and returns its resource ID.",
+   "Step 4: the association links the new rule to VM1, so the agent starts sending the event data.",
+   "Incorrect: an action group is used by alert rules to notify people. The requirement is data collection, and no alert is requested.",
+   "Incorrect: az connectedmachine targets Azure Arc-enabled servers, not Azure VMs, and VM1 already runs the agent."
+  ],
+  "explanation": "Each object depends on the previous one: the rule file needs the workspace resource ID, the rule is created from the file, and the association needs the rule ID.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-rule-create-edit"
+ },
+ {
+  "id": "7.1.7-01",
+  "obj": "7.1.7",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. has many Azure Monitor alert rules. All of them must notify the same operations team by email and SMS, and the recipient details must be maintained in one place.\n\nWhat should you create?",
+  "choices": [
+   "An action group",
+   "A data collection rule",
+   "A diagnostic setting",
+   "A workbook"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: an action group is a reusable collection of notification preferences and actions. Many alert rules can reference it, so the team's email and SMS details are maintained once.",
+   "Incorrect: a data collection rule defines which data agents collect and where it goes. It sends no notifications. Use it to get the guest data that alert rules can then evaluate.",
+   "Incorrect: a diagnostic setting routes platform logs and metrics of a resource to a destination such as a workspace. It does not notify people. Use it to make resource logs available for queries.",
+   "Incorrect: a workbook presents data in interactive reports. Someone has to open it, and it cannot send email or SMS. Use it to visualize trends for the operations team."
+  ],
+  "explanation": "Alert rules decide when to fire; action groups decide who is notified and what runs. Keeping them separate lets you reuse one group across many rules.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups"
+ },
+ {
+  "id": "7.1.7-02",
+  "obj": "7.1.7",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Contoso, Ltd. needs three Azure Monitor alert rules.\n\nWhich alert rule type should you use for each requirement? To answer, drag the appropriate types to the correct requirements. Each type may be used once, more than once, or not at all.",
+  "choices": [
+   "Metric alert",
+   "Log search alert",
+   "Activity log alert",
+   "Smart detection alert"
+  ],
+  "targets": [
+   "Notify when the Percentage CPU platform metric of VM1 stays above 85 percent",
+   "Notify when a KQL query finds a specific error in the Event table",
+   "Notify when someone deletes a virtual machine in the subscription"
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "Percentage CPU is a precomputed platform metric that needs no manipulation, which is what metric alerts evaluate.",
+   "The condition is a KQL query over log data in a workspace, which only a log search alert runs.",
+   "Deleting a resource is a management operation recorded in the activity log, so an activity log alert matches it."
+  ],
+  "notes": [
+   "Evaluates metric values at regular intervals with static or dynamic thresholds. Use it for numeric signals that are already stored as metrics.",
+   "Runs a Log Analytics query at a set frequency. Use it when the data is in logs or the condition needs query logic.",
+   "Fires when a matching event appears in the Azure activity log. Use it for create, delete, restart, service health or resource health events.",
+   "Automatically warns about performance and failure anomalies of a web application in Application Insights. It does not apply to these VM requirements."
+  ],
+  "explanation": "Choose the alert type by the data source: precomputed numeric values use metric alerts, KQL over workspace data uses log search alerts, and operations on Azure resources use activity log alerts.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-types"
+ },
+ {
+  "id": "7.1.7-03",
+  "obj": "7.1.7",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. patches a resource group of Azure VMs every Saturday night. Alert rules that cover these VMs also cover other servers. You need to stop notifications for the patched VMs during the maintenance window while the alerts are still recorded.\n\nWhat should you do?",
+  "choices": [
+   "Create an alert processing rule that suppresses notifications on a recurring schedule",
+   "Disable the affected alert rules on Saturday and enable them again on Sunday",
+   "Remove the email action from the action group before each maintenance window",
+   "Raise the alert rule thresholds during the maintenance window and restore them later"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: an alert processing rule can be scoped to the resource group with a weekly window. Suppression removes the action groups from fired alerts, which stay visible in the portal, and other servers are unaffected.",
+   "Incorrect: disabled rules do not fire at all, so nothing is recorded, and the other servers that the rules cover lose monitoring too. This fits only when a rule covers exactly the resources under maintenance.",
+   "Incorrect: the action group is shared by every rule that references it, so this would silence alerts for unrelated servers and requires manual work each week. Edit action groups when recipients change.",
+   "Incorrect: changed thresholds also apply to the other servers in the same rules, and alerts below the new value would not be recorded. Tune thresholds to reduce permanent noise, not for scheduled maintenance."
+  ],
+  "explanation": "Alert rules create alerts; alert processing rules modify fired alerts, for example by suppressing or adding action groups for a scope and schedule.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-processing-rules"
+ },
+ {
+  "id": "7.1.7-04",
+  "obj": "7.1.7",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Tailspin Toys has 30 Azure VMs in one region with very different daily processor patterns. You need to be alerted when the processor usage of any VM is unusual for that VM. You must maintain as few alert rules as possible and must not define threshold values.\n\nWhat should you create?",
+  "choices": [
+   "One metric alert rule for all 30 VMs with a dynamic threshold",
+   "One metric alert rule for all 30 VMs with a static threshold",
+   "One metric alert rule for each of the 30 VMs with a static threshold",
+   "One activity log alert rule for the resource group of the 30 VMs"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: a single metric alert rule can monitor multiple VMs in one region and evaluates each separately, and dynamic thresholds learn each time series' own pattern, so no values are set by hand.",
+   "Incorrect: this also uses one rule, but a static threshold is a value that you choose and it is the same for every VM. It fits when all VMs share a known limit such as 90 percent.",
+   "Incorrect: separate rules allow a different value per VM, but they create 30 rules to maintain and require you to define every value. Use this when a few VMs need special fixed limits.",
+   "Incorrect: activity log alerts fire on management events and health events, not on processor utilization values. Use one when you want to know that a VM was restarted or became unhealthy."
+  ],
+  "explanation": "Multi-resource metric alerts reduce rule count for resources of the same type in the same region, and dynamic thresholds use machine learning to tailor the threshold to each series.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-dynamic-thresholds"
+ },
+ {
+  "id": "7.1.8-01",
+  "obj": "7.1.8",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Relecloud enables the logs-based VM insights experience for an Azure VM. You need to write a KQL query against the guest performance data that VM insights collects by default.\n\nWhich table should you query?",
+  "choices": [
+   "InsightsMetrics",
+   "Perf",
+   "AzureMetrics",
+   "Heartbeat"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: the default logs-based VM insights performance data is stored in the InsightsMetrics table of the Log Analytics workspace, so this is the table to query.",
+   "Incorrect: Perf holds performance counters that you collect with your own data collection rules, and it uses a different schema. Query it for additional counters that you enabled.",
+   "Incorrect: AzureMetrics receives platform metrics of Azure resources that are routed to a workspace with diagnostic settings. These come from the host side, not from VM insights guest collection. Query it for exported resource metrics.",
+   "Incorrect: Heartbeat records that the agent is alive and reporting, which helps detect machines that stopped sending data. It does not contain processor, memory or disk values."
+  ],
+  "explanation": "Logs-based VM insights writes default metrics to InsightsMetrics, while counters that you add through other data collection rules land in Perf.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/vm/metrics-opentelemetry-guest"
+ },
+ {
+  "id": "7.1.8-02",
+  "obj": "7.1.8",
+  "difficulty": "medium",
+  "type": "yesno",
+  "stem": "Proseware, Inc. enables monitoring for an Azure VM and keeps only the default OpenTelemetry metrics-based experience.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "The guest metrics are stored in an Azure Monitor workspace.",
+   "You can query the guest metrics with KQL in the InsightsMetrics table.",
+   "Collecting the default guest metrics has no ingestion charge."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "rationale": [
+   "Yes: metrics-based collection stores OpenTelemetry metrics in an Azure Monitor workspace, which is optimized for time-series retrieval.",
+   "No: InsightsMetrics belongs to the logs-based experience in a Log Analytics workspace. Metrics-based data is queried with PromQL, so enable logs-based collection if you need KQL.",
+   "Yes: the default OpenTelemetry metrics are free, whereas logs-based collection incurs standard Log Analytics ingestion and retention costs."
+  ],
+  "explanation": "Azure Monitor offers two guest monitoring experiences: OpenTelemetry metrics in an Azure Monitor workspace queried with PromQL, and classic logs-based data in Log Analytics queried with KQL.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/vm/metrics-opentelemetry-guest"
+ },
+ {
+  "id": "7.1.8-03",
+  "obj": "7.1.8",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Contoso, Ltd. needs to monitor guest performance of a Virtual Machine Scale Set. Operators must correlate the performance data with Windows event data in a single query.\n\nWhich monitoring configuration should you enable?",
+  "choices": [
+   "Logs-based VM insights that sends data to a Log Analytics workspace",
+   "OpenTelemetry default metrics that are sent to an Azure Monitor workspace",
+   "OpenTelemetry per-process metrics that are sent to an Azure Monitor workspace",
+   "Platform metrics of the scale set that are charted in Metrics Explorer"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: logs-based collection supports scale sets and keeps metrics and logs in one workspace, so one KQL query can correlate performance with events.",
+   "Incorrect: metrics-based collection is for individual VMs and Arc-enabled servers, and data in two workspace types cannot be joined in one query. Use it for low-cost monitoring of single machines.",
+   "Incorrect: per-process metrics add detail about processes, but they share the limits of metrics-based collection: no scale set support and no single query with event logs.",
+   "Incorrect: platform metrics come from the Azure host and need no agent, but they do not provide the guest data or join with Windows events in a query. Use them for quick host-level charts."
+  ],
+  "explanation": "Choose logs-based monitoring when you need scale sets, built-in multi-VM workbooks or correlation of metrics and logs in one KQL query; otherwise the metrics-based experience is the lower-cost default.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/vm/metrics-opentelemetry-guest"
+ },
+ {
+  "id": "7.1.8-04",
+  "obj": "7.1.8",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Fabrikam, Inc. deploys new Azure VMs. You need to use the VM insights performance charts and workbooks to compare guest performance trends across all the VMs. The design must not depend on features that are scheduled for retirement.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "Enable the logs-based performance collection for each VM",
+   "Leave the collection of processes and dependencies disabled",
+   "Install the Dependency Agent extension on each VM",
+   "Enable only the default OpenTelemetry metrics for each VM",
+   "Assign the policy initiative with the processes and dependencies option selected"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: the built-in multi-VM performance views and workbooks of VM insights work with logs-based data in a Log Analytics workspace.",
+   "Correct: processes and dependencies feed the Map feature and the Dependency Agent, which retire on 30 June 2028, so new deployments should not enable them.",
+   "Incorrect: the Dependency Agent only collects process and connection data for the Map feature, is deprecated, and adds nothing to performance charts. It existed for dependency mapping.",
+   "Incorrect: metrics-based collection is the lower-cost option, but its built-in multi-VM experience is limited to a Grafana dashboard, not the VM insights workbooks that the stem requires.",
+   "Incorrect: the initiative is a good way to onboard at scale, but with that option it installs the deprecated Dependency Agent. Without the option it would be acceptable."
+  ],
+  "explanation": "VM insights performance analysis stands on its own. The Map feature and Dependency Agent are deprecated, so enable performance collection without processes and dependencies.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/vm/vminsights-maps-retirement"
+ }
+]

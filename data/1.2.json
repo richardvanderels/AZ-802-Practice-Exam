@@ -1,0 +1,645 @@
+[
+ {
+  "id": "1.2.1-01",
+  "obj": "1.2.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. and Fabrikam, Inc. each have an AD DS forest that contains several domains. Users in every domain of both forests need to access resources in every domain of the other forest. You want to configure a single trust relationship.\n\nWhich type of trust should you create?",
+  "choices": [
+   "An external trust",
+   "A forest trust",
+   "A shortcut trust",
+   "A realm trust"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: An external trust links one specific domain to one specific domain and is non-transitive, so you would need many of them. Use it when only one domain in another forest must be reachable.",
+   "Correct: A forest trust is created between the two forest root domains and is transitive across all domains of both forests, so one two-way trust covers every domain.",
+   "Incorrect: A shortcut trust connects two domains inside the same forest to shorten the authentication path. It cannot link two separate forests. Use it to speed up sign-ins between deep child domains.",
+   "Incorrect: A realm trust connects an AD DS domain to a non-Windows Kerberos realm, such as an MIT realm. Both sides here are AD DS forests."
+  ],
+  "explanation": "Forest trusts are created between forest root domains and extend transitively to all domains in the two forests. External trusts are domain-to-domain and non-transitive.",
+  "ref": "https://learn.microsoft.com/entra/identity/domain-services/concepts-forest-trust"
+ },
+ {
+  "id": "1.2.1-02",
+  "obj": "1.2.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. has an AD DS domain. The company runs applications on Linux servers that authenticate by using a non-Windows MIT Kerberos realm. Users in the realm must access file shares in the AD DS domain.\n\nWhich type of trust should you create?",
+  "choices": [
+   "An external trust",
+   "A forest trust",
+   "A realm trust",
+   "A shortcut trust"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: An external trust connects two Windows AD DS domains in different forests. An MIT Kerberos realm is not a Windows domain, so this type does not apply.",
+   "Incorrect: A forest trust requires an AD DS forest on both sides. Use it to share resources between two complete AD DS forests.",
+   "Correct: A realm trust is the trust type for a non-Windows Kerberos realm. The Windows domain trusts the realm, so realm principals can authenticate to domain resources.",
+   "Incorrect: A shortcut trust optimizes authentication between two domains of one forest. The Linux realm is not part of the forest."
+  ],
+  "explanation": "AD DS can trust a non-Windows Kerberos realm by using a realm trust, which you can create as one-way or two-way and as transitive or non-transitive.",
+  "ref": "https://learn.microsoft.com/windows-server/administration/windows-commands/netdom-trust"
+ },
+ {
+  "id": "1.2.1-03",
+  "obj": "1.2.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank has a forest with the domains sales.emea.woodgrovebank.com and dev.apac.woodgrovebank.com, which are several levels apart in different branches. Users in one domain frequently access servers in the other domain, and sign-in to those resources is slow because authentication follows a long trust path.\n\nWhich action should you take?",
+  "choices": [
+   "Create an external trust between the two domains",
+   "Create a forest trust between the two domains",
+   "Enable selective authentication between the two domains",
+   "Create a shortcut trust between the two domains"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: External trusts connect domains in different forests and are non-transitive. These domains are in one forest and already trust each other through the tree.",
+   "Incorrect: A forest trust is created between the root domains of two different forests. It cannot be created between child domains of one forest.",
+   "Incorrect: Selective authentication restricts which accounts can authenticate across an external or forest trust. It does not shorten the referral path inside a forest.",
+   "Correct: A shortcut trust connects the two domains directly, so Kerberos referrals skip the intermediate domains and resource access gets faster without changing the forest design."
+  ],
+  "explanation": "All domains in a forest already trust each other transitively, but long paths add referrals. Shortcut trusts optimize authentication between two domains that are used together often.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/planning-forest-root-domain-controller-placement"
+ },
+ {
+  "id": "1.2.1-04",
+  "obj": "1.2.1",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Tailspin Toys plans a two-way forest trust between tailspintoys.com and wingtiptoys.com. The two forests use separate DNS servers and there is no shared root DNS server. You want queries for names in the partner namespace to be sent to the partner DNS servers without keeping a copy of the partner zone.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "On the tailspintoys.com DNS servers, create a conditional forwarder for wingtiptoys.com",
+   "On the wingtiptoys.com DNS servers, create a conditional forwarder for tailspintoys.com",
+   "Create a secondary zone for wingtiptoys.com on the tailspintoys.com DNS servers",
+   "On the tailspintoys.com DNS servers, add a forwarder for all external queries to wingtiptoys.com",
+   "Create a shortcut trust between the two forest root domains"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: A forest trust needs both sides to resolve each other. This forwarder lets Tailspin DCs find wingtiptoys.com domain controllers without holding the zone data.",
+   "Correct: Name resolution must work in both directions, so the partner forest needs the matching forwarder pointing to the Tailspin DNS servers.",
+   "Incorrect: A secondary zone also resolves partner names, but it stores a transferred copy of the partner zone, which the requirement rules out. Use it when a local copy is wanted.",
+   "Incorrect: A server-level forwarder sends every unresolved query to the partner, not only queries for the partner namespace. Use forwarders for general internet or upstream resolution.",
+   "Incorrect: A shortcut trust exists only between domains of one forest and does nothing for DNS. It would be used to optimize authentication paths."
+  ],
+  "explanation": "Before a forest trust can be created, each forest must resolve the DNS namespace of the other. Without a shared root, use conditional forwarders (or secondary zones) on both sides.",
+  "ref": "https://learn.microsoft.com/entra/identity/domain-services/concepts-forest-trust"
+ },
+ {
+  "id": "1.2.1-05",
+  "obj": "1.2.1",
+  "difficulty": "medium",
+  "type": "yesno",
+  "stem": "You create a one-way forest trust in which the forest adatum.com trusts the forest contoso.com (adatum.com is the trusting forest and contoso.com is the trusted forest). The default authentication level is used and permissions on resources are assigned as needed.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "Users in contoso.com can be granted access to resources in adatum.com.",
+   "Users in adatum.com can be granted access to resources in contoso.com through this trust.",
+   "A child domain of contoso.com can use this trust without a separate trust for that domain."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "rationale": [
+   "Yes: In a one-way trust, accounts in the trusted forest can use resources in the trusting forest. contoso.com is trusted, so its users can be granted access in adatum.com.",
+   "No: Trust direction is the reverse of access direction. contoso.com does not trust adatum.com, so you would need a two-way trust or an opposite one-way trust.",
+   "Yes: Forest trusts are transitive across all domains of the two forests, so child domains of the trusted forest are included automatically."
+  ],
+  "explanation": "Read a one-way trust as: the trusting side holds resources and the trusted side holds accounts. Forest trusts are transitive within the two forests.",
+  "ref": "https://learn.microsoft.com/entra/identity/domain-services/concepts-forest-trust"
+ },
+ {
+  "id": "1.2.1-06",
+  "obj": "1.2.1",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Relecloud creates a two-way forest trust with the forest of a partner company. Users from the partner forest must be able to authenticate to only one application server named APP01 in the Relecloud forest. Other Relecloud servers must reject their authentication. The users already have NTFS permissions on the data on APP01.\n\nWhich configuration should you apply?",
+  "choices": [
+   "Forest-wide authentication on the trust, then remove the partner users from the APP01 share ACL",
+   "SID filter quarantining on the trust, then add the partner users to the local Users group on APP01",
+   "Selective authentication on the trust, then grant Allowed to Authenticate on the APP01 computer object",
+   "A one-way external trust to the forest root domain, then grant Allowed to Authenticate on APP01"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: Forest-wide authentication lets partner users authenticate to every server in the forest, which violates the requirement. Removing share permissions would also block APP01.",
+   "Incorrect: Quarantine filters SIDs that do not come from the trusted domain. It does not limit which servers users can authenticate to, so other servers stay reachable.",
+   "Correct: Selective authentication blocks trusted-forest users by default. Granting the Allowed to Authenticate right on the APP01 computer object opens only that server.",
+   "Incorrect: An external trust is non-transitive and replaces the trust type you already have. Without selective authentication enabled, the Allowed to Authenticate right does not restrict other servers."
+  ],
+  "explanation": "Selective authentication is an option on external and forest trusts. It requires the Allowed to Authenticate permission on each computer that trusted accounts may use.",
+  "ref": "https://learn.microsoft.com/windows/win32/adschema/r-allowed-to-authenticate"
+ },
+ {
+  "id": "1.2.1-07",
+  "obj": "1.2.1",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Northwind Traders has an outbound forest trust from northwindtraders.com to fabrikam.com. Users who were migrated to fabrikam.com must keep access to resources in northwindtraders.com by using their SID history. Accounts on the trust must also be limited so that only selected servers can be used.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```cmd\nnetdom trust northwindtraders.com /domain:fabrikam.com [[1]]\nnetdom trust northwindtraders.com /domain:fabrikam.com [[2]]\n```\n\nWhich parameters should you use?",
+  "choices": [],
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "/enablesidhistory:Yes",
+     "/quarantine:Yes",
+     "/foresttransitive:No"
+    ],
+    "why": [
+     "Correct: /enablesidhistory:Yes lets migrated users from the trusted forest use SID history across an outbound forest trust, which keeps their old access.",
+     "Incorrect: /quarantine:Yes accepts only SIDs from the directly trusted domain, which strips SID history. Use it to harden a trust with a domain you do not fully trust.",
+     "Incorrect: /foresttransitive:No marks the trust as not forest transitive and does not preserve SID history. Use it only to change the transitivity of a realm trust."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "/selectiveauth:Yes",
+     "/enabletgtdelegation:No",
+     "/enablepimtrust:Yes"
+    ],
+    "why": [
+     "Correct: /selectiveauth:Yes enables selective authentication, so trusted accounts can use only the computers on which they get the Allowed to Authenticate right.",
+     "Incorrect: /enabletgtdelegation:No blocks Kerberos full delegation toward the other forest. It protects tickets but does not limit which servers can be used.",
+     "Incorrect: /enablepimtrust:Yes turns on Privileged Identity Management trust behaviors for shadow principals. It does not restrict server access for migrated users."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "rationale": [],
+  "explanation": "netdom trust manages trust security options such as SID history, SID filtering, selective authentication and TGT delegation. It cannot create a forest trust.",
+  "ref": "https://learn.microsoft.com/windows-server/administration/windows-commands/netdom-trust"
+ },
+ {
+  "id": "1.2.1-08",
+  "obj": "1.2.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "You manage a forest trust between adatum.com and contoso.com. The administrators of contoso.com added a new alternative user principal name (UPN) suffix. Users who sign in with the new suffix cannot authenticate in adatum.com.\n\nWhich setting of the trust should you review?",
+  "choices": [
+   "The name suffix routing settings",
+   "The SID filtering settings",
+   "The selective authentication settings",
+   "The trust password settings"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: A forest trust keeps a list of the namespaces of the partner forest, including UPN suffixes. A new suffix must be routed and enabled before requests are sent to the partner.",
+   "Incorrect: SID filtering removes SIDs that do not belong to the trusted forest from authorization data. It does not decide where an authentication request with a new suffix is sent.",
+   "Incorrect: Selective authentication controls which computers trusted users may authenticate to. It does not route namespaces between forests.",
+   "Incorrect: The trust password protects the secure channel between the forests. A new UPN suffix does not require a password change."
+  ],
+  "explanation": "Forest trusts route authentication by name suffixes. netdom trust /namesuffixes lists them and /togglesuffix enables or disables one.",
+  "ref": "https://learn.microsoft.com/windows-server/administration/windows-commands/netdom-trust"
+ },
+ {
+  "id": "1.2.2-01",
+  "obj": "1.2.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. opens a branch office with its own IP subnet and a local domain controller. Client computers in the branch must use that domain controller to sign in. You create a new AD DS site for the branch.\n\nWhich object should you create next so that clients are placed in the site?",
+  "choices": [
+   "A site link bridge that includes the branch site link",
+   "A connection object on the branch domain controller",
+   "A subnet object that is associated with the branch site",
+   "A manual bridgehead server for the branch site"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: A site link bridge models transitive connectivity between site links for replication. It does not tell clients which site they belong to.",
+   "Incorrect: Connection objects define inbound replication partners and are normally created by the KCC. They have no effect on where clients sign in.",
+   "Correct: DC Locator maps the IP address of a client to a site by using subnet objects. Without a subnet linked to the branch site, clients have no site and may use any DC.",
+   "Incorrect: A preferred bridgehead server limits which DC handles intersite replication. It does not assign client computers to a site."
+  ],
+  "explanation": "Sites group subnets with fast connectivity. Clients are matched to a site by IP subnet, so every subnet should have a subnet object.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+ },
+ {
+  "id": "1.2.2-02",
+  "obj": "1.2.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has two sites connected by one site link over a slow WAN. The administrators want replication between the sites to occur every 15 minutes instead of the default.\n\nWhich property should you change on the site link?",
+  "choices": [
+   "The site link cost",
+   "The replication schedule",
+   "The intersite transport protocol",
+   "The replication interval"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: Cost only ranks paths when the KCC chooses a route between sites. It does not change how often changes are replicated.",
+   "Incorrect: The schedule defines the hours during which replication is allowed. Widening it does not reduce the wait between cycles below the configured interval.",
+   "Incorrect: The transport selects how data is carried, such as RPC over IP. It does not control the frequency of replication.",
+   "Correct: The replication interval sets how often intersite replication runs while the schedule allows it. The default is 180 minutes and the minimum is 15 minutes."
+  ],
+  "explanation": "Site links have three separate settings: cost picks the path, schedule limits the allowed hours and interval sets the frequency inside those hours.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/determining-the-interval"
+ },
+ {
+  "id": "1.2.2-03",
+  "obj": "1.2.2",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Litware, Inc. is adding a site for a new office in Utrecht that uses the subnet 10.20.0.0/24. A domain controller named DC3 is already in the default site and must be moved.\n\nHow should you complete the PowerShell commands? To answer, select the appropriate options in the answer area.\n\n```powershell\nNew-ADReplicationSite Utrecht\n[[1]] -Name \"10.20.0.0/24\" -Site Utrecht\nGet-ADDomainController DC3 | [[2]] -Site Utrecht\n```\n\nWhich cmdlets should you use?",
+  "choices": [],
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "New-ADReplicationSubnet",
+     "New-ADReplicationSiteLink",
+     "Set-ADReplicationSite"
+    ],
+    "why": [
+     "Correct: New-ADReplicationSubnet creates the subnet object and associates it with the site, so clients and servers in that range are matched to Utrecht.",
+     "Incorrect: New-ADReplicationSiteLink connects two or more sites for replication. It does not define an IP range for a site.",
+     "Incorrect: Set-ADReplicationSite changes properties of an existing site. It does not create the subnet object that maps IP addresses."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Move-ADDirectoryServer",
+     "Move-ADObject",
+     "Set-ADReplicationConnection"
+    ],
+    "why": [
+     "Correct: Move-ADDirectoryServer moves a domain controller to another site, which is exactly what DC3 needs.",
+     "Incorrect: Move-ADObject moves objects between containers or domains and is not the cmdlet that takes a directory server and a target site.",
+     "Incorrect: Set-ADReplicationConnection edits a replication connection object. It does not change the site of a server."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "rationale": [],
+  "explanation": "Site setup is site, then subnet, then site link and server placement. The ActiveDirectory module has a dedicated cmdlet for each.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/powershell/introduction-to-active-directory-replication-and-topology-management-using-windows-powershell--level-100-"
+ },
+ {
+  "id": "1.2.2-04",
+  "obj": "1.2.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank has sites named HQ, Branch1 and Branch2. HQ-Branch1 and HQ-Branch2 are separate site links, and all IP networks are fully routed. HQ has no domain controller for one child domain that is hosted only in Branch1 and Branch2. Replication between Branch1 and Branch2 for that domain must be able to occur.\n\nWhich configuration should you keep or apply?",
+  "choices": [
+   "Disable Bridge all site links and add no bridge objects",
+   "Keep the Bridge all site links setting enabled",
+   "Create a manual connection object between the two branch DCs",
+   "Raise the cost of both site links to the same high value"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: Disabling bridging makes each link an isolated network, so the branches could not replicate that domain. Do this only when the network is not fully routed and you model it with bridges.",
+   "Correct: By default all site links are transitive, so the KCC can build a Branch1 to Branch2 path through both links on a routed network without extra objects.",
+   "Incorrect: Manual connections bypass the KCC and are not maintained by it. Transitivity already provides a path, so this adds administrative work.",
+   "Incorrect: Cost ranks competing routes and does not create transitivity. Equal high values change nothing about whether the branches can reach each other."
+  ],
+  "explanation": "In a fully routed network, site link transitivity (Bridge all site links) is normally left enabled and no site link bridge objects are needed.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/creating-a-site-link-bridge-design"
+ },
+ {
+  "id": "1.2.2-05",
+  "obj": "1.2.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Adatum Corporation has a hub site and two other data center sites. Branch clients that cannot find a domain controller in their own site sometimes contact a domain controller across the slowest WAN link. Site link costs already reflect the link speeds.\n\nWhich Group Policy setting should you enable?",
+  "choices": [
+   "Block NetBIOS-based discovery for domain controller location",
+   "Use Forest Search Order",
+   "Try Next Closest Site",
+   "Universal group membership caching"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: This Windows Server 2025 era setting stops the legacy NetBIOS discovery method. It does not change which remote site clients prefer.",
+   "Incorrect: The Kerberos forest search order setting helps resolve short service principal names across forest trusts. It does not affect site selection for DC location.",
+   "Correct: With this setting, DC Locator tries the site with the lowest site link cost after the local site before falling back to any domain controller in the domain.",
+   "Incorrect: This is a site option, not a Group Policy setting, and it caches universal group membership to avoid contacting a global catalog."
+  ],
+  "explanation": "By default DC Locator tries its own site and then any DC in the domain. Try Next Closest Site adds a cost-aware middle step.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/enabling-clients-to-locate-the-next-closest-domain-controller"
+ },
+ {
+  "id": "1.2.2-06",
+  "obj": "1.2.2",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Tailspin Toys has sites Amsterdam and Lyon connected by one IP site link with the default cost, schedule and interval. A technician sets the site link schedule so that replication is allowed only from 00:00 to 04:00.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "Changes made in Amsterdam at noon can wait until the night window before they replicate to Lyon.",
+   "Within the night window, replication between the two sites occurs every 15 minutes by default.",
+   "Changing the schedule also changes how often domain controllers inside Amsterdam replicate with each other."
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Yes: Intersite replication only happens while the schedule allows it, so a change made outside the window stays pending until the window opens.",
+   "No: The default interval is 180 minutes. 15 minutes is the minimum you can configure, not the default, so set the interval if you want it.",
+   "No: Site link settings apply to intersite replication only. Intrasite replication is change-notification based and starts after about 15 seconds."
+  ],
+  "explanation": "Schedule and interval apply only to replication between sites. Inside a site, change notification keeps latency low.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/determining-the-schedule"
+ },
+ {
+  "id": "1.2.2-07",
+  "obj": "1.2.2",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "The domain controllers of Northwind Traders log NETLOGON event 5807 about clients whose IP addresses do not map to any site. Users on the 172.16.8.0/22 network in the Rotterdam office report slow sign-ins because they reach distant domain controllers. The Rotterdam site exists and has a local domain controller.\n\nWhich action should you take?",
+  "choices": [
+   "Create a subnet object for 172.16.8.0/22 and associate it with the Rotterdam site",
+   "Create a site link between Rotterdam and the default site with a low cost",
+   "Enable Try Next Closest Site in a Group Policy object for the Rotterdam users",
+   "Enable the global catalog on the Rotterdam domain controller"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Event 5807 means the client IP is not covered by any subnet object. Adding the subnet to Rotterdam lets DC Locator return the local DC.",
+   "Incorrect: Site link cost affects replication routes and next-closest selection. Unmapped clients still have no site, so the events and slow sign-ins continue.",
+   "Incorrect: This setting helps after the client knows its own site. A client without a subnet mapping has no site, so there is nothing to measure closeness from.",
+   "Incorrect: A global catalog speeds forest-wide searches and universal group lookups. It does not tell unmapped clients that this DC is close to them."
+  ],
+  "explanation": "NO_CLIENT_SITE entries in netlogon.log list the unmapped addresses. Define subnet objects for every client range.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/dc-delayed-response-to-ldap-kerberos-request"
+ },
+ {
+  "id": "1.2.2-08",
+  "obj": "1.2.2",
+  "difficulty": "easy",
+  "type": "order",
+  "stem": "Alpine Ski House adds a site named Zurich. The new site must get its IP range, must be connected to the existing Headquarters site with replication every 30 minutes, and the server DC4 must then be placed in it. The change procedure requires that a site has its IP range defined before it is connected to other sites, and that servers are moved only into a connected site.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "`New-ADReplicationSiteLink -Name HQ-ZUR -SitesIncluded Headquarters,Zurich -ReplicationFrequencyInMinutes 30`",
+   "`New-ADReplicationSiteLinkBridge -Name HQ-ZUR -SiteLinksIncluded HQ-ZUR`",
+   "`New-ADReplicationSite -Name Zurich`",
+   "`Get-ADDomainController DC4 | Move-ADDirectoryServer -Site Zurich`",
+   "`Set-ADReplicationConnection -Identity DC4 -Server DC4`",
+   "`New-ADReplicationSubnet -Name \"10.50.0.0/24\" -Site Zurich`"
+  ],
+  "answer": [
+   2,
+   5,
+   0,
+   3
+  ],
+  "rationale": [
+   "Step 3: The link refers to Zurich and defines the 30 minute interval so the KCC can build replication to the new site.",
+   "Incorrect: A site link bridge joins at least two site links to model transitivity. It is not needed for two directly linked sites on a routed network.",
+   "Step 1: The site object must exist before a subnet, a site link or a server can refer to it.",
+   "Step 4: The server is moved last, when the site has a subnet and a replication path, so it replicates correctly after the move.",
+   "Incorrect: Connection objects are generated by the KCC. Editing them is not required to add a site and would take them out of automatic management.",
+   "Step 2: The subnet is associated with the new site, so it can only be created after the site exists."
+  ],
+  "explanation": "Create the site first, then the objects that reference it, and move the server after the replication path exists.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/powershell/introduction-to-active-directory-replication-and-topology-management-using-windows-powershell--level-100-"
+ },
+ {
+  "id": "1.2.3-01",
+  "obj": "1.2.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "You manage a domain with domain controllers in several sites. You want a quick overview that shows, for each domain controller, how long ago replication last succeeded and how many replication attempts are failing.\n\nWhich command should you run?",
+  "choices": [
+   "repadmin /queue",
+   "repadmin /syncall",
+   "netdom trust /verify",
+   "repadmin /replsummary"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: This shows the inbound replication operations waiting to be processed on a DC. Use it to diagnose a backlog, not to summarize failures.",
+   "Incorrect: This starts synchronization with replication partners. It triggers replication and is not a health summary.",
+   "Incorrect: This checks the secure channel of a trust between domains. It does not report AD DS replication status.",
+   "Correct: The replication summary lists source and destination DCs with the largest delta, the number of failures and totals, which is the forest-wide overview asked for."
+  ],
+  "explanation": "repadmin /replsummary is the overview, /showrepl gives details per partner and partition, /queue shows pending work and /syncall forces replication.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/diagnose-replication-failures"
+ },
+ {
+  "id": "1.2.3-02",
+  "obj": "1.2.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "A user account was unlocked on DC1 in a remote site. You need to replicate only that object to DC2 now, without waiting for the replication schedule. DC1 and DC2 are not direct replication partners.\n\nWhich cmdlet should you use?",
+  "choices": [
+   "Sync-ADObject",
+   "Get-ADReplicationFailure",
+   "Set-ADReplicationSiteLink",
+   "Get-ADReplicationQueueOperation"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Sync-ADObject replicates a single object between any two domain controllers that hold the same partition, even when they are not direct partners.",
+   "Incorrect: This returns the most recent replication failures for a domain controller. It reports problems but does not move data.",
+   "Incorrect: This changes site link properties such as cost and interval. It affects future intersite replication and does not push one object now.",
+   "Incorrect: This returns the replication backlog of a server. It is for diagnosis and does not replicate an object."
+  ],
+  "explanation": "Sync-ADObject is useful for urgent single-object changes, such as account unlocks or password data for an RODC.",
+  "ref": "https://learn.microsoft.com/powershell/module/activedirectory/sync-adobject"
+ },
+ {
+  "id": "1.2.3-03",
+  "obj": "1.2.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Contoso, Ltd. has two domain controllers in one site. An administrator creates a user on DC1 and checks DC2 a few minutes later. The administrator asks how replication inside the site normally works.\n\nWhich statement describes the behavior you should expect?",
+  "choices": [
+   "DC1 sends the changes to partners on a 180 minute interval defined by the default site link",
+   "DC1 notifies its partners after a short delay of about 15 seconds, and they pull the changes",
+   "DC2 polls DC1 every 15 minutes, which is the minimum interval that can be set",
+   "The PDC emulator pushes all changes to each domain controller during a nightly window"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: The 180 minute default belongs to site links between sites. Intrasite replication does not use a site link schedule.",
+   "Correct: Within a site, AD DS uses change notification. A DC waits 15 seconds by default after a change and then notifies partners, which request the updates.",
+   "Incorrect: 15 minutes is the minimum interval for intersite site links. Inside a site, replication is triggered by notification, not by that timer.",
+   "Incorrect: Active Directory uses multimaster replication, so any writable DC can originate changes and there is no nightly push from the PDC emulator."
+  ],
+  "explanation": "Intrasite replication is fast and notification based, while intersite replication follows site link interval and schedule.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/modify-default-intra-site-dc-replication-interval"
+ },
+ {
+  "id": "1.2.3-04",
+  "obj": "1.2.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has three domain controllers in one site. You want to understand who builds the replication connections between them, without creating any objects manually.\n\nWhich component should you rely on?",
+  "choices": [
+   "The Inter-Site Topology Generator role in a separate site",
+   "The relative identifier (RID) master",
+   "The Knowledge Consistency Checker (KCC)",
+   "The Distributed File System Replication service"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: The intersite topology generator builds connections between sites. All three DCs are in one site, so there is nothing for it to link.",
+   "Incorrect: The RID master allocates pools of relative identifiers for new security principals. It plays no part in replication topology.",
+   "Correct: The KCC runs on every DC and creates inbound connection objects automatically, arranging DCs in a site in a ring with extra shortcuts when needed.",
+   "Incorrect: DFS Replication keeps SYSVOL content in step. The directory database replication topology is built by AD DS itself."
+  ],
+  "explanation": "The KCC automatically maintains both intrasite and intersite topology and adapts when domain controllers are added, removed or unavailable.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+ },
+ {
+  "id": "1.2.3-05",
+  "obj": "1.2.3",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Woodgrove Bank has a domain controller named DC7 that was disconnected for longer than the tombstone lifetime and then reconnected. Strict replication consistency is enabled on the other domain controllers. An administrator changes an old object on DC7 that was deleted elsewhere long ago.\n\nWhat should you expect the other domain controllers to do?",
+  "choices": [
+   "Recreate the deleted object by requesting the full object from DC7",
+   "Silently delete the object on DC7 and continue replicating the partition",
+   "Demote DC7 automatically and remove its server object from the site",
+   "Stop inbound replication of that directory partition from DC7"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: That is the behavior when strict replication consistency is disabled, which reintroduces the deleted object. Here the setting is enabled.",
+   "Incorrect: Lingering objects are not removed automatically. An administrator removes them, for example with repadmin /removelingeringobjects in advisory mode first.",
+   "Incorrect: AD DS does not demote a domain controller by itself. Demotion or metadata cleanup is an administrative decision.",
+   "Correct: With strict replication consistency, a destination DC that receives a change for an object it no longer has stops inbound replication of that partition from the source."
+  ],
+  "explanation": "A DC offline longer than the tombstone lifetime can hold lingering objects. Strict replication consistency protects other DCs by blocking that inbound replication.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/information-lingering-objects"
+ },
+ {
+  "id": "1.2.3-06",
+  "obj": "1.2.3",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "You are troubleshooting replication in the Relecloud forest.\n\nWhich tool or cmdlet should you use for each task? To answer, drag the appropriate items to the correct tasks. Each item may be used once, more than once, or not at all.",
+  "choices": [
+   "repadmin /showrepl",
+   "repadmin /queue",
+   "repadmin /syncall",
+   "Get-ADReplicationSite"
+  ],
+  "targets": [
+   "Show the last replication result for each partner and partition",
+   "Find out whether operations are backed up on a DC",
+   "Force a domain controller to synchronize with its partners"
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "repadmin /showrepl lists each inbound neighbor per partition with the time and result of the last attempt.",
+   "repadmin /queue displays the pending inbound operations, which reveals a backlog on the DC.",
+   "repadmin /syncall starts synchronization with replication partners instead of waiting for notification or schedule."
+  ],
+  "notes": [
+   "Shows inbound replication partners and the last attempt result per directory partition for one DC, or for all DCs with *.",
+   "Lists the inbound replication operations that are waiting on a DC. Use it when changes arrive late.",
+   "Forces a domain controller to synchronize with its replication partners. Use it to push or pull changes without waiting.",
+   "Returns site information such as site names. It does not report replication health."
+  ],
+  "explanation": "Use showrepl for state, queue for backlog and syncall to force replication.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/diagnose-replication-failures"
+ },
+ {
+  "id": "1.2.3-07",
+  "obj": "1.2.3",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Northwind Traders reports that domain controller DC5 has not received changes from DC2 since this morning. repadmin /showrepl on DC5 shows that the last attempt failed because DC5 cannot resolve the name of DC2, and the network team confirms that ports and routes are fine.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "choices": [
+   "Verify the DNS records of DC2 and the DNS client settings on DC5",
+   "Force replication with repadmin /syncall after the name resolves",
+   "Seize the PDC emulator role on DC5",
+   "Increase the cost of the site link that contains DC2 and DC5",
+   "Disable strict replication consistency on DC5"
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Correct: Replication partners are found by DNS name, including a GUID-based alias. Wrong records or client DNS settings on DC5 explain a name resolution failure.",
+   "Correct: Once the name resolves again, a forced synchronization confirms the fix immediately and pulls the pending changes without waiting.",
+   "Incorrect: FSMO seizure is for a role holder that is permanently lost. It does not repair name resolution and can cause conflicts.",
+   "Incorrect: Cost ranks alternative routes between sites. A failing DNS lookup is not solved by changing which route the KCC prefers.",
+   "Incorrect: This setting governs how lingering objects are treated. Disabling it can reintroduce deleted objects and does nothing for name resolution."
+  ],
+  "explanation": "Replication depends on network, DNS, authentication and time. Read the error in showrepl, fix that dependency and then verify with a forced sync.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/diagnose-replication-failures"
+ },
+ {
+  "id": "1.2.3-08",
+  "obj": "1.2.3",
+  "difficulty": "easy",
+  "type": "order",
+  "stem": "Lamna Healthcare Company suspects that changes are not replicating. You need to first get a forest-wide picture, then inspect the failing domain controller, fix the cause and finally confirm that replication works.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `repadmin /showrepl` against the failing domain controller to read the error",
+   "Demote the failing domain controller and promote it again",
+   "Run `repadmin /syncall` on the domain controller and check the results again",
+   "Run `repadmin /replsummary` to find domain controllers that report failures",
+   "Run `netdom trust /reset` for every trust in the forest",
+   "Correct the cause that the error indicates"
+  ],
+  "answer": [
+   3,
+   0,
+   5,
+   2
+  ],
+  "rationale": [
+   "Step 2: Details per partner and partition give the error code that identifies the cause, such as DNS or access denied.",
+   "Incorrect: Reinstalling AD DS is a last resort when no known method resolves the failure. It should not precede diagnosis.",
+   "Step 4: A forced synchronization proves that replication now succeeds without waiting for the schedule.",
+   "Step 1: Start with the overview so you know which DCs fail and how long they have been behind.",
+   "Incorrect: Resetting trust secrets is for broken trust secure channels. Nothing here shows that a trust is broken.",
+   "Step 3: The fix follows the diagnosis; for example repair DNS records, firewall rules or time synchronization."
+  ],
+  "explanation": "Troubleshoot replication from overview to detail, then fix and verify.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/diagnose-replication-failures"
+ }
+]

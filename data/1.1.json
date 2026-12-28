@@ -1,0 +1,1110 @@
+[
+ {
+  "id": "1.1.1-01",
+  "obj": "1.1.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has an Active Directory Domain Services (AD DS) domain named corp.contoso.com. You deploy a new server named Server1 that runs Windows Server with the Server Core installation option.\n\nYou need to make Server1 an additional domain controller in the existing domain by using Windows PowerShell. You already installed the AD DS role.\n\nWhich cmdlet should you run next?",
+  "explanation": "Promoting a server is a separate step after the role installation, and the ADDSDeployment cmdlet you choose depends on the target: a new forest, a new domain, or an additional domain controller in an existing domain.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-",
+  "choices": [
+   "Add-ADDSReadOnlyDomainControllerAccount",
+   "Install-ADDSDomainController",
+   "Install-ADDSDomain",
+   "Install-ADDSForest"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: this cmdlet only pre-creates an unoccupied account for a read-only domain controller and does not promote a server. Use it for a staged RODC installation in a branch.",
+   "Correct: it promotes a server to an additional domain controller in an existing domain, which is exactly the goal, and it works on Server Core where no promotion wizard is available locally.",
+   "Incorrect: this cmdlet creates a new child or tree domain in an existing forest. The goal is another domain controller for corp.contoso.com, not a new domain. Use it to add a domain to the forest.",
+   "Incorrect: this cmdlet creates a new forest with its first domain controller. The domain corp.contoso.com already exists. Use it when you build a new AD DS environment from nothing."
+  ]
+ },
+ {
+  "id": "1.1.1-02",
+  "obj": "1.1.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. plans to promote several servers to domain controllers at a branch office that has a slow WAN link. You want most of the directory data to come from removable storage instead of replicating across the link. An existing writable domain controller runs the same Windows Server version as the new servers.\n\nWhat should you use to create the installation data?",
+  "explanation": "Install from media (IFM) seeds a new domain controller from a copy of the database, so only later changes replicate over the network. The media comes from a domain controller with the same operating system version.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-",
+  "choices": [
+   "An LDIF export of the domain partition made by using Ldifde.exe",
+   "An authoritative restore on the new servers by using Ntdsutil.exe",
+   "The ifm menu of Ntdsutil.exe on the existing domain controller",
+   "A copy of the VHD file of the existing domain controller virtual machine"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: Ldifde exports and imports objects as text and cannot be used as installation media, so a promotion cannot read it through the media path. Use it for bulk export or import of objects.",
+   "Incorrect: authoritative restore marks restored objects on an existing domain controller as newer so they replicate out. It is used to recover deleted objects, not to promote new servers.",
+   "Correct: Ntdsutil IFM creates installation media, optionally including SYSVOL, that the promotion can read through the installation media path. The source is writable and runs the same Windows Server version.",
+   "Incorrect: copying a virtual disk can capture an inconsistent database and is not installation media for a promotion. VHD copies are not a supported way to seed or back up a domain controller."
+  ]
+ },
+ {
+  "id": "1.1.1-03",
+  "obj": "1.1.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a domain controller named DC3 that failed because of a hardware fault. DC3 will not be repaired. The domain has two other healthy domain controllers that run a current version of Windows Server, and you have the Remote Server Administration Tools.\n\nYou need to remove the data about DC3 from Active Directory. What should you do?",
+  "explanation": "A domain controller that can no longer be demoted leaves metadata behind. Deleting its computer object with current administration tools performs the metadata cleanup automatically.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/ad-ds-metadata-cleanup",
+  "choices": [
+   "From a healthy domain controller, run Uninstall-ADDSDomainController with the ForceRemoval parameter",
+   "In Active Directory Users and Computers, disable and reset the DC3 computer account in the domain",
+   "In Active Directory Sites and Services, move the DC3 server object to a site that has no subnets",
+   "In Active Directory Users and Computers, delete the DC3 computer object from the Domain Controllers OU"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: this cmdlet demotes the computer on which it runs, so it would affect a healthy domain controller. ForceRemoval is for a domain controller that still starts but cannot contact others.",
+   "Incorrect: disabling or resetting the account leaves the server object and NTDS Settings object in place, so replication partners still refer to DC3. A reset is used to repair a secure channel.",
+   "Incorrect: moving the server object only changes the site used for replication topology and keeps all metadata. Move a server object when a domain controller physically changes location.",
+   "Correct: with current RSAT, deleting the domain controller computer object and confirming that it is permanently offline cleans up the server metadata automatically, including replication references."
+  ]
+ },
+ {
+  "id": "1.1.1-04",
+  "obj": "1.1.1",
+  "difficulty": "medium",
+  "type": "yesno",
+  "stem": "Tailspin Toys plans to demote a domain controller named DC2. DC2 is healthy, can reach other domain controllers, is not the last domain controller in the domain, and runs Windows Server.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "explanation": "Demotion and role removal are two operations: demote first, restart, then remove the binaries. Forced removal is a last resort because it leaves orphaned metadata and loses unreplicated changes.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/demoting-domain-controllers-and-domains--level-200-",
+  "choices": [
+   "You can remove the AD-Domain-Services role from DC2 before you demote it.",
+   "If you force the removal of DC2, you must perform metadata cleanup afterward.",
+   "If you force the removal of DC2, changes that DC2 has not replicated are preserved on other domain controllers."
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "No: the role removal is blocked while the server is still a domain controller. Demote DC2 first, restart it, and then run Uninstall-WindowsFeature.",
+   "Yes: a forced removal does not remove the domain controller metadata from the rest of the forest, so you clean it up immediately to avoid replication and application problems.",
+   "No: unreplicated changes, such as new accounts or password changes made on DC2, are lost forever with a forced removal. That is one reason to use a normal demotion when partners are reachable."
+  ]
+ },
+ {
+  "id": "1.1.1-05",
+  "obj": "1.1.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Wingtip Toys has a domain that is at the Windows Server 2012 R2 domain functional level. All domain controllers run Windows Server 2016. You need to add a domain controller that runs Windows Server 2025 to the existing domain.\n\nWhat should you do before you promote the new server?",
+  "explanation": "A Windows Server 2025 domain controller requires the existing domain to be at the Windows Server 2016 functional level or higher. Raising a level requires that every domain controller already runs at least that version.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/identifying-your-functional-level-upgrade",
+  "choices": [
+   "Upgrade every existing domain controller to Windows Server 2022",
+   "Raise the domain functional level to Windows Server 2016",
+   "Raise the domain functional level to Windows Server 2025",
+   "Enable the Database 32k pages optional feature for the forest"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: upgrading the existing domain controllers does not change the functional level by itself, and Windows Server 2016 domain controllers already support the 2016 level. An upgrade is needed only for operating system lifecycle reasons.",
+   "Correct: a Windows Server 2025 domain controller can be added only to a domain at the Windows Server 2016 functional level or newer, and all current domain controllers run Windows Server 2016, so the level can be raised.",
+   "Incorrect: this level requires that every domain controller in the domain runs Windows Server 2025, and the existing ones run Windows Server 2016. Raise it after the older domain controllers are retired.",
+   "Incorrect: this optional feature needs all domain controllers on Windows Server 2025 and the 2025 functional levels. It improves database scalability and is not a promotion prerequisite."
+  ]
+ },
+ {
+  "id": "1.1.1-06",
+  "obj": "1.1.1",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Adventure Works needs a new writable domain controller named Server2 in an existing domain. Server2 runs Windows Server, is domain joined, and already has the AD DS role installed. To reduce WAN traffic, the directory data must be installed from media that you create on DC1, a writable domain controller that runs the same version.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "explanation": "Install from media needs the media to be created on a writable domain controller and made available to the target server before the promotion reads it.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-",
+  "choices": [
+   "On DC1, run `Add-ADDSReadOnlyDomainControllerAccount` for Server2.",
+   "Copy the installation media folder to a local drive on Server2.",
+   "On Server2, run `Install-ADDSForest` with the `-DomainName` parameter.",
+   "On DC1, use `ntdsutil ifm` to create installation media that includes SYSVOL.",
+   "On Server2, run `Uninstall-ADDSDomainController` with `-ForceRemoval`.",
+   "On Server2, run `Install-ADDSDomainController` with the `-DomainName` and `-InstallationMediaPath` parameters."
+  ],
+  "rationale": [
+   "Incorrect: this pre-creates a read-only domain controller account, but the requirement is a writable domain controller.",
+   "Step 2: the promotion reads the media from a path that Server2 can access, so it must be in place before you promote.",
+   "Incorrect: this creates a new forest rather than adding a domain controller to the existing domain, and it cannot use the media from DC1.",
+   "Step 1: the media must be created first from a writable domain controller of the same operating system version.",
+   "Incorrect: Server2 is not a domain controller, so there is nothing to demote. This is for a broken domain controller that must be removed forcibly.",
+   "Step 3: this promotes Server2 as an additional domain controller and seeds the database from the copied media."
+  ],
+  "answer": [
+   3,
+   1,
+   5
+  ]
+ },
+ {
+  "id": "1.1.1-07",
+  "obj": "1.1.1",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Relecloud needs to promote a domain-joined server as an additional domain controller in the site named Boston. The database must be stored on drive D, and the server must use media in C:\\IFM. The AD DS role is already installed.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\n[[1]] -DomainName corp.relecloud.com `\n  -SiteName Boston `\n  [[2]] \"C:\\IFM\" `\n  [[3]] \"D:\\NTDS\"\n```",
+  "explanation": "The promotion cmdlet for an additional domain controller accepts parameters for the site, the media location, and the separate database, log, and SYSVOL paths.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-",
+  "targets": [
+   {
+    "label": "Cmdlet",
+    "options": [
+     "Install-ADDSDomain",
+     "Install-WindowsFeature",
+     "Install-ADDSDomainController"
+    ],
+    "why": [
+     "Incorrect: this cmdlet creates a new child or tree domain, which is not requested for this server.",
+     "Incorrect: this cmdlet installs role binaries and has no domain or site parameters. The AD DS role is already installed.",
+     "Correct: this cmdlet adds a domain controller to an existing domain and supports the site and media parameters."
+    ]
+   },
+   {
+    "label": "Media parameter",
+    "options": [
+     "-LogPath",
+     "-InstallationMediaPath",
+     "-SysvolPath"
+    ],
+    "why": [
+     "Incorrect: this parameter sets the location of the database transaction logs on the new domain controller.",
+     "Correct: this parameter points the promotion at the folder that holds the IFM data.",
+     "Incorrect: this parameter sets where the SYSVOL folder is created on the new domain controller, not where source media is read from."
+    ]
+   },
+   {
+    "label": "Database parameter",
+    "options": [
+     "-DatabasePath",
+     "-LogPath",
+     "-SysvolPath"
+    ],
+    "why": [
+     "Correct: this parameter sets the folder for the Active Directory database, NTDS.dit.",
+     "Incorrect: this parameter moves only the transaction logs and leaves the database in its default location.",
+     "Incorrect: this parameter moves the SYSVOL share and does not move the database."
+    ]
+   }
+  ],
+  "answer": [
+   2,
+   1,
+   0
+  ]
+ },
+ {
+  "id": "1.1.1-08",
+  "obj": "1.1.1",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Northwind Traders has a single-domain forest with two domain controllers. DC1 must be demoted. DC1 holds all operations master roles and is the only DNS server for a test zone that you no longer need. DC2 is healthy and reachable. Unreplicated changes must not be lost, and you want to choose where the roles are placed.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "explanation": "Move the operations master roles in a controlled way, then demote normally. A demotion parameter acknowledges that the server is the last DNS server for a zone, so no forced removal is needed.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/demoting-domain-controllers-and-domains--level-200-",
+  "choices": [
+   "Seize the operations master roles on DC2 by using Ntdsutil.exe",
+   "Run Uninstall-ADDSDomainController on DC1 with ForceRemoval",
+   "Delete the DC1 computer object in Active Directory Users and Computers",
+   "Transfer the operations master roles from DC1 to DC2",
+   "Run Uninstall-ADDSDomainController on DC1 with IgnoreLastDNSServerForZone"
+  ],
+  "answer": [
+   3,
+   4
+  ],
+  "rationale": [
+   "Incorrect: seizure is for a role holder that has failed and cannot be brought back. DC1 is online, so a transfer is available and safer.",
+   "Incorrect: a forced removal skips the normal replication and metadata removal, so unreplicated changes are lost. Use it only when DC1 cannot contact other domain controllers.",
+   "Incorrect: deleting the object performs metadata cleanup for a domain controller that is permanently offline. DC1 is online and should be demoted normally.",
+   "Correct: a transfer while both domain controllers are online is the controlled way to move the roles, so you decide where they land and nothing is lost.",
+   "Correct: this performs a normal demotion, which replicates outstanding changes, and accepts that DC1 is the last DNS server for the unneeded zone."
+  ]
+ },
+ {
+  "id": "1.1.2-01",
+  "obj": "1.1.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. extends its on-premises AD DS domain to Azure by deploying a domain controller on a virtual machine. You need to store the Active Directory database, logs, and SYSVOL in a way that protects database consistency.\n\nWhich storage configuration should you use?",
+  "explanation": "On Azure virtual machines, keep AD DS data on its own persistent data disk and turn host caching off, because the database engine manages its own write ordering.",
+  "ref": "https://learn.microsoft.com/azure/architecture/example-scenario/identity/adds-extend-domain",
+  "choices": [
+   "An ephemeral operating system disk that is placed on the VM cache",
+   "A separate data disk that has host caching set to None",
+   "A separate data disk that has host caching set to ReadWrite",
+   "The operating system disk that has host caching set to ReadWrite"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: ephemeral disks lose data on reimage or some host events, and they are not recommended for domain controllers. They suit stateless workloads such as scale set nodes.",
+   "Correct: a dedicated persistent data disk with host cache preference None keeps NTDS.dit, logs, and SYSVOL off the operating system disk and avoids caching that can interfere with database consistency.",
+   "Incorrect: write caching can interfere with the write ordering that the directory database engine manages, which risks corruption. ReadWrite caching suits workloads that tolerate or manage host caching.",
+   "Incorrect: the database should not share the operating system disk, and that disk uses caching by default. The operating system disk is meant for Windows and its binaries."
+  ]
+ },
+ {
+  "id": "1.1.2-02",
+  "obj": "1.1.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a domain controller on an Azure virtual machine. Clients must always reach the domain controller at the same private address.\n\nWhat should you configure?",
+  "explanation": "Azure assigns addresses to virtual machines through the network interface, so a fixed address is configured on the NIC resource in Azure rather than inside Windows.",
+  "ref": "https://learn.microsoft.com/azure/virtual-network/ip-services/virtual-networks-static-private-ip",
+  "choices": [
+   "A static public IP address on the Azure network interface",
+   "A DHCP reservation on a Windows Server DHCP server in the subnet",
+   "A static private IP address on the Azure network interface",
+   "A static IP address in the Windows adapter settings of the guest"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: domain controllers should not be exposed with public addresses. A static public address suits internet-facing services.",
+   "Incorrect: Azure provides addressing for virtual networks, so a Windows DHCP reservation does not control the address of an Azure VM. Reservations are used on-premises.",
+   "Correct: setting static allocation on the network interface keeps the private address fixed while the guest operating system continues to receive it from Azure.",
+   "Incorrect: assigning the address inside the guest is not recommended on Azure and can cause loss of connectivity if it does not match the network interface."
+  ]
+ },
+ {
+  "id": "1.1.2-03",
+  "obj": "1.1.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. connects an Azure virtual network to its on-premises network through a VPN. You plan to deploy a virtual machine in the virtual network and promote it to an additional domain controller of the on-premises domain.\n\nWhat should you configure before the promotion so that the virtual machine can locate the domain?",
+  "explanation": "A new domain controller in Azure finds the existing domain through DNS, so the virtual network DNS settings must point to DNS servers that host the domain zone before you promote it.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/virtual-dc/adds-on-azure-vm",
+  "choices": [
+   "A public Azure DNS zone that has the same name as the on-premises domain",
+   "A network security group rule that allows inbound RDP from on-premises",
+   "A Microsoft Entra Domain Services managed domain in the same virtual network",
+   "Custom DNS servers on the virtual network that include the on-premises DNS servers"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: a public zone answers internet queries and does not contain the service records of the internal domain. Public zones host internet-facing records.",
+   "Incorrect: an RDP rule helps administration but does not provide name resolution. The domain still cannot be located without suitable DNS settings.",
+   "Incorrect: a managed domain is a separate domain that you cannot join with your own domain controller. It suits applications that need domain services without managing domain controllers.",
+   "Correct: the virtual network must use DNS servers that can resolve the on-premises domain so the VM can find existing domain controllers and replicate. The setting applies after the VM restarts."
+  ]
+ },
+ {
+  "id": "1.1.2-04",
+  "obj": "1.1.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Trey Research runs two domain controllers for its domain on Azure virtual machines in one region that supports availability zones. You need the domain to stay available if one datacenter in the region fails.\n\nWhat should you do?",
+  "explanation": "Run at least two domain controller VMs and spread them across availability zones; use an availability set only where zones are not available.",
+  "ref": "https://learn.microsoft.com/azure/architecture/example-scenario/identity/adds-extend-domain",
+  "choices": [
+   "Deploy the two virtual machines in different availability zones",
+   "Deploy the two virtual machines in the same availability set",
+   "Deploy the two virtual machines in one proximity placement group",
+   "Deploy an Azure load balancer in front of the two virtual machines"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: zones are separate datacenter locations within a region, so the failure of one datacenter leaves the other domain controller running.",
+   "Incorrect: an availability set protects against rack and host maintenance inside a datacenter but not against losing the datacenter. Use it in regions without availability zones.",
+   "Incorrect: a proximity placement group puts machines close together to reduce latency, which increases shared failure risk. Use it for latency-sensitive tiers.",
+   "Incorrect: clients locate domain controllers through DNS and do not need a load balancer, and it does not change where the VMs run. Load balancers suit web and application tiers."
+  ]
+ },
+ {
+  "id": "1.1.2-05",
+  "obj": "1.1.2",
+  "difficulty": "medium",
+  "type": "yesno",
+  "stem": "Wingtip Toys runs domain controllers on Azure virtual machines. An operator stops one of them by using the Stop button in the Azure portal, which deallocates the virtual machine, and later starts it again.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "explanation": "Deallocating a domain controller changes the VM-GenerationID, so AD DS applies its virtualization safeguards at the next start. Restart or shut down from inside the guest when possible.",
+  "ref": "https://learn.microsoft.com/azure/architecture/example-scenario/identity/adds-extend-domain",
+  "choices": [
+   "The VM-GenerationID of the virtual machine is reset.",
+   "The domain controller discards its current RID pool.",
+   "The domain controller is promoted again before it can serve requests."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "rationale": [
+   "Yes: deallocation through the portal resets the VM-GenerationID, which AD DS detects and treats like a restored virtual machine.",
+   "Yes: after the generation ID changes, the RID pool is discarded and a new one is requested, which over time can contribute to RID consumption.",
+   "No: no promotion is needed. The safeguards reset the invocation ID and mark SYSVOL as nonauthoritative, then the server resynchronizes through replication."
+  ]
+ },
+ {
+  "id": "1.1.2-06",
+  "obj": "1.1.2",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Proseware, Inc. prepares an Azure virtual network for domain controllers that extend an on-premises domain. You need to meet each requirement.\n\nWhich setting should you configure for each requirement? To answer, drag the appropriate settings to the correct requirements. Each setting may be used once, more than once, or not at all.",
+  "explanation": "An AD DS extension to Azure combines Azure settings (static NIC address, virtual network DNS, data disk caching) with AD DS settings (sites and subnets).",
+  "ref": "https://learn.microsoft.com/azure/architecture/example-scenario/identity/adds-extend-domain",
+  "choices": [
+   "AD DS site with the Azure subnet",
+   "Custom DNS servers on the virtual network",
+   "Static private IP address on the NIC",
+   "Data disk host caching set to None",
+   "Public IP address on the NIC"
+  ],
+  "notes": [
+   "A site and subnet object tells AD DS which clients and domain controllers are in Azure, so authentication stays local and replication follows site links.",
+   "Sets the DNS servers that all VMs in the virtual network receive. Use it so that machines can resolve the AD DS domain.",
+   "Keeps the address of a VM fixed. Use it for servers that clients locate by address, such as domain controllers and DNS servers.",
+   "Turns off host caching on the disk that holds the database. Use it for AD DS data disks.",
+   "Makes a VM reachable from the internet. It is not recommended for domain controllers."
+  ],
+  "targets": [
+   "Azure-based clients must authenticate against the Azure domain controllers first",
+   "Other virtual machines must resolve the records of the AD DS domain",
+   "The address of each domain controller must survive a deallocation"
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "rationale": [
+   "Site awareness is what makes the domain controller locator prefer domain controllers close to the client, based on its subnet.",
+   "The virtual network DNS setting hands the domain DNS servers to the virtual machines in the network.",
+   "A static allocation on the network interface keeps the same private address after the VM is stopped and started."
+  ]
+ },
+ {
+  "id": "1.1.2-07",
+  "obj": "1.1.2",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Alpine Ski House builds the first domain controller of a new forest on an Azure virtual machine. The virtual machine exists with a static private IP address, an attached and uninitialized data disk, and the AD DS role installed. Other virtual machines in the virtual network must later be able to join the domain.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "explanation": "The data disk must be ready before promotion so the database paths can point to it, and virtual network DNS should point to the domain controller only after it actually serves the zone.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/virtual-dc/adds-on-azure-vm",
+  "choices": [
+   "Assign a public IP address to the domain controller network interface.",
+   "Set the virtual network DNS servers to the private IP address of the domain controller.",
+   "Set the data disk host caching to ReadWrite.",
+   "Promote the server to a new forest, and place the database, logs, and SYSVOL on the data disk.",
+   "Configure the adapter in the guest with a manually entered static IP address.",
+   "Restart the other virtual machines in the virtual network.",
+   "Initialize and format the data disk in the guest operating system."
+  ],
+  "rationale": [
+   "Incorrect: domain controllers should not be exposed to the internet, and this is not needed for domain joins inside the virtual network.",
+   "Step 3: once the server hosts the DNS zone, the virtual network can hand out its address as the DNS server.",
+   "Incorrect: write caching on the AD DS data disk can interfere with database consistency; the recommended setting is None.",
+   "Step 2: the promotion creates the domain and its DNS zone, using the non-operating-system disk for AD DS data.",
+   "Incorrect: Azure assigns the static address through the network interface, so configuring it in the guest is not recommended.",
+   "Step 4: running virtual machines keep their old DNS settings until a restart, after which they can resolve and join the domain.",
+   "Step 1: the volume must exist before the promotion can place the database, logs, and SYSVOL on it."
+  ],
+  "answer": [
+   6,
+   3,
+   1,
+   5
+  ]
+ },
+ {
+  "id": "1.1.2-08",
+  "obj": "1.1.2",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Contoso, Ltd. has all domain controllers of one domain on Azure virtual machines. A cost-saving script deallocates every virtual machine at night. After the machines start in the morning, the domain controllers do not share SYSVOL.\n\nWhat should you change to prevent the problem without losing the savings on application servers?",
+  "explanation": "Deallocating marks SYSVOL as nonauthoritative. If every domain controller is deallocated together, none finds an authoritative copy, and manual recovery is needed.",
+  "ref": "https://learn.microsoft.com/azure/architecture/example-scenario/identity/adds-extend-domain",
+  "choices": [
+   "Exclude at least one domain controller from the deallocation script",
+   "Take a snapshot of each domain controller disk before the script runs",
+   "Change the data disk host caching of each domain controller to ReadOnly",
+   "Place all domain controllers of the domain in one availability set"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: a domain controller that is never deallocated keeps an authoritative SYSVOL copy from which the others can synchronize when they start, while application servers can still be deallocated.",
+   "Incorrect: restoring or keeping snapshots does not give an authoritative SYSVOL copy, and snapshots are not a supported backup method for domain controllers.",
+   "Incorrect: caching affects disk performance and consistency, not whether SYSVOL is marked nonauthoritative after deallocation. The recommended value for AD DS data remains None.",
+   "Incorrect: an availability set spreads hosts during maintenance but has no effect when a script deallocates every VM. It suits protection against host and rack failures."
+  ]
+ },
+ {
+  "id": "1.1.3-01",
+  "obj": "1.1.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. needs a domain controller at a small branch office where the server room cannot be physically secured. Users in the branch must still be able to sign in through a local domain controller.\n\nWhich deployment should you choose?",
+  "explanation": "An RODC holds a read-only copy of the directory and, by default, no user passwords, which limits the damage if the server is stolen or tampered with.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/planning-regional-domain-controller-placement",
+  "choices": [
+   "A domain member server that has the DNS Server role",
+   "A read-only domain controller",
+   "A writable domain controller that is a global catalog server",
+   "A writable domain controller that is installed from media"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: a member server does not authenticate domain users, so it cannot serve as a local domain controller. It can provide caching DNS where authentication across the WAN is acceptable.",
+   "Correct: an RODC is designed for locations without adequate physical security because it holds read-only data and caches only the passwords that its policy permits.",
+   "Incorrect: a writable domain controller holds every password hash and should be placed only where physical security is guaranteed. It suits secured hub and datacenter sites.",
+   "Incorrect: installation media only changes how the database is seeded; the result is still a writable domain controller with all secrets. IFM is used to save bandwidth."
+  ]
+ },
+ {
+  "id": "1.1.3-02",
+  "obj": "1.1.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. stages a read-only domain controller account for a branch. A branch technician named User1 must attach the server to the account and manage it, without receiving administrative rights in the domain.\n\nWhat should you configure on the staged account?",
+  "explanation": "Delegated administration of an RODC grants local administrator rights on that server only, which keeps domain-level privileges with central administrators.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-",
+  "choices": [
+   "User1 as a member of the Server Operators group",
+   "User1 in the Allowed RODC Password Replication Group",
+   "User1 as the delegated administrator of the RODC",
+   "User1 as a member of the Domain Admins group"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: Server Operators is a domain group that applies to domain controllers broadly and does not grant delegated attach rights on a single RODC. Its members are also denied password caching by default.",
+   "Incorrect: this group only permits password caching on RODCs and grants no administrative or installation rights. Use it for users who must sign in when the WAN is down.",
+   "Correct: the delegated administrator can attach the server to the staged account and has local administrator rights on that RODC without being a member of Domain Admins.",
+   "Incorrect: membership grants administrative rights across the whole domain, which the requirement rules out. It is used for central domain administration."
+  ]
+ },
+ {
+  "id": "1.1.3-03",
+  "obj": "1.1.3",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Tailspin Toys pre-creates a read-only domain controller account for a branch server named RODC1 and then attaches the server to it. The server is not domain joined and already has the AD DS role.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\n# run by a central administrator\n[[1]] -DomainControllerAccountName RODC1 `\n  -DomainName corp.tailspintoys.com -SiteName Branch1\n\n# run on the branch server\nInstall-ADDSDomainController -DomainName corp.tailspintoys.com `\n  -Credential (Get-Credential) [[2]]\n```",
+  "explanation": "A staged installation splits the work: a privileged administrator creates the unoccupied account, and the delegated person attaches the server with the existing-account switch.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-",
+  "targets": [
+   {
+    "label": "Staging cmdlet",
+    "options": [
+     "Add-ADDSReadOnlyDomainControllerAccount",
+     "New-ADComputer",
+     "Add-ADDomainControllerPasswordReplicationPolicy"
+    ],
+    "why": [
+     "Correct: this cmdlet creates the unoccupied RODC computer account with its site and options.",
+     "Incorrect: this cmdlet creates an ordinary computer account and not an unoccupied domain controller account with RODC settings.",
+     "Incorrect: this cmdlet changes the password replication policy of an RODC that already exists, it does not create the account."
+    ]
+   },
+   {
+    "label": "Attach parameter",
+    "options": [
+     "-ReadOnlyReplica",
+     "-AllowDomainControllerReinstall",
+     "-UseExistingAccount"
+    ],
+    "why": [
+     "Incorrect: this switch is used for an unstaged RODC installation in one step, together with a site name.",
+     "Incorrect: this switch permits reinstalling a domain controller when an account with that name already belongs to one, which is not the staged attach scenario.",
+     "Correct: this switch attaches the server to the previously staged account and takes over its settings."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   2
+  ]
+ },
+ {
+  "id": "1.1.3-04",
+  "obj": "1.1.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Wingtip Toys has a domain that has never had a read-only domain controller. You plan to pre-create an RODC account by using the staged installation method.\n\nWhat should you run first to prepare the forest?",
+  "explanation": "The staging wizard does not run Adprep automatically, so the permissions for RODC replication must be prepared before a staged account can be used in an environment without RODCs.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-",
+  "choices": [
+   "adprep /rodcprep",
+   "adprep /domainprep /gpprep",
+   "adprep /forestprep",
+   "adprep /domainprep"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: this updates permissions on application directory partitions so that RODCs can replicate them, and staged deployment requires it unless an unstaged RODC already ran it automatically.",
+   "Incorrect: gpprep updates Group Policy related permissions for planning across sites and does not prepare application partitions for RODC replication.",
+   "Incorrect: forestprep extends the schema for a newer domain controller version. It does not by itself set the RODC replication permissions on application partitions.",
+   "Incorrect: domainprep prepares a domain for a newer domain controller version and leaves application partition permissions for RODCs unchanged."
+  ]
+ },
+ {
+  "id": "1.1.3-05",
+  "obj": "1.1.3",
+  "difficulty": "medium",
+  "type": "yesno",
+  "stem": "Adventure Works deploys a read-only domain controller at a branch office and accepts the default installation options. A user in the branch changes attribute values that are stored in AD DS.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "explanation": "An RODC has a read-only database. Changes are made on a writable domain controller and replicate to the RODC; by default it also provides DNS and global catalog services.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/plan/planning-regional-domain-controller-placement",
+  "choices": [
+   "The change is written first to the RODC database and then replicated to a writable domain controller.",
+   "The RODC is installed as a global catalog server unless you clear that option.",
+   "The RODC holds all directory objects and attributes, including all account passwords."
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "No: the RODC database cannot be changed. The change must be made on a writable domain controller and is then replicated to the RODC.",
+   "Yes: the global catalog option is selected by default, which helps branch users sign in when the WAN link is offline.",
+   "No: an RODC holds the objects and attributes of a writable domain controller except account passwords, which are cached only when the password replication policy allows it."
+  ]
+ },
+ {
+  "id": "1.1.3-06",
+  "obj": "1.1.3",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Northwind Traders deploys the first read-only domain controller in its domain by using a staged installation. The forest has not been prepared for RODCs. A branch technician named User1 completes the installation on a server that is not domain joined and already has the AD DS role, without domain administrator rights.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "explanation": "Staging needs the forest permissions in place, then an unoccupied account with a delegated administrator, and finally the attach operation by the delegate.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-",
+  "choices": [
+   "On the branch server, run `Install-ADDSDomainController` with `-ReadOnlyReplica`.",
+   "Run `Add-ADDSReadOnlyDomainControllerAccount` with `-DelegatedAdministratorAccountName` set to User1.",
+   "Join the branch server to the domain.",
+   "Run `adprep /rodcprep`.",
+   "Add User1 to the Domain Admins group.",
+   "On the branch server, run `Install-ADDSDomainController` with `-UseExistingAccount` by using the User1 credentials."
+  ],
+  "rationale": [
+   "Incorrect: this is the unstaged method that needs domain-level credentials and does not use the staged account.",
+   "Step 2: this creates the unoccupied account and names who may attach a server to it.",
+   "Incorrect: the server that attaches to a staged RODC account must not already be joined to the domain.",
+   "Step 1: without an earlier unstaged RODC, the permissions for RODC replication must be prepared manually before staging.",
+   "Incorrect: delegation on the staged account exists so that the technician does not need domain administrator rights.",
+   "Step 3: this attaches the server to the staged account and completes the RODC installation."
+  ],
+  "answer": [
+   3,
+   1,
+   5
+  ]
+ },
+ {
+  "id": "1.1.3-07",
+  "obj": "1.1.3",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has an application that stores a secret key in a custom AD DS attribute. You deploy read-only domain controllers in branch offices. The attribute value must not be stored on any RODC.\n\nWhat should you do?",
+  "explanation": "The RODC filtered attribute set is a forest-wide schema setting that keeps selected attributes from replicating to RODCs. Marking such attributes confidential adds protection against reading them.",
+  "ref": "https://learn.microsoft.com/windows/win32/ad/rodc-and-active-directory-schema",
+  "choices": [
+   "Add the application servers to the Denied RODC Password Replication Group",
+   "Remove the Allowed RODC Password Replication Group from each RODC policy",
+   "Install each RODC without the global catalog option selected",
+   "Add the attribute to the RODC filtered attribute set"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: the group controls which account passwords can be cached and has no effect on replication of ordinary attributes. Use it to keep sensitive accounts from being cached.",
+   "Incorrect: that only changes password caching. The custom attribute would still replicate to every RODC. Change it to control which accounts can be cached.",
+   "Incorrect: the global catalog setting controls partial replicas of other domains, and the attribute still replicates in the domain partition of the RODC. Clear it to reduce replica scope.",
+   "Correct: attributes in this set are not replicated to any RODC in the forest, and the set is configured in the schema on the schema master."
+  ]
+ },
+ {
+  "id": "1.1.3-08",
+  "obj": "1.1.3",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Relecloud deploys a single read-only domain controller at a branch office that has no writable domain controller. Branch users must still resolve names and sign in when the WAN link to the hub site is offline. The relevant accounts are already permitted and cached.\n\nWhich two options should you select during the installation? Each correct answer presents part of the solution.",
+  "explanation": "A branch RODC supports offline operation only when name resolution and the global catalog are available locally, together with cached credentials.",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-",
+  "choices": [
+   "Database 32k pages",
+   "Infrastructure master",
+   "Install from media",
+   "DNS server",
+   "Global catalog"
+  ],
+  "answer": [
+   3,
+   4
+  ],
+  "rationale": [
+   "Incorrect: this is a forest-wide scalability feature that requires Windows Server 2025 domain controllers and functional levels. It does not help offline sign-in.",
+   "Incorrect: an RODC cannot hold an operations master role, and that role does not provide sign-in or name resolution. It belongs on a writable domain controller.",
+   "Incorrect: installing from media only changes how the directory data is seeded to reduce WAN traffic. It has no effect on behavior during a later outage.",
+   "Correct: without the DNS Server role on the only domain controller in the branch, users lose name resolution when the WAN link is offline.",
+   "Correct: without a global catalog in the site, or universal group membership caching, branch users cannot sign in to the domain while the WAN is down."
+  ]
+ },
+ {
+  "id": "1.1.4-01",
+  "obj": "1.1.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. deploys a read-only domain controller with the default password replication policy. You need users from the branch office to be cached on the RODC, and you want to manage this through group membership.\n\nCaching on every RODC in the domain is acceptable.\n\nWhich group should you add the users to?",
+  "explanation": "The built-in allowed group is part of the default Allowed list of every RODC and starts empty, so membership is what enables caching.",
+  "ref": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc730883(v=ws.10)",
+  "choices": [
+   "Enterprise Read-only Domain Controllers",
+   "Allowed RODC Password Replication Group",
+   "Denied RODC Password Replication Group",
+   "Read-only Domain Controllers"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: this group holds RODCs forest-wide and is itself a member of the Denied group by default. It does not permit user password caching.",
+   "Correct: this group is on the Allowed list of each RODC by default and has no members initially, so adding branch users lets the RODC cache their passwords.",
+   "Incorrect: members of this group are on the Denied list, so their passwords are not cached. It is used to protect sensitive accounts.",
+   "Incorrect: this group contains the RODC computer accounts themselves and does not control which user passwords are cached."
+  ]
+ },
+ {
+  "id": "1.1.4-02",
+  "obj": "1.1.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. has a read-only domain controller at a branch office. You need to know which accounts currently have passwords stored on the RODC.\n\nWhich list should you review?",
+  "explanation": "The RODC keeps separate lists: who authenticated through it, whose passwords are stored on it, and the policy lists that allow or deny caching.",
+  "ref": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc754646(v=ws.10)",
+  "choices": [
+   "Accounts on the Allow list of the Password Replication Policy",
+   "Accounts on the Deny list of the Password Replication Policy",
+   "Accounts whose passwords are stored on this Read-only Domain Controller",
+   "Accounts that have been authenticated to this Read-only Domain Controller"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: the Allow list shows what may be cached, not what has actually been cached. Review it to check the configuration.",
+   "Incorrect: these accounts are blocked from caching and therefore are not stored. Review the list to check protection of sensitive accounts.",
+   "Correct: this is the revealed list, which shows exactly the accounts whose secrets the RODC holds.",
+   "Incorrect: this list includes accounts that authenticated through the RODC, many of which were not cached. It helps to plan changes to the policy."
+  ]
+ },
+ {
+  "id": "1.1.4-03",
+  "obj": "1.1.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. adds a user named User1 to the Allowed RODC Password Replication Group. User1 is also a member of Domain Admins. The password replication policy of the RODC has default settings.\n\nWhich result should you expect when User1 signs in at the branch?",
+  "explanation": "The Denied list takes precedence over the Allowed list. Domain Admins is in the Denied group by default, so administrator passwords stay off RODCs.",
+  "ref": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc730883(v=ws.10)",
+  "choices": [
+   "The sign-in is verified by a writable domain controller, and the password is then cached",
+   "The sign-in is verified locally by the RODC, and the password remains cached",
+   "The sign-in is rejected by the RODC because the account is on both of the lists",
+   "The sign-in is verified by a writable domain controller, and the password is not cached"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: the account is allowed through one group but denied through another, and the deny wins, so nothing is cached.",
+   "Incorrect: local verification needs a cached password, which this account is not permitted to have. It would apply to an ordinary branch user.",
+   "Incorrect: being denied caching does not block sign-in; the RODC contacts a writable domain controller to validate the credentials.",
+   "Correct: Domain Admins is in the Denied RODC Password Replication Group, and deny takes precedence over allow, so the RODC forwards the authentication and does not store the secret."
+  ]
+ },
+ {
+  "id": "1.1.4-04",
+  "obj": "1.1.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Wingtip Toys ships a new read-only domain controller to a branch whose WAN link fails often. Branch users must be able to sign in on their branch computers during an outage, even on the first day. Their accounts are already permitted by the password replication policy.\n\nWhat should you do before the RODC is used?",
+  "explanation": "Caching normally happens after the first sign-in. Prepopulation replicates the secrets in advance, and both the user and the workstation accounts are needed for offline sign-in.",
+  "ref": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc754646(v=ws.10)",
+  "choices": [
+   "Prepopulate the passwords of the branch users and of their computers",
+   "Prepopulate the passwords of the branch users and leave the computers",
+   "Add the branch users to the list of accounts authenticated to the RODC",
+   "Add the branch computers to the Denied RODC Password Replication Group"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: prepopulation stores the secrets before the first sign-in, and offline sign-in requires the user password and the computer account password to be cached.",
+   "Incorrect: without the computer account secrets the RODC cannot complete sign-in on those workstations while no writable domain controller is reachable.",
+   "Incorrect: that list is a record of authentication activity and not a setting that stores passwords. It helps you decide what to allow.",
+   "Incorrect: the denied group blocks caching, which would prevent exactly the offline sign-in that is required."
+  ]
+ },
+ {
+  "id": "1.1.4-05",
+  "obj": "1.1.4",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Tailspin Toys manages password caching on read-only domain controllers. You need to complete each task.\n\nWhich tool or command should you use for each task? To answer, drag the appropriate items to the correct tasks. Each item may be used once, more than once, or not at all.",
+  "explanation": "Repadmin has separate operations for viewing policy and cache lists and for prepopulating secrets, and the ActiveDirectory module manages the policy from PowerShell.",
+  "ref": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc754646(v=ws.10)",
+  "choices": [
+   "repadmin /prp view <RODC> reveal",
+   "repadmin /prp view <RODC> auth2",
+   "repadmin /rodcpwdrepl",
+   "Add-ADDomainControllerPasswordReplicationPolicy",
+   "repadmin /replsummary"
+  ],
+  "notes": [
+   "Lists the accounts whose passwords are cached on the RODC. Use it to audit what would be exposed.",
+   "Lists accounts that have authenticated through the RODC, whether or not they were cached.",
+   "Replicates the secrets of named accounts from a writable domain controller to RODCs in advance.",
+   "Adds users, computers, or groups to the allowed or denied list of an RODC.",
+   "Summarizes replication health and failures between domain controllers. It does not manage RODC password caching."
+  ],
+  "targets": [
+   "Cache the password of a user before the first sign-in at the branch",
+   "List the accounts that have authenticated through the RODC",
+   "Add a group to the denied list from Windows PowerShell"
+  ],
+  "answer": [
+   2,
+   1,
+   3
+  ],
+  "rationale": [
+   "The rodcpwdrepl operation pushes the chosen account secrets to the RODC ahead of any sign-in.",
+   "The auth2 view is the authenticated-to list that you use to plan the allow list.",
+   "The cmdlet has a DeniedList parameter for this change on a specific RODC."
+  ]
+ },
+ {
+  "id": "1.1.4-06",
+  "obj": "1.1.4",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Adventure Works reports that a read-only domain controller was stolen from a branch office. Some user and computer passwords were cached on it.\n\nWhich two actions should you perform? Each correct answer presents part of the solution.",
+  "explanation": "A lost RODC exposes only what it cached. Identify those accounts and reset their passwords, and remove the RODC account from the domain.",
+  "ref": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc730883(v=ws.10)",
+  "choices": [
+   "Add the cached accounts to the Allowed RODC Password Replication Group",
+   "Reset the passwords of the accounts that were cached on the RODC",
+   "Delete the RODC computer account from the domain",
+   "Reset the passwords of every account that is in the domain",
+   "Clear the list of accounts that authenticated to the RODC"
+  ],
+  "answer": [
+   1,
+   2
+  ],
+  "rationale": [
+   "Incorrect: allowing caching does not protect exposed secrets and would permit them on other RODCs. The group is for enabling branch sign-in.",
+   "Correct: cached secrets are the exposed data, so every user and computer password stored on the stolen server must be changed.",
+   "Correct: removing the account removes the stolen server from AD DS so that it can no longer act as a domain controller.",
+   "Incorrect: accounts that were never cached on this RODC were not exposed by it, so a domain-wide reset causes disruption without benefit.",
+   "Incorrect: clearing that list only erases tracking information and does not protect any password. It is used to simplify review."
+  ]
+ },
+ {
+  "id": "1.1.4-07",
+  "obj": "1.1.4",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Proseware, Inc. must make sure that members of a group named Finance are never cached on an RODC named RODC1, and that members of Branch1Users can be cached on that RODC only.\n\nHow should you complete the commands? To answer, select the appropriate options in the answer area.\n\n```powershell\nAdd-ADDomainControllerPasswordReplicationPolicy -Identity RODC1 [[1]] \"Finance\"\nAdd-ADDomainControllerPasswordReplicationPolicy -Identity RODC1 [[2]] \"Branch1Users\"\nGet-ADDomainControllerPasswordReplicationPolicyUsage -Identity RODC1 [[3]]\n```\n\nThe last command must list the accounts whose passwords are stored on RODC1.",
+  "explanation": "Per-RODC policy entries limit caching to one server, unlike the built-in groups that apply to all RODCs by default.",
+  "ref": "https://learn.microsoft.com/powershell/module/activedirectory/add-addomaincontrollerpasswordreplicationpolicy",
+  "targets": [
+   {
+    "label": "First parameter",
+    "options": [
+     "-AllowedList",
+     "-DeniedList"
+    ],
+    "why": [
+     "Incorrect: this would permit caching of Finance passwords, which is the opposite of the requirement.",
+     "Correct: entries on the denied list are not cached on this RODC, and deny wins over any allow entry."
+    ]
+   },
+   {
+    "label": "Second parameter",
+    "options": [
+     "-AllowedList",
+     "-DeniedList"
+    ],
+    "why": [
+     "Correct: adding Branch1Users here permits caching on RODC1 without affecting other RODCs.",
+     "Incorrect: this would block the branch users from being cached and prevent offline sign-in."
+    ]
+   },
+   {
+    "label": "Usage parameter",
+    "options": [
+     "-AuthenticatedAccounts",
+     "-RevealedAccounts"
+    ],
+    "why": [
+     "Incorrect: this returns accounts that authenticated through the RODC, including those that are not cached.",
+     "Correct: the revealed list contains the accounts whose passwords are stored on the RODC."
+    ]
+   }
+  ],
+  "answer": [
+   1,
+   0,
+   1
+  ]
+ },
+ {
+  "id": "1.1.4-08",
+  "obj": "1.1.4",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Northwind Traders has two read-only domain controllers. The administrator of one branch asks how secrets on an RODC are isolated. Each RODC uses the default password replication policy, and a user password was cached on the first RODC.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "explanation": "RODCs have their own krbtgt accounts, caching is controlled per RODC, and removing an account from the allow list does not erase what was already cached.",
+  "ref": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc754646(v=ws.10)",
+  "choices": [
+   "Each RODC uses its own krbtgt account to issue tickets.",
+   "Removing the user from the allowed group erases the cached password from the RODC.",
+   "The policy of the first RODC can be configured differently from the policy of the second."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "rationale": [
+   "Yes: each RODC has a separate krbtgt account, which isolates its tickets from those of writable domain controllers and other RODCs.",
+   "No: there is no mechanism to erase a cached password. To make the cached value useless, reset the password on a writable domain controller.",
+   "Yes: the Allowed and Denied lists are attributes of each RODC computer account, so each branch can have its own policy."
+  ]
+ },
+ {
+  "id": "1.1.5-01",
+  "obj": "1.1.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. plans an Active Directory schema extension for a new application.\n\nWhich operations master role holder should be available for the change?",
+  "explanation": "Each FSMO role covers one kind of update. Only the holder of the schema role writes schema changes, which then replicate to the forest.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/fsmo-roles",
+  "choices": [
+   "Infrastructure master",
+   "Schema master",
+   "Domain naming master",
+   "RID master"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: this role updates references to objects from other domains. It does not process schema changes.",
+   "Correct: the schema master is the single domain controller in the forest that processes updates to the directory schema.",
+   "Incorrect: this role controls adding and removing domains and directory partitions. It is needed when you change the forest namespace.",
+   "Incorrect: this role hands out RID pools to domain controllers in one domain. It matters when security principals are created in volume."
+  ]
+ },
+ {
+  "id": "1.1.5-02",
+  "obj": "1.1.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Litware, Inc. administrators report that a domain controller in a domain can no longer create new users after it used up its pool of relative identifiers.\n\nWhich operations master role should you check?",
+  "explanation": "Domain controllers create SIDs from RID pools that the RID master of their domain allocates. When the pool runs out and the RID master is unreachable, new principals cannot be created.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/fsmo-roles",
+  "choices": [
+   "Schema master",
+   "Infrastructure master",
+   "RID master",
+   "PDC emulator"
+  ],
+  "answer": [
+   2
+  ],
+  "rationale": [
+   "Incorrect: this role processes schema changes only and is not involved in creating user objects.",
+   "Incorrect: this role maintains cross-domain references and does not allocate RID pools to domain controllers.",
+   "Correct: the RID master processes pool requests from all domain controllers in the domain, so an unavailable holder prevents new pools and new security principals.",
+   "Incorrect: this role handles password change priority, lockouts, and time, and does not allocate relative identifiers."
+  ]
+ },
+ {
+  "id": "1.1.5-03",
+  "obj": "1.1.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has a forest with one domain. Users receive Kerberos errors because computer clocks across the domain have drifted from the correct time. You want to configure the authoritative time source for the domain.\n\nWhich domain controller should you configure with an external time source?",
+  "explanation": "Windows time follows a hierarchy in which the PDC emulator of the forest root domain is at the top and synchronizes with an external source.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/fsmo-roles",
+  "choices": [
+   "The holder of the schema master role",
+   "The holder of the RID master role",
+   "The holder of the domain naming master role",
+   "The holder of the PDC emulator role"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: the schema master processes schema updates and has no special function in the time hierarchy.",
+   "Incorrect: the RID master allocates relative identifiers and does not provide time to the domain.",
+   "Incorrect: the domain naming master manages domains and partitions in the forest and is not part of time synchronization.",
+   "Correct: the PDC emulator of the forest root domain is authoritative for time, so it should synchronize with an external source and other machines follow the hierarchy."
+  ]
+ },
+ {
+  "id": "1.1.5-04",
+  "obj": "1.1.5",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Wingtip Toys investigates problems in a multidomain forest. Each problem is caused by one unavailable operations master role holder.\n\nWhich role should you check for each problem? To answer, drag the appropriate roles to the correct problems. Each role may be used once, more than once, or not at all.",
+  "explanation": "Mapping symptoms to roles narrows troubleshooting: schema updates, namespace changes, password and lockout handling, RID allocation, and cross-domain references each have their own holder.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/fsmo-roles",
+  "choices": [
+   "Schema master",
+   "Domain naming master",
+   "RID master",
+   "PDC emulator",
+   "Infrastructure master"
+  ],
+  "notes": [
+   "The only domain controller that writes schema changes; one per forest.",
+   "Adds and removes domains and directory partitions; one per forest.",
+   "Allocates RID pools to the domain controllers of its domain; one per domain.",
+   "Receives preferential password updates, processes lockouts, and is the time authority in its domain.",
+   "Updates SIDs and distinguished names in references to objects from other domains."
+  ],
+  "targets": [
+   "An administrator cannot add a new child domain to the forest",
+   "Account lockout and recently changed password processing behave incorrectly",
+   "Group members from another domain show outdated names"
+  ],
+  "answer": [
+   1,
+   3,
+   4
+  ],
+  "rationale": [
+   "Adding a domain changes the forest namespace, which only the domain naming master can do.",
+   "Lockout processing and retry of failed passwords go to the PDC emulator.",
+   "The infrastructure master updates the names in cross-domain references."
+  ]
+ },
+ {
+  "id": "1.1.5-05",
+  "obj": "1.1.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Adventure Works has a multidomain forest. In one domain, only some domain controllers are global catalog servers, and the Active Directory Recycle Bin is not enabled. References to users from other domains are not being updated.\n\nWhat should you do?",
+  "explanation": "The infrastructure master cannot clean up cross-domain references when it also holds a global catalog, unless every domain controller in the domain is a global catalog or the Recycle Bin handles the references.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/fsmo-roles",
+  "choices": [
+   "Seize the RID master role on a domain controller that is not a global catalog server",
+   "Transfer the infrastructure master role to a domain controller that is not a global catalog server",
+   "Transfer the infrastructure master role to a second global catalog server in the same domain",
+   "Transfer the PDC emulator role to a domain controller that is not a global catalog server"
+  ],
+  "answer": [
+   1
+  ],
+  "rationale": [
+   "Incorrect: the RID master allocates identifiers and does not update references, and seizing is for a failed holder.",
+   "Correct: a global catalog holds partial replicas of all objects, so an infrastructure master on a global catalog finds nothing to update while other domain controllers lack the data.",
+   "Incorrect: the new holder is also a global catalog server, so it would not detect outdated cross-domain references either. This works only if all domain controllers are global catalogs.",
+   "Incorrect: the PDC emulator does not maintain cross-domain references, so moving it has no effect on the outdated names."
+  ]
+ },
+ {
+  "id": "1.1.5-06",
+  "obj": "1.1.5",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Trey Research needs to recover from the permanent failure of DC1, which held the RID master role. DC2 is healthy. The role must be placed on DC2 before any data about DC1 is removed. DC1 will be rebuilt later under the same name and must not return in its old state.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "explanation": "A failed holder is replaced by seizing on a healthy domain controller, then its metadata is removed before the hardware is rebuilt, so the old copy never comes back as a second role holder.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/transfer-or-seize-operation-master-roles-in-ad-ds",
+  "choices": [
+   "Restore DC1 from a virtual machine snapshot.",
+   "On DC2, seize the RID master role by using `Move-ADDirectoryServerOperationMasterRole` with `-Force`.",
+   "Transfer the RID master role from DC1 by using Active Directory Users and Computers.",
+   "Reinstall Windows Server on the DC1 hardware and promote it as a new domain controller.",
+   "Confirm that DC1 cannot be returned to service.",
+   "On DC2, run `Uninstall-ADDSDomainController` with `-ForceRemoval`.",
+   "Remove the metadata of DC1 from Active Directory."
+  ],
+  "rationale": [
+   "Incorrect: bringing back the old domain controller after seizure risks a duplicate role holder, and snapshots are not a supported restore method.",
+   "Step 2: the Force switch seizes the role when a graceful transfer is not possible.",
+   "Incorrect: a transfer requires the current holder to be online, and DC1 has failed permanently.",
+   "Step 4: a fresh build avoids reintroducing the old role holder information from a restored copy.",
+   "Step 1: seizing the RID role raises the next RID pool, so it should be done only when the old holder will not come back.",
+   "Incorrect: this would demote the healthy domain controller DC2 and not remove DC1.",
+   "Step 3: cleanup removes the references to the failed server before a new installation reuses the name."
+  ],
+  "answer": [
+   4,
+   1,
+   6,
+   3
+  ]
+ },
+ {
+  "id": "1.1.5-07",
+  "obj": "1.1.5",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Northwind Traders has a domain controller named DC1 that holds all operations master roles. DC1 will be offline for two hours of firmware updates. No schema changes, domain additions, or bulk account creation are planned. DC2 is healthy.\n\nWhich action should you take?",
+  "explanation": "A short planned outage of a role holder is usually tolerable. Seizure is for permanent failure, and transfer is useful when the role functions are needed during the outage.",
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/transfer-or-seize-operation-master-roles-in-ad-ds",
+  "choices": [
+   "Seize all roles on DC2 before DC1 is shut down",
+   "Seize the RID master role on DC2 during the outage",
+   "Demote DC1 before the firmware updates",
+   "Leave the roles on DC1 and perform the maintenance"
+  ],
+  "answer": [
+   3
+  ],
+  "rationale": [
+   "Incorrect: seizure is for a holder that cannot be restored. DC1 returns after maintenance, which would create a conflicting holder.",
+   "Incorrect: seizing RID master increases the next pool, consuming identifiers, and then DC1 would return with stale ownership. Seize only for permanent failure.",
+   "Incorrect: demotion removes the domain controller and requires promoting it again, which is far more work and risk than a two-hour outage.",
+   "Correct: for a short planned outage with no operations that need the roles, clients continue to work and the roles become available again when DC1 returns."
+  ]
+ },
+ {
+  "id": "1.1.5-08",
+  "obj": "1.1.5",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Relecloud needs to move the schema master and domain naming master roles from DC1 to DC2 by using Windows PowerShell. Both domain controllers are online and healthy.\n\nWhich command should you run?",
+  "explanation": "The cmdlet takes the target domain controller and the roles to move. Without the Force switch it performs a transfer; Force is the seizure option.",
+  "ref": "https://learn.microsoft.com/powershell/module/activedirectory/move-addirectoryserveroperationmasterrole",
+  "choices": [
+   "Move-ADDirectoryServerOperationMasterRole -Identity DC2 -OperationMasterRole SchemaMaster,DomainNamingMaster",
+   "Move-ADDirectoryServerOperationMasterRole -Identity DC2 -OperationMasterRole SchemaMaster,DomainNamingMaster -Force",
+   "Move-ADDirectoryServerOperationMasterRole -Identity DC1 -OperationMasterRole SchemaMaster,DomainNamingMaster",
+   "Move-ADDirectoryServerOperationMasterRole -Identity DC2 -OperationMasterRole PDCEmulator,RIDMaster"
+  ],
+  "answer": [
+   0
+  ],
+  "rationale": [
+   "Correct: Identity names the server that receives the roles and the list names both forest roles. Without Force it is a normal transfer.",
+   "Incorrect: adding Force asks for seizure semantics, which is meant for a holder that cannot be transferred from. Both servers are healthy.",
+   "Incorrect: Identity is the receiving server, so this targets DC1, which already holds the roles, and nothing moves to DC2.",
+   "Incorrect: these are domain-level roles, so the two forest-level roles stay on DC1."
+  ]
+ }
+]

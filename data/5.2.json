@@ -1,0 +1,549 @@
+[
+ {
+  "id": "5.2.1-01",
+  "obj": "5.2.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "A user at Contoso, Ltd. is a member of a group that has Full Control NTFS permission on a folder. The same group has only the Read share permission on the shared folder. The user connects to the share over the network.\n\nWhat effective access should the user have?",
+  "choices": [
+   "Read",
+   "Full Control",
+   "Modify",
+   "No access"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Share and NTFS permissions are evaluated together, and the narrower one decides for network access.",
+  "rationale": [
+   "Correct: over SMB the more restrictive of the share permission and the NTFS permission applies.",
+   "Incorrect: this would be the result if only NTFS applied, as for a local logon. The user connects through the share, so the share permission limits access. It applies when the user signs in on the server itself.",
+   "Incorrect: Modify is not the result of combining these two permissions. No part of the scenario grants Modify. It would apply if Modify were the more restrictive of the two assignments.",
+   "Incorrect: access is denied when a permission is explicitly denied or missing on either layer. Both layers grant the group something here. Look for this when a Deny entry exists."
+  ],
+  "ref": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-configure-file-level-permissions"
+ },
+ {
+  "id": "5.2.1-02",
+  "obj": "5.2.1",
+  "difficulty": "easy",
+  "type": "dropdown",
+  "stem": "Litware, Inc. creates a share for the Sales group. Sales users need to create and change files. Users must see only the files and folders that they can access.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```\nNew-SmbShare -Name Sales -Path D:\\Sales [[1]] \"LITWARE\\Sales\" -FolderEnumerationMode [[2]]\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "-ChangeAccess",
+     "-ReadAccess",
+     "-NoAccess"
+    ],
+    "why": [
+     "Correct: Change share permission allows creating, modifying and deleting files without permission management.",
+     "Incorrect: Read access lets users open files but not create or change them. The requirement rules it out. Use it for reference libraries.",
+     "Incorrect: NoAccess denies the listed accounts. Sales users would be blocked. Use it to exclude specific accounts."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "AccessBased",
+     "Unrestricted"
+    ],
+    "why": [
+     "Correct: AccessBased turns on access-based enumeration, which hides items without permission.",
+     "Incorrect: Unrestricted shows all items to all users of the share even if they cannot open them. The requirement rules it out. It is the default behavior."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "explanation": "Share access parameters set who can change files, and the folder enumeration mode controls whether unauthorized items are listed.",
+  "ref": "https://learn.microsoft.com/powershell/module/smbshare/new-smbshare?view=windowsserver2025-ps"
+ },
+ {
+  "id": "5.2.1-03",
+  "obj": "5.2.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fabrikam, Inc. already has a share named Projects. A new group named Auditors must be able to open files but not change them. The existing share permissions for other groups must remain.\n\nWhat should you run?",
+  "choices": [
+   "New-SmbShare -Name Projects -Path D:\\Projects -ReadAccess Auditors",
+   "Set-SmbShare -Name Projects -FolderEnumerationMode AccessBased",
+   "Grant-SmbShareAccess -Name Projects -AccountName Auditors -AccessRight Read",
+   "Grant-SmbShareAccess -Name Projects -AccountName Auditors -AccessRight Change"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Granting a Read entry adds the group without touching other entries; NTFS permissions still have to allow reading.",
+  "rationale": [
+   "Incorrect: New-SmbShare creates a new share and fails when the name already exists. It does not add entries to a share. Use it to create the share in the first place.",
+   "Incorrect: this changes which items users see and grants nothing to Auditors. Use it to hide inaccessible content.",
+   "Correct: Grant-SmbShareAccess adds an access control entry to the existing share permissions.",
+   "Incorrect: Change permits writing and deleting, which the requirement excludes. Use it for contributors."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/module/smbshare/grant-smbshareaccess?view=windowsserver2025-ps"
+ },
+ {
+  "id": "5.2.1-04",
+  "obj": "5.2.1",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "A user at Woodgrove Bank can browse to a share on Server1 but receives Access is denied when saving a file in a subfolder. Other users can save files there.\n\nWhat should you check? Each correct answer presents part of the solution.",
+  "choices": [
+   "The share permissions that apply to the user and the groups of the user.",
+   "The NTFS permissions on the subfolder, including explicit Deny entries.",
+   "The SMB signing configuration of Server1 and the client computer.",
+   "The access-based enumeration setting on the share properties.",
+   "The DNS record that resolves the name of Server1 for the user."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "A save failure after a successful connection points to authorization on one of the two permission layers.",
+  "rationale": [
+   "Correct: a Read-only share entry for this user would block saving even when NTFS allows it.",
+   "Correct: NTFS on the subfolder can differ from the parent, and Deny overrides Allow.",
+   "Incorrect: a signing mismatch prevents the connection from being set up. The user can already browse the share. Check signing when connecting fails.",
+   "Incorrect: enumeration only controls which items are listed. It does not grant or block writing. Check it when items are missing from view.",
+   "Incorrect: name resolution works because the share opens. Check DNS when the server name cannot be found."
+  ],
+  "ref": "https://learn.microsoft.com/troubleshoot/windows-client/networking/access-denied-access-smb-file-share"
+ },
+ {
+  "id": "5.2.2-01",
+  "obj": "5.2.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. wants each new user folder under D:\\Home to receive a 2-GB quota automatically, including folders that are created in the future.\n\nWhat should you create in File Server Resource Manager?",
+  "choices": [
+   "A quota on D:\\Home that uses a 2-GB hard limit",
+   "An auto apply quota on D:\\Home that uses a quota template",
+   "A file screen on D:\\Home that uses a file group",
+   "A file management task on D:\\Home that uses expiration"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Auto apply quotas exist to give every subfolder its own quota, now and later.",
+  "rationale": [
+   "Incorrect: a single quota limits the folder as a whole, so all users share 2 GB. Use it to cap a whole volume or department folder.",
+   "Correct: an auto apply quota creates quotas from the template for existing and future subfolders.",
+   "Incorrect: file screens block file types and do not limit size. Use them to stop audio or video files.",
+   "Incorrect: file management tasks act on files by age or property, such as moving old files. They do not set size limits. Use them for retention."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/fsrm/create-auto-apply-quota"
+ },
+ {
+  "id": "5.2.2-02",
+  "obj": "5.2.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. wants users of a project share to receive an email when they reach 90 percent of 50 GB. Users must still be able to save files after they reach the limit.\n\nWhat should you configure?",
+  "choices": [
+   "A soft quota with a notification threshold at 90 percent",
+   "A hard quota with a notification threshold at 90 percent",
+   "A file screen with an email notification on each blocked file",
+   "A storage report that lists large files on a weekly schedule"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Soft quotas monitor and notify; hard quotas enforce. Thresholds can trigger email notifications.",
+  "rationale": [
+   "Correct: a soft quota does not block saves and only sends notifications at the defined thresholds.",
+   "Incorrect: a hard quota blocks further writes at the limit, which the requirement forbids. Use it when the limit must be enforced.",
+   "Incorrect: file screens evaluate file types and do not track usage of a folder. Use them to control which files are saved.",
+   "Incorrect: a report informs administrators about usage and does not notify users at a percentage of a quota. Use it for capacity review."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/fsrm/create-quota-template"
+ },
+ {
+  "id": "5.2.2-03",
+  "obj": "5.2.2",
+  "difficulty": "medium",
+  "type": "order",
+  "stem": "Fabrikam, Inc. must block audio and video files in D:\\Shares\\Sales, but the folder D:\\Shares\\Sales\\Marketing must be able to store them. File Server Resource Manager is not yet installed, and no file screens exist. The blocking rule must be in place before you relax it.\n\nWhich three actions should you perform in sequence? To answer, move the appropriate actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Create a file screen on D:\\Shares\\Sales\\Marketing and then add an exception to that folder.",
+   "Create a file screen on D:\\Shares\\Sales that blocks the audio and video file group.",
+   "Install the File Server Resource Manager role service.",
+   "Create an auto apply quota on D:\\Shares\\Sales with a 0-GB limit.",
+   "Create a file screen exception on D:\\Shares\\Sales\\Marketing for the audio and video file group."
+  ],
+  "answer": [
+   2,
+   1,
+   4
+  ],
+  "explanation": "Screens are applied to a parent folder and relaxed for a subfolder with an exception.",
+  "rationale": [
+   "Incorrect: an exception cannot be created on a folder that already has a file screen. Exceptions go on folders without their own screen.",
+   "Step 2: the parent screen establishes the blocking rule that subfolders inherit.",
+   "Step 1: the FSRM tools and filter must exist before any screen can be created.",
+   "Incorrect: quotas limit size and cannot filter file types. Use them for capacity control.",
+   "Step 3: the exception overrides the inherited screen for that subfolder."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/module/fileserverresourcemanager/new-fsrmfilescreenexception?view=windowsserver2025-ps"
+ },
+ {
+  "id": "5.2.2-04",
+  "obj": "5.2.2",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Relecloud wants files that are classified as containing personal data and have not been accessed for a long time to move to an expiration folder. Owners must be warned 30 days before. File Server Resource Manager is installed.\n\nWhat should you do? Each correct answer presents part of the solution.",
+  "choices": [
+   "Create a classification rule that sets a property on files with personal data.",
+   "Create a file management task with an expiration action and an expiration folder.",
+   "Add a notification to the file management task that fires 30 days before.",
+   "Create a hard quota template with a 30-day threshold for the folder.",
+   "Create a passive file screen for a file group that lists document types."
+  ],
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "explanation": "Classification feeds conditions for file management tasks, and tasks can notify ahead of the action.",
+  "rationale": [
+   "Correct: file management tasks can use classification properties as conditions, so files must be classified first.",
+   "Correct: the expiration action moves matching files to the folder you specify.",
+   "Correct: task notifications can warn owners a set number of days before the action runs.",
+   "Incorrect: quota thresholds are percentages of a size limit and not time periods. Use quotas to control capacity.",
+   "Incorrect: screening reacts to files being saved by type. It does not move files by age or classification. Use it to monitor file types."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/module/fileserverresourcemanager/new-fsrmfilemanagementjob?view=windowsserver2025-ps"
+ },
+ {
+  "id": "5.2.3-01",
+  "obj": "5.2.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Tailspin Toys needs a DFS namespace that continues to work when one namespace server fails. Users should use a path that begins with the domain name, and several namespace servers should host the namespace.\n\nWhat should you create?",
+  "choices": [
+   "A stand-alone namespace on a single file server",
+   "A stand-alone namespace on two separate servers",
+   "A domain-based namespace in Windows Server 2008 mode",
+   "A replication group with two members in AD DS"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Domain-based namespaces give a server-independent path and redundancy through additional namespace servers.",
+  "rationale": [
+   "Incorrect: a stand-alone namespace uses the server name in the path and depends on that server, unless it is clustered. It fits environments without AD DS.",
+   "Incorrect: a stand-alone namespace can be highly available only with a failover cluster. Two separate servers would be two namespaces with different paths.",
+   "Correct: domain-based namespaces are stored in AD DS, use the domain name in the path and support several namespace servers.",
+   "Incorrect: a replication group synchronizes folder contents and does not publish a namespace path. Combine it with a namespace to keep targets in step."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/dfs-namespaces/choose-a-namespace-type"
+ },
+ {
+  "id": "5.2.3-02",
+  "obj": "5.2.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Woodgrove Bank publishes folders in a domain-based DFS namespace. Users should see only the namespace folders that they can access.\n\nWhat should you enable?",
+  "choices": [
+   "Access-based enumeration on each folder target share",
+   "Access-based enumeration on the DFS namespace",
+   "Root scalability mode on the DFS namespace",
+   "Target failback on the folders in the namespace"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Hiding namespace folders is a namespace setting; it does not prevent access through the target path, so protect that too.",
+  "rationale": [
+   "Incorrect: this hides items inside the shared folder but leaves the namespace folder names visible in the namespace. Enable it as well to protect the target content.",
+   "Correct: namespace access-based enumeration hides DFS folders for which the user has no view permission.",
+   "Incorrect: root scalability changes how namespace servers poll domain controllers. It does not hide anything. Use it in large domains.",
+   "Incorrect: failback returns clients to a preferred target after an outage. It does not filter the view. Use it with target priority."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/dfs-namespaces/enable-access-based-enumeration-on-a-namespace"
+ },
+ {
+  "id": "5.2.3-03",
+  "obj": "5.2.3",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Contoso, Ltd. needs to replicate D:\\Docs between FS1 and FS2 with DFS Replication by using PowerShell. FS1 holds the authoritative copy, and the role service is installed on both servers. Company standards require that replicated folders are defined before servers are added as members.\n\nWhich five actions should you perform in sequence? To answer, move the appropriate actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run Set-DfsrMembership to set the content path and mark FS1 as primary.",
+   "Run New-DfsnRoot to publish D:\\Docs as a namespace.",
+   "Run New-DfsReplicatedFolder in the group.",
+   "Run Update-DfsrConfigurationFromAD before creating the group.",
+   "Run New-DfsReplicationGroup to create the group.",
+   "Run Add-DfsrConnection between FS1 and FS2.",
+   "Run Add-DfsrMember for FS1 and FS2."
+  ],
+  "answer": [
+   4,
+   2,
+   6,
+   5,
+   0
+  ],
+  "explanation": "The DFSR objects build on each other: group, folder, members, connection, then membership paths and primary member.",
+  "rationale": [
+   "Step 5: membership settings give each member its path and select the authoritative copy for initial replication.",
+   "Incorrect: a namespace provides a unified path and is not required for replication. Add it when users need a single path.",
+   "Step 2: the replicated folder is defined inside the existing group.",
+   "Incorrect: this makes a server read existing configuration from AD DS and there is nothing to read yet. Run it after changes to speed up pickup.",
+   "Step 1: the group is the container for folders, members and connections.",
+   "Step 4: the connection creates the replication path in both directions.",
+   "Step 3: the servers must be members before they can be connected."
+  ],
+  "ref": "https://learn.microsoft.com/powershell/module/dfsr/add-dfsrconnection?view=windowsserver2025-ps"
+ },
+ {
+  "id": "5.2.3-04",
+  "obj": "5.2.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Two users at Fabrikam, Inc. edit the same file on different members of a DFS Replication group before the change replicates. DFS Replication resolves the conflict.\n\nWhat should you expect to happen to the version that loses the conflict?",
+  "choices": [
+   "It is merged with the winning version into one file",
+   "It is renamed with a suffix and stays beside the winner",
+   "It is held until an administrator approves one version",
+   "It is moved to the ConflictAndDeleted folder under DfsrPrivate"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Conflicts are resolved automatically by the last writer, and the other copy can be recovered from the private folder.",
+  "rationale": [
+   "Incorrect: DFS Replication replicates files and does not merge their contents. Use a collaboration service for coauthoring.",
+   "Incorrect: the replicated folder holds one file per name, so the loser is not left next to the winner. It is kept in a private folder instead.",
+   "Incorrect: replication does not wait for approval and resolves automatically. Use versioned document libraries when people must choose.",
+   "Correct: DFS Replication uses last writer wins and keeps the losing file in the ConflictAndDeleted folder."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/dfs-replication/dfsr-faq"
+ },
+ {
+  "id": "5.2.4-01",
+  "obj": "5.2.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. wants remote users on Windows 11 to reach a file server over the internet without a VPN. The firewall must not allow TCP port 445 inbound.\n\nWhat should you configure on the server and allow through the firewall?",
+  "choices": [
+   "SMB encryption with TCP port 445",
+   "SMB compression with TCP port 443",
+   "SMB Direct with UDP port 4791",
+   "SMB over QUIC with UDP port 443"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "SMB over QUIC replaces the TCP transport for internet-facing access.",
+  "rationale": [
+   "Incorrect: encryption protects SMB content but still needs TCP 445, which the requirement forbids. Use it on internal networks.",
+   "Incorrect: compression reduces traffic size and does not change the transport or remove the need for 445. Use it for slow links.",
+   "Incorrect: SMB Direct uses RDMA adapters for high performance in data centers and is not meant for internet access. Use it between servers with RDMA.",
+   "Correct: SMB over QUIC tunnels SMB inside TLS 1.3 over UDP 443, so TCP 445 does not need to be open."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/file-server/smb-over-quic"
+ },
+ {
+  "id": "5.2.4-02",
+  "obj": "5.2.4",
+  "difficulty": "medium",
+  "type": "multi",
+  "stem": "Litware, Inc. requests a certificate for SMB over QUIC on a server that clients reach as files.litware.com.\n\nWhich two properties should the certificate have? Each correct answer presents part of the solution.",
+  "choices": [
+   "A subject alternative name entry for files.litware.com.",
+   "The Server Authentication enhanced key usage.",
+   "A subject alternative name entry for the server IP address.",
+   "The Client Authentication enhanced key usage only.",
+   "A signature that uses the SHA1 hashing algorithm."
+  ],
+  "answer": [
+   0,
+   1
+  ],
+  "explanation": "The certificate needs server authentication, SHA256 or stronger, a private key and DNS names for every FQDN used.",
+  "rationale": [
+   "Correct: each FQDN that clients use must be present as a DNS name in the SAN.",
+   "Correct: the certificate authenticates the server, so this usage is required.",
+   "Incorrect: connecting by IP address forces NTLM and is not recommended. Use DNS names in the certificate.",
+   "Incorrect: that usage identifies clients, for example for client access control. The server certificate needs Server Authentication.",
+   "Incorrect: SHA1 is below the required SHA256 or higher. Older algorithms are not accepted for this certificate."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/file-server/smb-over-quic"
+ },
+ {
+  "id": "5.2.4-03",
+  "obj": "5.2.4",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Fabrikam, Inc. has a certificate for files.fabrikam.com in the computer store of a Windows Server 2025 file server.\n\nHow should you complete the command and which client option should force the transport? To answer, select the appropriate options in the answer area.\n\n```\n[[1]] -Name files.fabrikam.com -ThumbPrint $serverCert.Thumbprint -StoreName My\nNET USE * \\\\files.fabrikam.com\\Sales /TRANSPORT:[[2]]\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "New-SmbServerCertificateMapping",
+     "Set-SmbServerCertificateMapping",
+     "New-SelfSignedCertificate"
+    ],
+    "why": [
+     "Correct: the mapping binds the certificate to the SMB server name for QUIC.",
+     "Incorrect: this changes an existing mapping, for example after renewal. No mapping exists yet in the scenario.",
+     "Incorrect: this creates a certificate and does not link one to SMB. Use it only for test labs."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "QUIC",
+     "TCP",
+     "RDMA"
+    ],
+    "why": [
+     "Correct: the option makes the client use QUIC directly instead of trying TCP first.",
+     "Incorrect: TCP forces the classic transport on port 445, which is blocked for internet clients. Use it on internal networks.",
+     "Incorrect: RDMA is not a value of this option for QUIC access. SMB Direct is chosen automatically on capable adapters."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   0
+  ],
+  "explanation": "Windows Server 2025 needs PowerShell to map the certificate, and clients can be told to use QUIC.",
+  "ref": "https://learn.microsoft.com/windows-server/storage/file-server/smb-over-quic"
+ },
+ {
+  "id": "5.2.4-04",
+  "obj": "5.2.4",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Woodgrove Bank uses SMB over QUIC. Only computers that present approved client certificates should be able to connect to the server.\n\nWhat should you do first on the server?",
+  "choices": [
+   "Set -RequireClientAuthentication to $true on the certificate mapping",
+   "Run Block-SmbClientAccessToServer for every unknown certificate",
+   "Run Set-SmbServerConfiguration with -EnableSMBQUIC set to $false",
+   "Deploy a KDC proxy on the server for Kerberos authentication"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "The mapping must require client authentication before access entries take effect.",
+  "rationale": [
+   "Correct: client access control starts by requiring client certificates on the mapping; then you grant access to specific certificates or issuers.",
+   "Incorrect: blocking adds deny entries and needs each certificate or issuer in advance, without ever requiring a certificate. Use it to revoke single clients.",
+   "Incorrect: this turns QUIC off on the server, which stops the service instead of restricting clients. Use it to disable the feature.",
+   "Incorrect: the KDC proxy lets clients without line of sight obtain Kerberos tickets. It does not check computer certificates. Use it to avoid NTLM."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/file-server/configure-smb-over-quic-client-access-control"
+ },
+ {
+  "id": "5.2.5-01",
+  "obj": "5.2.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. has a share that holds payroll data. All traffic to this share must be encrypted, but other shares on the same server should not be affected.\n\nWhat should you configure?",
+  "choices": [
+   "SMB encryption on the payroll share",
+   "SMB encryption on the whole file server",
+   "SMB signing on the file server",
+   "SMB compression on the payroll share"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Encryption at share level is the narrowest setting that meets the requirement.",
+  "rationale": [
+   "Correct: SMB encryption can be enabled per share, which protects only that share.",
+   "Incorrect: server-wide encryption also affects every other share, which the requirement excludes. Use it when all data is sensitive.",
+   "Incorrect: signing protects integrity and authenticity and does not encrypt content. Use it to detect tampering.",
+   "Incorrect: compression shrinks data and gives no confidentiality. Use it to save bandwidth."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/file-server/smb-security"
+ },
+ {
+  "id": "5.2.5-02",
+  "obj": "5.2.5",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Litware, Inc. is hardening its file servers that run Windows Server 2025.\n\nWhich setting should you use for each requirement? To answer, drag the appropriate settings to the requirements. A setting may be used once or not at all.",
+  "choices": [
+   "Set-SmbServerConfiguration -RejectUnencryptedAccess $false",
+   "Set-SmbServerConfiguration -EnableSMB1Protocol $false",
+   "Set-SmbServerConfiguration -InvalidAuthenticationDelayTimeInMs 4000",
+   "Set-SmbClientConfiguration -BlockNTLM $true"
+  ],
+  "targets": [
+   "Slow down password guessing against the server.",
+   "Stop this server from using NTLM when it connects as a client.",
+   "Remove the legacy protocol from the server."
+  ],
+  "answer": [
+   2,
+   3,
+   1
+  ],
+  "explanation": "Each control is a separate SMB setting; some apply to the server role and others to the client role.",
+  "rationale": [
+   "A longer delay on failed attempts slows brute-force attempts against NTLM.",
+   "NTLM blocking is an SMB client setting for outbound connections.",
+   "Turning SMB1 off on the server removes the legacy protocol that lacks modern protections."
+  ],
+  "notes": [
+   "Lets clients that cannot encrypt connect to shares that require encryption.",
+   "Turns off SMB version 1 on the server. Use it to remove the legacy protocol.",
+   "Changes the delay after each failed NTLM or PKU2U sign-in attempt.",
+   "Stops the SMB client from using NTLM for outbound connections."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/file-server/configure-smb-authentication-rate-limiter"
+ },
+ {
+  "id": "5.2.5-03",
+  "obj": "5.2.5",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Fabrikam, Inc. plans to require SMB encryption on a file server. Before changing anything, you must find which clients would fail because they cannot use encryption.\n\nWhat should you do?",
+  "choices": [
+   "Set RejectUnencryptedAccess to $false and review the client event logs",
+   "Set EncryptData to $true and wait for users to report failures",
+   "Enable AuditClientDoesNotSupportEncryption and review the SMBServer audit log",
+   "Enable AuditSmb1Access and review the client compatibility report"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Audit settings reveal incompatible clients first, so enforcement can be planned.",
+  "rationale": [
+   "Incorrect: this setting already allows older clients and does not record which ones lack encryption. It is used to permit access during a transition.",
+   "Incorrect: this enforces encryption immediately and causes the outage that you want to avoid. Do it after auditing shows the impact.",
+   "Correct: server-side auditing records clients that lack encryption support without blocking them.",
+   "Incorrect: SMB1 auditing shows only SMB1 clients and not encryption support of newer clients. Use it before disabling SMB1."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/file-server/smb-signing-overview"
+ },
+ {
+  "id": "5.2.5-04",
+  "obj": "5.2.5",
+  "difficulty": "medium",
+  "type": "yesno",
+  "stem": "Relecloud deploys new file servers that run Windows Server 2025 with default SMB settings and reviews how SMB behaves.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "SMB signing is required by default for outbound and inbound connections.",
+   "The SMB authentication rate limiter delays failed Kerberos sign-in attempts.",
+   "A share can be configured to request compression by using Set-SmbShare -CompressData $true."
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "Signing is on by default, the rate limiter covers NTLM and PKU2U, and compression is an optional share setting.",
+  "rationale": [
+   "Yes: Windows Server 2025 requires signing by default in both directions, which protects against tampering and relay.",
+   "No: the limiter applies to failed NTLM and PKU2U attempts and has no effect on Kerberos authentication.",
+   "Yes: compression can be set per share, and clients can also request it on a mapping or copy tool."
+  ],
+  "ref": "https://learn.microsoft.com/windows-server/storage/file-server/smb-signing-overview"
+ }
+]

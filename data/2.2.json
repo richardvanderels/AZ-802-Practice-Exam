@@ -1,0 +1,806 @@
+[
+ {
+  "id": "2.2.1-01",
+  "obj": "2.2.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. plans to connect 200 on-premises Windows servers to Azure Arc by using a service principal. The service principal must be able to create connected machine resources in a resource group and should not be able to manage them afterward.\n\nWhich role should you assign to the service principal?",
+  "choices": [
+   "Azure Connected Machine Onboarding",
+   "Azure Connected Machine Resource Administrator",
+   "Contributor on the whole subscription",
+   "Virtual Machine Contributor"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Onboarding and ongoing management are separate roles in Azure Arc-enabled servers. A script or GPO holds the service principal secret, so grant it only the Onboarding role and scope it to the target resource group.",
+  "rationale": [
+   "Correct: This role is built for onboarding: it lets the identity create Arc machine resources and nothing broader, which matches both the create requirement and the limit on later management.",
+   "Incorrect: This role can read, modify, and delete connected machines, which exceeds the stem limit on later management. Assign it to operators who maintain Arc servers, including their extensions.",
+   "Incorrect: Contributor can onboard machines but also manages almost every resource type in the scope, far more than onboarding needs. Use it for administrators who deploy a range of resources.",
+   "Incorrect: This role manages Azure virtual machines in the Microsoft.Compute provider, not Microsoft.HybridCompute machines, so onboarding would fail. Use it for operators of Azure VMs."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/prerequisites"
+ },
+ {
+  "id": "2.2.1-02",
+  "obj": "2.2.1",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Fabrikam, Inc. has 400 physical Windows servers joined to an Active Directory domain. The company does not use Microsoft Configuration Manager or Ansible. You need to install and connect the Azure Connected Machine agent on the servers at scale by using existing infrastructure.\n\nWhich deployment method should you use?",
+  "choices": [
+   "The Arc resource bridge for VMware vSphere with agent installation",
+   "A Group Policy Object that runs the onboarding script with a service principal",
+   "Windows Admin Center to connect each of the servers interactively",
+   "A Configuration Manager task sequence with a service principal"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Pick the onboarding method that matches the management tooling already in place. For domain-joined Windows servers without Configuration Manager, Microsoft provides a Group Policy based method that uses a service principal and a remote share for the agent package.",
+  "rationale": [
+   "Incorrect: Arc-enabled VMware vSphere can push the agent to VMs managed by vCenter, but these are physical servers. Use it when the workloads are vSphere virtual machines.",
+   "Correct: Group Policy is existing infrastructure for domain-joined servers, scales to all servers in the linked OU, and the script signs in with a service principal so no administrator sign-in is needed.",
+   "Incorrect: Windows Admin Center can connect a Windows server to Azure Arc, but you work through servers one by one with an interactive sign-in. It suits a handful of machines, not 400.",
+   "Incorrect: A Configuration Manager task sequence is a supported at-scale method, but the stem states the company does not use Configuration Manager. Use it where that product already manages the servers."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/onboard-group-policy-powershell"
+ },
+ {
+  "id": "2.2.1-03",
+  "obj": "2.2.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. connected a template virtual machine on Hyper-V to Azure Arc and then cloned it five times. The clones show intermittent connection states and receive HTTP 429 errors. You need each clone to appear as its own Azure resource.\n\nWhat should you do on each clone?",
+  "choices": [
+   "Run azcmagent config set proxy.url with the address of a local proxy",
+   "Run azcmagent check, then allow the blocked endpoints in the firewall",
+   "Run azcmagent disconnect --force-local-only, then run azcmagent connect",
+   "Run azcmagent disconnect, then restart the Connected Machine agent services"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "An Arc resource identity is stored on the machine after it connects. Install the agent in a golden image if you wish, but connect only after cloning, or the copies all report as the same resource.",
+  "rationale": [
+   "Incorrect: Proxy settings change the network path, but the duplicated identity stays the same, so the clones still collide. Use this setting when a server can reach Azure through a proxy.",
+   "Incorrect: The check command tests reachability of required endpoints. A 429 response proves the service is reachable and is throttling duplicate heartbeats. Use the check for connectivity failures.",
+   "Correct: The clones share one resource ID. A local-only disconnect clears the copied state without deleting the shared Azure resource, and a new connect gives each clone a unique resource.",
+   "Incorrect: A normal disconnect also removes the Azure resource that all clones point to, and a service restart does not onboard the machine again. Use a normal disconnect to retire one healthy server."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/agent-overview"
+ },
+ {
+  "id": "2.2.1-04",
+  "obj": "2.2.1",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Tailspin Toys has an ExpressRoute circuit between its datacenter and an Azure virtual network. Security policy states that Azure Arc agent traffic must reach the Arc services through private IP addresses and only authorized machines may use that path.\n\nWhich feature should you implement?",
+  "choices": [
+   "Azure Arc gateway to reduce the number of required endpoints",
+   "A forward proxy server set through azcmagent config proxy.url",
+   "Network security group service tags such as AzureArcInfrastructure",
+   "An Azure Arc private link scope with a private endpoint"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Private Link for Arc-enabled servers requires ExpressRoute or a site-to-site VPN, a private link scope, a private endpoint, and DNS resolution to the private addresses. Some endpoints, such as Microsoft Entra ID, still need public access.",
+  "rationale": [
+   "Incorrect: Arc gateway shrinks the firewall endpoint list, but traffic still goes to a public endpoint. Use it when the goal is simpler firewall or proxy rules rather than private addressing.",
+   "Incorrect: A proxy changes which host makes the outbound connection, but the Arc services are still reached on public addresses. Use it when servers have no direct internet route.",
+   "Incorrect: Service tags let you allow Microsoft public IP ranges in rules. They filter traffic but do not provide private IP addresses. Use them to tighten outbound rules on public connectivity.",
+   "Correct: A private link scope with a private endpoint gives the Arc services private IP addresses reachable over ExpressRoute, and only machines associated with the scope can send data through it."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/private-link-security"
+ },
+ {
+  "id": "2.2.1-05",
+  "obj": "2.2.1",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Northwind Traders prepares to onboard Windows Server 2022 machines to Azure Arc. No server has been connected from the subscription before, and a Group Policy Object currently sets the PowerShell execution policy to AllSigned on all servers. The onboarding uses a PowerShell script.\n\nWhich two actions should you perform before you onboard the servers? Each correct answer presents part of the solution.",
+  "choices": [
+   "Change the PowerShell execution policy on the servers to RemoteSigned",
+   "Register the Microsoft.ClassicCompute provider for the subscription",
+   "Open inbound TCP port 443 on the servers for Azure Resource Manager",
+   "Install the Azure Monitor Agent on each server by using an MSI package",
+   "Register the Microsoft.HybridCompute and Microsoft.GuestConfiguration providers"
+  ],
+  "answer": [
+   0,
+   4
+  ],
+  "explanation": "Check subscription prerequisites (resource providers, roles) and machine prerequisites (supported OS, execution policy, outbound 443) before onboarding. Failures in either place look like agent errors.",
+  "rationale": [
+   "Correct: The Connected Machine agent does not support AllSigned. RemoteSigned, Bypass, and Unrestricted are supported, so the Group Policy setting must be changed.",
+   "Incorrect: ClassicCompute serves the legacy classic deployment model and has no role in Azure Arc. Arc-enabled servers use Microsoft.HybridCompute and related providers.",
+   "Incorrect: The agent communicates outbound over TCP 443 and Azure does not initiate inbound connections. An inbound rule adds exposure without enabling anything.",
+   "Incorrect: Azure Monitor Agent collects telemetry and is deployed to Arc servers as an extension after onboarding. It is not a prerequisite for the Connected Machine agent.",
+   "Correct: These resource providers must be registered in the subscription before Arc-enabled server resources and their machine configuration can be created. This has never been done here."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/prerequisites"
+ },
+ {
+  "id": "2.2.1-06",
+  "obj": "2.2.1",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Wingtip Toys has an on-premises server named Server1 that can reach the internet only through a proxy server. A service principal that has the Azure Connected Machine Onboarding role already exists. You need to connect Server1 to Azure Arc and then install Azure Monitor Agent on it.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `azcmagent disconnect --force-local-only` on Server1.",
+   "Install the Azure Connected Machine agent package on Server1.",
+   "Run `azcmagent config set proxy.url \"http://proxy1:8080\"`.",
+   "Run `azcmagent connect` with the service principal ID, secret, and target resource group.",
+   "Run `az connectedmachine extension create` for AzureMonitorWindowsAgent.",
+   "Run `az vm extension set` for AzureMonitorWindowsAgent."
+  ],
+  "answer": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "explanation": "The dependency chain is: agent installed, network path configured, machine connected, then extensions deployed. Proxy settings for the agent are set with azcmagent config, separately from Windows proxy settings.",
+  "rationale": [
+   "Incorrect: This removes local connection state, which is used to repair cloned or stale machines. Server1 has never been connected, so there is nothing to clear.",
+   "Step 1: The azcmagent command-line tool is part of the agent package, so the agent must be installed before any azcmagent command can run.",
+   "Step 2: The server reaches Azure only through the proxy, so the agent needs the proxy address before it attempts to connect.",
+   "Step 3: Connect creates the Arc resource for Server1 in Azure, using the existing service principal. It succeeds only after the proxy is set.",
+   "Step 4: Extensions are child resources of the Arc machine, so the machine must exist in Azure before the Azure Monitor Agent extension can be added.",
+   "Incorrect: az vm extension set targets Azure virtual machines (Microsoft.Compute). Server1 is an Arc machine, which needs the connectedmachine command group."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/manage-agent-proxy-settings"
+ },
+ {
+  "id": "2.2.2-01",
+  "obj": "2.2.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adventure Works needs to report whether password policy settings inside the operating system of Azure Arc-enabled Windows servers match a company standard. Compliance must appear in Azure.\n\nWhich feature should you use?",
+  "choices": [
+   "Azure Change Tracking and Inventory with a Log Analytics workspace",
+   "Azure Update Manager with periodic assessment enabled on the servers",
+   "Azure Policy definitions that evaluate the tags of the Arc resources",
+   "Azure Machine Configuration assigned through Azure Policy"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Azure Machine Configuration extends Azure Policy inside the machine. It is based on PowerShell Desired State Configuration and can audit, or audit and set, operating system settings on Azure VMs and Arc-enabled servers.",
+  "rationale": [
+   "Incorrect: Change Tracking records changes to software, services, files, and registry keys, but it does not evaluate settings against a desired standard. Use it to see what changed and when.",
+   "Incorrect: Update Manager assesses missing operating system updates, not password policy settings. Use it when the question is patch compliance.",
+   "Incorrect: Ordinary policy rules evaluate Azure Resource Manager properties such as tags and location, not settings inside the operating system. Use them for resource governance.",
+   "Correct: Machine configuration checks settings inside the guest operating system of Arc machines and reports compliance through Azure Policy, which covers both requirements."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/security-machine-configuration"
+ },
+ {
+  "id": "2.2.2-02",
+  "obj": "2.2.2",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Proseware, Inc. connects a sensitive server to Azure Arc only for monitoring and security. The agent must accept monitoring and security extensions from a list that Microsoft maintains, and must block extensions that can run scripts or change the system.\n\nWhich command should you run on the server?",
+  "choices": [
+   "azcmagent config set config.mode monitor",
+   "azcmagent config set guestconfiguration.enabled false",
+   "azcmagent config set incomingconnections.enabled false",
+   "azcmagent config set extensions.allowlist \"Microsoft.Azure.Monitor/AzureMonitorWindowsAgent\""
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Arc agent local security controls are set on the machine, so an Azure administrator cannot override them from the portal. Monitor mode is a preset, while allow lists and block lists are the manual alternative in full mode.",
+  "rationale": [
+   "Correct: Monitor mode applies a Microsoft-managed extension allow list limited to monitoring and security, blocks script-running extensions, and disables the machine configuration agent.",
+   "Incorrect: This turns off only the machine configuration agent. Script extensions such as Custom Script can still be installed. Use it when you want extensions but no guest configuration.",
+   "Incorrect: This disables remote access features such as SSH and Windows Admin Center connections, but it does not restrict which extensions can be installed. Use it to block remote sessions.",
+   "Incorrect: A local allow list is maintained by you, not by Microsoft, and this value permits only Azure Monitor Agent. Use a custom list when you need exact control over each extension."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/security-extensions"
+ },
+ {
+  "id": "2.2.2-03",
+  "obj": "2.2.2",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Fourth Coffee uses custom Azure Machine Configuration policies on Azure Arc-enabled servers. Three server groups have different requirements.\n\nWhich assignment type should you use for each server group? To answer, drag the appropriate values to the correct groups. Each value may be used once, more than once, or not at all.",
+  "choices": [
+   "Audit",
+   "ApplyAndMonitor",
+   "ApplyAndAutoCorrect",
+   "Modify"
+  ],
+  "targets": [
+   "Payment servers: settings that drift must be corrected automatically",
+   "Legacy servers: settings must be reported and left unchanged",
+   "Build servers: settings must be applied once, and later drift only reported until an administrator remediates"
+  ],
+  "answer": [
+   2,
+   0,
+   1
+  ],
+  "rationale": [
+   "Automatic correction of drift requires ApplyAndAutoCorrect, because the service inside the machine reapplies the configuration at the next evaluation.",
+   "No changes are allowed, so Audit is the only type that reports compliance without touching the server.",
+   "ApplyAndMonitor sets the configuration one time and then reports drift, leaving the decision to remediate to an administrator."
+  ],
+  "notes": [
+   "Reports the state of the machine without making changes. Use it to measure compliance before you decide what to enforce.",
+   "Applies the configuration once and then only monitors. Drift is reported as noncompliant and corrected when remediation is triggered.",
+   "Applies the configuration and corrects drift at the next evaluation inside the machine, without a new remediation task.",
+   "Modify is an Azure Policy effect that changes properties of Azure resources. It is not a machine configuration assignment type."
+  ],
+  "explanation": "The assignment type controls what happens after evaluation: report, apply once, or apply and keep enforcing. Choose it from how you want configuration drift handled.",
+  "ref": "https://learn.microsoft.com/azure/governance/machine-configuration/concepts/remediation-options"
+ },
+ {
+  "id": "2.2.2-04",
+  "obj": "2.2.2",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Alpine Ski House administrators must open interactive command-line sessions to on-premises Windows servers from home. The servers have no public IP addresses, inbound firewall ports must stay closed, and no VPN is available. The servers are Azure Arc-enabled.\n\nWhat should you use?",
+  "choices": [
+   "Just-in-time VM access in Microsoft Defender for Cloud",
+   "Azure Automation runbooks on a Hybrid Runbook Worker group",
+   "SSH access to Azure Arc-enabled servers with the az ssh arc command",
+   "Azure Bastion with the native client and IP-based connections"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Azure Arc adds a brokered connection path to hybrid machines. SSH over Arc works for Windows and Linux, requires sshd on the target, and is controlled with Azure role-based access.",
+  "rationale": [
+   "Incorrect: Just-in-time access opens management ports on network security groups or Azure Firewall for Azure VMs for a limited time. It does not create a path to on-premises servers.",
+   "Incorrect: Runbooks run scripts as jobs and return output, but they do not give an interactive session. Use them for scheduled or repeatable tasks on on-premises servers.",
+   "Correct: SSH through Arc tunnels over the outbound agent connection, so no public IP, open port, or VPN is needed. The server needs the SSH service running and the user needs a suitable Azure role.",
+   "Incorrect: Bastion reaches machines by private IP from a virtual network, which requires network connectivity such as VPN or ExpressRoute to on-premises. Use it for VMs reachable from that network."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/ssh-arc-overview"
+ },
+ {
+  "id": "2.2.2-05",
+  "obj": "2.2.2",
+  "difficulty": "hard",
+  "type": "dropdown",
+  "stem": "Margie's Travel authors a custom Azure Machine Configuration package for Azure Arc-enabled Windows servers. The package must be able to correct settings that do not comply, and the machines must evaluate it every 180 minutes.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```powershell\nNew-GuestConfigurationPackage -Name 'Baseline1' `\n    -Configuration './Baseline1/Baseline1.mof' `\n    -Type [[1]] `\n    -[[2]] 180\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "Audit",
+     "AuditAndSet"
+    ],
+    "why": [
+     "Incorrect: Audit, the default, only reports compliance and never changes the server. Use it for packages that are meant for assessment only.",
+     "Correct: AuditAndSet creates a package that audits and also changes the machine when it is out of the desired state, which is required to correct settings."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Path",
+     "FrequencyMinutes",
+     "FilesToInclude"
+    ],
+    "why": [
+     "Incorrect: Path sets the output folder where the package zip file is written. It has no effect on how often machines evaluate the configuration.",
+     "Correct: FrequencyMinutes sets how often, in minutes, the package is evaluated on the machine, so 180 gives a three-hour interval.",
+     "Incorrect: FilesToInclude adds extra files, such as third-party tool content, to the package. It takes paths, not a time interval."
+    ]
+   }
+  ],
+  "answer": [
+   1,
+   1
+  ],
+  "explanation": "A machine configuration package is a zip with a compiled MOF, the required modules, and a metaconfig that records its type. The type decides whether the package can remediate or only audit.",
+  "ref": "https://learn.microsoft.com/azure/governance/machine-configuration/how-to/develop-custom-package/2-create-package"
+ },
+ {
+  "id": "2.2.2-06",
+  "obj": "2.2.2",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Woodgrove Bank connects a domain controller to Azure Arc. An administrator runs these commands on the server:\n\n```\nazcmagent config set incomingconnections.enabled false\nazcmagent config set guestconfiguration.enabled false\nazcmagent config set extensions.allowlist \"Microsoft.Azure.Monitor/AzureMonitorWindowsAgent,Microsoft.Azure.AzureDefenderForServers/MDE.Windows\"\n```\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "Azure Monitor Agent can be deployed to the domain controller as an extension.",
+   "A subscription contributor can run a script on the server by deploying the Custom Script Extension.",
+   "A machine configuration assignment with ApplyAndAutoCorrect can change settings on the server."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "For Tier 0 servers, local agent controls limit what anyone with Azure rights can do to the machine: disable remote access, disable unused agents, and allow only named extensions.",
+  "rationale": [
+   "Yes: The allow list includes Microsoft.Azure.Monitor/AzureMonitorWindowsAgent, so the agent accepts that extension and can collect security logs.",
+   "No: Custom Script Extension is not on the local allow list, so the agent refuses it even though the user has permission in Azure. That is the purpose of the list.",
+   "No: guestconfiguration.enabled is false, which disables the machine configuration agent, so assignments cannot audit or change settings on this server."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/security-overview"
+ },
+ {
+  "id": "2.2.3-01",
+  "obj": "2.2.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Relecloud must collect Windows event logs from Azure Arc-enabled servers into a Log Analytics workspace.\n\nWhich virtual machine extension should you deploy?",
+  "choices": [
+   "Custom Script Extension",
+   "Network Watcher agent",
+   "Azure Monitor Agent",
+   "Dependency agent"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Arc lets you deploy Azure VM extensions to non-Azure machines. For telemetry, the current agent is Azure Monitor Agent, and data collection rules define what it sends.",
+  "rationale": [
+   "Incorrect: Custom Script Extension downloads and runs scripts for configuration or installation tasks. It is not a log collection pipeline. Use it for post-deployment setup.",
+   "Incorrect: The Network Watcher agent supports network diagnostics such as packet capture and connection checks, not event log ingestion into a workspace.",
+   "Correct: Azure Monitor Agent collects event logs and performance data from the guest operating system and sends them to a Log Analytics workspace as defined by data collection rules.",
+   "Incorrect: The Dependency agent maps processes and network dependencies for VM insights and works alongside Azure Monitor Agent. It does not collect Windows event logs."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/manage-vm-extensions"
+ },
+ {
+  "id": "2.2.3-02",
+  "obj": "2.2.3",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Coho Winery needs to download a PowerShell script from a storage account and run it one time on an Azure Arc-enabled Windows server to install software. The solution should be managed from Azure.\n\nWhich extension should you use?",
+  "choices": [
+   "Azure Monitor Agent",
+   "Key Vault virtual machine extension",
+   "Azure Automation Hybrid Runbook Worker",
+   "Custom Script Extension"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Choose an extension by the job: scripts (Custom Script), telemetry (Azure Monitor Agent), certificates (Key Vault), runbook execution (Hybrid Worker). The same names apply to Azure VMs and Arc machines.",
+  "rationale": [
+   "Incorrect: Azure Monitor Agent only gathers monitoring data and cannot execute an installation script. Use it when you need logs and metrics from the server.",
+   "Incorrect: The Key Vault extension refreshes certificates from Azure Key Vault on the machine. It does not run arbitrary scripts. Use it for certificate rotation.",
+   "Incorrect: The Hybrid Worker extension registers the server to receive runbook jobs, which needs an Automation account and worker group. Use it for recurring automation rather than one script.",
+   "Correct: Custom Script Extension downloads scripts and runs them on Arc machines, which is designed for one-time configuration and software installation tasks started from Azure."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/manage-vm-extensions"
+ },
+ {
+  "id": "2.2.3-03",
+  "obj": "2.2.3",
+  "difficulty": "medium",
+  "type": "dropdown",
+  "stem": "Lucerne Publishing has an Azure Arc-enabled Windows server named Server1. You need to install Azure Monitor Agent on Server1 by using Azure CLI and enable automatic extension upgrade.\n\nHow should you complete the command? To answer, select the appropriate options in the answer area.\n\n```azurecli\n[[1]] --name AzureMonitorWindowsAgent --publisher [[2]] --type AzureMonitorWindowsAgent --machine-name Server1 --resource-group RG1 --location westeurope --enable-auto-upgrade true\n```",
+  "targets": [
+   {
+    "label": "Box 1",
+    "options": [
+     "az connectedmachine extension create",
+     "az vm extension set",
+     "az vmss extension set"
+    ],
+    "why": [
+     "Correct: Arc-enabled servers are Microsoft.HybridCompute machines, so their extensions are managed with the az connectedmachine extension command group.",
+     "Incorrect: This command manages extensions on Azure virtual machines and uses a VM name, not an Arc machine. Use it for VMs hosted in Azure.",
+     "Incorrect: This command adds an extension to a virtual machine scale set model. Server1 is a single hybrid server, not a scale set."
+    ]
+   },
+   {
+    "label": "Box 2",
+    "options": [
+     "Microsoft.Compute",
+     "Microsoft.Azure.Automation.HybridWorker",
+     "Microsoft.Azure.Monitor"
+    ],
+    "why": [
+     "Incorrect: Microsoft.Compute publishes extensions such as CustomScriptExtension for Windows, not Azure Monitor Agent.",
+     "Incorrect: This publisher provides the Hybrid Runbook Worker extension that runs Automation jobs on a machine, not the monitoring agent.",
+     "Correct: Microsoft.Azure.Monitor is the publisher of the Azure Monitor Agent extensions for both Windows and Linux."
+    ]
+   }
+  ],
+  "answer": [
+   0,
+   2
+  ],
+  "explanation": "Extension deployment needs the publisher, type, and location. The command group depends on the machine type: connectedmachine for Arc, vm for Azure VMs, and vmss for scale sets.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-manage"
+ },
+ {
+  "id": "2.2.3-04",
+  "obj": "2.2.3",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "A. Datum Corporation adds new Azure Arc-enabled servers every week. Azure Monitor Agent must be installed on existing and future servers, and it must be reinstalled if someone removes it.\n\nWhich method should you use?",
+  "choices": [
+   "A data collection rule associated with the current Arc machine resources",
+   "An Azure Policy assignment that deploys the extension, with a remediation task",
+   "Automatic extension upgrade enabled on Azure Monitor Agent for each server",
+   "An Azure CLI script that loops through the current Arc machines one time"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Use Azure Policy when a configuration must be enforced continuously across a changing fleet. Compliance is evaluated periodically, and remediation tasks handle resources that already exist.",
+  "rationale": [
+   "Incorrect: A data collection rule defines which data an agent collects and where it goes. By itself it does not enforce that the extension stays installed across future machines.",
+   "Correct: A DeployIfNotExists policy installs the extension on new machines, restores it after removal at the next evaluation, and the remediation task covers existing servers.",
+   "Incorrect: Automatic upgrade replaces an installed version with a newer one. It does not install the extension on new servers or restore a removed one. Use it to keep agents current.",
+   "Incorrect: A one-time script covers only the machines that exist when it runs and does not react to removal. Use it for a quick rollout to a fixed set of servers."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/azure-monitor-agent-deployment"
+ },
+ {
+  "id": "2.2.3-05",
+  "obj": "2.2.3",
+  "difficulty": "hard",
+  "type": "single",
+  "stem": "Consolidated Messenger installed Azure Monitor Agent on an Azure Arc-enabled server by using Azure CLI. The extension status shows Succeeded and the server is Connected, but no event data arrives in the Log Analytics workspace.\n\nWhat should you do?",
+  "choices": [
+   "Deploy the Dependency agent extension alongside Azure Monitor Agent",
+   "Assign the server identity the Log Analytics Reader role on the workspace",
+   "Create a data collection rule and associate it with the server",
+   "Enable automatic extension upgrade for Azure Monitor Agent"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Azure Monitor Agent is configured by data collection rules, which are separate resources. Portal-based or policy-based flows can create them for you, while installing just the extension does not.",
+  "rationale": [
+   "Incorrect: The Dependency agent adds process and connection maps for VM insights and relies on collection being configured. It does not make event logs flow.",
+   "Incorrect: Reader permissions allow querying data, not ingestion. Data flow from Azure Monitor Agent is configured with data collection rules.",
+   "Correct: Installing the extension directly does not create a data collection rule. The agent collects nothing until a rule that names the data and destination is associated with the machine.",
+   "Incorrect: The extension already succeeded, so a newer version would not add collection settings. Enable automatic upgrade to stay current with fixes."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/azure-monitor-agent-deployment"
+ },
+ {
+  "id": "2.2.3-06",
+  "obj": "2.2.3",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Trey Research set an Azure Arc-enabled server to monitor mode. A new requirement states that Azure Monitor Agent and the Custom Script Extension must be installable, and no other extension may be installed.\n\nWhich two commands should you run on the server? Each correct answer presents part of the solution.",
+  "choices": [
+   "azcmagent config set extensions.allowlist with the two extension types",
+   "azcmagent config set guestconfiguration.enabled true",
+   "azcmagent config set incomingconnections.enabled true",
+   "azcmagent config set extensions.blocklist with the Dependency agent type",
+   "azcmagent config set config.mode full"
+  ],
+  "answer": [
+   0,
+   4
+  ],
+  "explanation": "Monitor mode is a fixed Microsoft-managed preset. When you need a different set of extensions, return to full mode and define your own allow list, which is stricter than a block list.",
+  "rationale": [
+   "Correct: A custom allow list in full mode permits exactly Azure Monitor Agent and Custom Script Extension and refuses every other extension.",
+   "Incorrect: This controls the machine configuration agent, which evaluates guest settings. It neither permits Custom Script Extension nor limits other extensions.",
+   "Incorrect: This controls remote access such as SSH through Arc. Extension deployment does not depend on it, so it adds exposure without meeting a requirement.",
+   "Incorrect: A block list refuses only the named types and permits the rest, so it cannot satisfy the rule that nothing else may be installed.",
+   "Correct: The allow list cannot be edited while the agent is in monitor mode, so the agent must be switched back to full mode first."
+  ],
+  "ref": "https://learn.microsoft.com/azure/azure-arc/servers/security-extensions"
+ },
+ {
+  "id": "2.2.4-01",
+  "obj": "2.2.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Contoso, Ltd. manages Azure Arc-enabled Windows servers with Azure Update Manager. Missing updates must be checked automatically every 24 hours without an administrator starting a check.\n\nWhat should you enable on the servers?",
+  "choices": [
+   "A maintenance configuration",
+   "Periodic assessment",
+   "Hotpatching",
+   "A one-time update deployment"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Update Manager separates assessment from installation. Periodic assessment keeps compliance data fresh, while schedules and one-time deployments install updates.",
+  "rationale": [
+   "Incorrect: A maintenance configuration schedules update installation in a window. The requirement is only to check for missing updates, not to install them on a schedule.",
+   "Correct: Periodic assessment makes Update Manager check the machine for updates every 24 hours, so status stays current without manual action. It can be enabled at scale with Azure Policy.",
+   "Incorrect: Hotpatching installs certain security updates without a restart on supported Windows Server editions. It does not schedule a daily check for missing updates.",
+   "Incorrect: A one-time update installs selected updates immediately and then finishes. Use it for urgent patching rather than recurring status checks."
+  ],
+  "ref": "https://learn.microsoft.com/azure/update-manager/assessment-options"
+ },
+ {
+  "id": "2.2.4-02",
+  "obj": "2.2.4",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "A user at Fabrikam, Inc. must assess and install updates on Azure Arc-enabled servers by using Azure Update Manager. You must use a built-in role that grants management of Arc machine resources.\n\nWhich role should you assign?",
+  "choices": [
+   "Virtual Machine Contributor",
+   "Reader",
+   "Azure Connected Machine Resource Administrator",
+   "Azure Connected Machine Onboarding"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Permissions in Update Manager follow the resource type. Azure VMs need Microsoft.Compute permissions, and Arc servers need Microsoft.HybridCompute permissions.",
+  "rationale": [
+   "Incorrect: This role manages Azure virtual machines, which is what Update Manager needs for Azure VMs. It does not cover Microsoft.HybridCompute machines.",
+   "Incorrect: The Reader role can view resources and compliance data but cannot trigger assessment or installation, which require action permissions on the machines.",
+   "Correct: This built-in role manages Arc-enabled server resources, including the assess and install patch actions that Update Manager needs on hybrid machines.",
+   "Incorrect: Onboarding only allows creating Arc machine resources when servers are connected. It does not grant update actions on existing machines. Use it for onboarding identities."
+  ],
+  "ref": "https://learn.microsoft.com/azure/update-manager/roles-permissions"
+ },
+ {
+  "id": "2.2.4-03",
+  "obj": "2.2.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Litware, Inc. patches Azure Arc-enabled servers with a maintenance configuration. New servers that carry the tag Env=Prod must be included in the schedule without editing the machine list.\n\nWhat should you add to the maintenance configuration?",
+  "choices": [
+   "A static list of machine resource assignments",
+   "A pre-maintenance event subscription",
+   "A periodic assessment policy assignment",
+   "A dynamic scope that filters on the tag"
+  ],
+  "answer": [
+   3
+  ],
+  "explanation": "Dynamic scoping keeps schedules correct as the environment changes. It is defined at subscription or resource group level and can be filtered by tags and other properties.",
+  "rationale": [
+   "Incorrect: Static assignments include only the machines that you select, so each new server has to be added by hand. Use them for a small fixed set of machines.",
+   "Incorrect: A pre-event runs custom actions such as stopping services before the window starts. It does not change which machines the schedule patches.",
+   "Incorrect: Periodic assessment checks machines for missing updates every 24 hours. It does not add machines to a maintenance configuration.",
+   "Correct: A dynamic scope selects machines at run time by criteria such as tags, resource group, location, and OS type, so newly tagged servers join the schedule automatically."
+  ],
+  "ref": "https://learn.microsoft.com/azure/update-manager/manage-dynamic-scoping"
+ },
+ {
+  "id": "2.2.4-04",
+  "obj": "2.2.4",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Tailspin Toys patches servers on a maintenance configuration. A line-of-business service must be stopped before updates are installed and started again after the window.\n\nWhat should you configure?",
+  "choices": [
+   "Pre and post maintenance events that call Automation runbooks",
+   "Two Automation schedules that run at the start and end of the window",
+   "A reboot setting of IfRequired in the maintenance configuration",
+   "A dynamic scope that excludes machines while the service is running"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Pre and post events tie custom actions to the maintenance run itself. Typical uses are stopping services, taking snapshots, powering machines on, and sending notifications.",
+  "rationale": [
+   "Correct: Update Manager raises pre and post events through Event Grid for a maintenance configuration, and runbooks called by webhooks can stop and start the service around the window.",
+   "Incorrect: Independent schedules do not follow the maintenance run, so a changed or cancelled window leaves the timing wrong. Use schedules for work that is unrelated to patching.",
+   "Incorrect: The reboot setting controls whether machines restart after installation. It does not stop or start a particular application service.",
+   "Incorrect: Dynamic scopes select machines by properties such as tags, not by running services, and excluding machines would leave them unpatched."
+  ],
+  "ref": "https://learn.microsoft.com/azure/update-manager/pre-post-scripts-overview"
+ },
+ {
+  "id": "2.2.4-05",
+  "obj": "2.2.4",
+  "difficulty": "hard",
+  "type": "yesno",
+  "stem": "Northwind Traders creates a maintenance configuration in Azure Update Manager for a mix of Azure VMs that run Windows Server, Azure Arc-enabled Windows servers, and Windows 11 desktops.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "choices": [
+   "The Azure VMs must use the Customer Managed Schedules patch orchestration option.",
+   "The Azure Arc-enabled servers must be set to Customer Managed Schedules before you can add them.",
+   "The Windows 11 desktops are a supported workload for this schedule."
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Prerequisites differ by machine type. Azure VMs need the right patch orchestration mode, Arc servers only need the association, and client operating systems are out of scope.",
+  "rationale": [
+   "Yes: Scheduled patching for Azure VMs requires patch orchestration set to Customer Managed Schedules, which sets patch mode to AutomaticByPlatform with the bypass setting.",
+   "No: Arc-enabled servers have no patch orchestration prerequisite. You only need to associate the schedule with the machine.",
+   "No: Windows client operating systems such as Windows 11 are not supported by Update Manager. Microsoft recommends Intune for client update management."
+  ],
+  "ref": "https://learn.microsoft.com/azure/update-manager/manage-dynamic-scoping"
+ },
+ {
+  "id": "2.2.4-06",
+  "obj": "2.2.4",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Wide World Importers has a maintenance configuration for Azure Arc-enabled servers and an Automation account. You write a PowerShell script that must run automatically before each maintenance window starts.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `New-AzAutomationWebhook` for the runbook and save the returned URL.",
+   "Create a Post Maintenance Event subscription that uses the webhook URL.",
+   "Run `Register-AzAutomationScheduledRunbook` to link a daily schedule.",
+   "Run `Publish-AzAutomationRunbook` for the runbook.",
+   "Run `Import-AzAutomationRunbook` to import the script as a PowerShell runbook.",
+   "Create a Pre Maintenance Event subscription that uses the webhook URL as its endpoint."
+  ],
+  "answer": [
+   4,
+   3,
+   0,
+   5
+  ],
+  "explanation": "Pre-maintenance automation chains a published runbook, a webhook, and an Event Grid subscription on the maintenance configuration. Each piece needs the one before it.",
+  "rationale": [
+   "Step 3: The webhook gives Event Grid an HTTP endpoint that starts the published runbook. The URL is shown only at creation time.",
+   "Incorrect: A post event fires after the window, but the script must run before the window starts.",
+   "Incorrect: A schedule starts the runbook at fixed times, independent of the maintenance window. The requirement ties the run to the window.",
+   "Step 2: An imported runbook is a draft. Publishing makes it the version that runs in production when the webhook calls it.",
+   "Step 1: The script must first exist as a runbook in the Automation account. Import creates it as a draft.",
+   "Step 4: The event subscription on the maintenance configuration needs the webhook URL, so it is the last step."
+  ],
+  "ref": "https://learn.microsoft.com/azure/update-manager/pre-post-scripts-overview"
+ },
+ {
+  "id": "2.2.5-01",
+  "obj": "2.2.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "Adventure Works runs a PowerShell runbook in Azure that restarts Azure VMs. The runbook must authenticate without storing passwords, secrets, or certificates in the Automation account.\n\nWhat should you use?",
+  "choices": [
+   "A managed identity of the Automation account",
+   "A credential asset that stores a user name and password",
+   "A connection asset that holds a service principal certificate",
+   "An encrypted variable asset that holds a client secret"
+  ],
+  "answer": [
+   0
+  ],
+  "explanation": "Managed identities remove secret handling from runbooks. Enable the identity, assign it an Azure role at the needed scope, and call Connect-AzAccount with the Identity parameter.",
+  "rationale": [
+   "Correct: A managed identity lets the runbook sign in with Connect-AzAccount -Identity, and Azure handles the credential, so nothing secret is stored. Grant the identity a suitable role.",
+   "Incorrect: A credential asset keeps a password in the Automation account, which the requirement rules out. Use it for systems that accept only user name and password.",
+   "Incorrect: A service principal connection still depends on a certificate that you store and renew. Use it for connections to systems that require that model.",
+   "Incorrect: An encrypted variable protects the value but it is still a stored secret that you must rotate. Use it for sensitive settings that a runbook reads."
+  ],
+  "ref": "https://learn.microsoft.com/azure/automation/automation-hrw-run-runbooks"
+ },
+ {
+  "id": "2.2.5-02",
+  "obj": "2.2.5",
+  "difficulty": "easy",
+  "type": "single",
+  "stem": "A user at Proseware, Inc. edited a runbook that runs on a schedule. The test pane shows the new behavior, but scheduled jobs still run the old code.\n\nWhat should you do?",
+  "choices": [
+   "Create a webhook for the runbook",
+   "Publish the runbook",
+   "Create a new schedule and link it",
+   "Restart the runbook from the test pane"
+  ],
+  "answer": [
+   1
+  ],
+  "explanation": "Runbooks have a draft and a published version. Test against the draft, then publish to make the change effective for schedules, webhooks, and manual starts.",
+  "rationale": [
+   "Incorrect: A webhook is another way to start the published runbook from an HTTP request. It would also run the old published code.",
+   "Correct: Editing changes the draft version, which is what the test pane runs. Scheduled jobs run the published version, so publishing replaces it with the new code.",
+   "Incorrect: A different schedule still starts the published version of the runbook, so the old code keeps running. Create schedules to change when a job runs.",
+   "Incorrect: The test pane runs the draft again and creates no job history. It does not change what scheduled jobs execute."
+  ],
+  "ref": "https://learn.microsoft.com/azure/automation/manage-runbooks"
+ },
+ {
+  "id": "2.2.5-03",
+  "obj": "2.2.5",
+  "difficulty": "medium",
+  "type": "single",
+  "stem": "Fourth Coffee needs a runbook that runs an executable on on-premises file servers. The servers are Azure Arc-enabled. The solution should use the Automation account for scheduling and job history.\n\nWhat should you do?",
+  "choices": [
+   "Import a module that wraps the executable into the Automation account",
+   "Create a webhook for the runbook and call it from each file server",
+   "Add the servers to a Hybrid Runbook Worker group and run the runbook on it",
+   "Run the runbook in an Azure sandbox and pass the server names as parameters"
+  ],
+  "answer": [
+   2
+  ],
+  "explanation": "Use a Hybrid Runbook Worker whenever a job needs local software, local network access, or process execution. For Arc servers it is installed as a VM extension.",
+  "rationale": [
+   "Incorrect: A module adds cmdlets to the job environment, but a sandbox job still cannot run processes or act locally on the server. Import modules to extend cmdlets.",
+   "Incorrect: A webhook only starts the job, which would still run in an Azure sandbox unless a worker group is chosen. Use webhooks to trigger runbooks from external systems.",
+   "Correct: A Hybrid Runbook Worker runs jobs on the server itself, where executables and local resources are available, while the Automation account still handles scheduling and job history.",
+   "Incorrect: Azure sandboxes cannot call executables or subprocesses and are not on the server. Use sandbox jobs for cloud-only tasks with PowerShell or Python modules."
+  ],
+  "ref": "https://learn.microsoft.com/azure/automation/automation-runbook-execution"
+ },
+ {
+  "id": "2.2.5-04",
+  "obj": "2.2.5",
+  "difficulty": "medium",
+  "type": "dragdrop",
+  "stem": "Alpine Ski House builds automation in an Azure Automation account.\n\nWhich Automation feature should you use for each requirement? To answer, drag the appropriate features to the correct requirements. Each feature may be used once, more than once, or not at all.",
+  "choices": [
+   "Schedule",
+   "Webhook",
+   "Credential asset",
+   "Variable asset",
+   "Module"
+  ],
+  "targets": [
+   "A ticketing system must start a runbook with a single HTTP request",
+   "Several runbooks read the same server name, which changes occasionally",
+   "A runbook authenticates to an on-premises application with a user name and password"
+  ],
+  "answer": [
+   1,
+   3,
+   2
+  ],
+  "rationale": [
+   "A webhook exposes the runbook as an HTTP endpoint, so the external system needs no Azure Automation client or full API.",
+   "A variable holds the shared value in one place, so a change does not require editing and republishing each runbook.",
+   "A credential asset keeps the user name and password encrypted and returns them to the runbook at run time."
+  ],
+  "notes": [
+   "Starts runbooks at set times, once or recurring. Use it when a job depends on time rather than on an external event.",
+   "A URL with a security token that starts a runbook with one HTTP POST. Use it for external systems.",
+   "Stores a user name and password securely for runbooks to retrieve. Use it to authenticate to systems that need them.",
+   "Stores a value that several runbooks read, so you can change it without editing code.",
+   "A package of cmdlets imported into the account. Use it when runbooks need commands that are not available by default."
+  ],
+  "explanation": "Shared resources keep configuration and secrets out of runbook code, and schedules and webhooks control how jobs start.",
+  "ref": "https://learn.microsoft.com/azure/automation/shared-resources/modules"
+ },
+ {
+  "id": "2.2.5-05",
+  "obj": "2.2.5",
+  "difficulty": "hard",
+  "type": "order",
+  "stem": "Margie's Travel has an Automation account and an Azure Arc-enabled server named Server1 whose system-assigned identity is available. You must run a published runbook on Server1 by using an extension-based Hybrid Runbook Worker.\n\nWhich four actions should you perform in sequence? To answer, move the appropriate actions from the list of actions to the answer area and arrange them in the correct order.",
+  "choices": [
+   "Run `New-AzAutomationHybridRunbookWorker` with the resource ID of Server1.",
+   "Run `Register-AzAutomationScheduledRunbook` to link a schedule.",
+   "Run `Start-AzAutomationRunbook` with the `-RunOn` parameter set to the group name.",
+   "Run `Set-AzVMExtension` to install the HybridWorkerForWindows extension.",
+   "Run `New-AzConnectedMachineExtension` to install the HybridWorkerForWindows extension.",
+   "Run `New-AzAutomationHybridRunbookWorkerGroup` in the Automation account."
+  ],
+  "answer": [
+   5,
+   0,
+   4,
+   2
+  ],
+  "explanation": "An extension-based Hybrid Worker is set up as group, worker, extension, and then jobs targeted with RunOn. Azure VMs and Arc servers differ only in the extension cmdlet.",
+  "rationale": [
+   "Step 2: This registers Server1 as a worker in the group. The extension is installed after the worker is created.",
+   "Incorrect: A schedule is needed only for timed starts. The requirement is to run the runbook, which Start-AzAutomationRunbook does.",
+   "Step 4: With the worker installed, RunOn sends the job to the group instead of an Azure sandbox.",
+   "Incorrect: Set-AzVMExtension applies to Azure virtual machines. Server1 is an Arc machine, which needs the connected machine cmdlet.",
+   "Step 3: The extension provides the worker software on the Arc server, which connects it to the Automation account.",
+   "Step 1: The worker group must exist first, because every hybrid worker belongs to a group."
+  ],
+  "ref": "https://learn.microsoft.com/azure/automation/extension-based-hybrid-runbook-worker-install"
+ },
+ {
+  "id": "2.2.5-06",
+  "obj": "2.2.5",
+  "difficulty": "hard",
+  "type": "multi",
+  "stem": "Woodgrove Bank needs an Azure Automation runbook to run every 15 minutes. Azure Automation schedules cannot recur more often than hourly.\n\nWhich two actions should you consider? Each correct answer presents a complete solution.",
+  "choices": [
+   "Link one hourly schedule to the runbook four times with different parameters",
+   "Create a webhook and set its expiration time to 15 minutes ahead",
+   "Create four hourly schedules that start 15 minutes apart and link them",
+   "Create a webhook and call it from a Logic Apps recurrence every 15 minutes",
+   "Create one schedule with a recurrence interval of 15 minutes"
+  ],
+  "answer": [
+   2,
+   3
+  ],
+  "explanation": "When a needed frequency is finer than the Automation scheduler allows, either stagger several hourly schedules or let an external scheduler such as Logic Apps call a webhook.",
+  "rationale": [
+   "Incorrect: All links share the same start time, so the runs do not spread across the hour. Parameters change input, not timing.",
+   "Incorrect: Expiration only limits how long the URL is valid. A webhook never starts a runbook by itself, so something must call it.",
+   "Correct: Four hourly schedules offset by 15 minutes start the runbook four times each hour, which gives a 15-minute interval within the schedule limits.",
+   "Correct: Logic Apps supports finer recurrence than Automation schedules, and calling the webhook starts the runbook each time.",
+   "Incorrect: The minimum interval for an Automation schedule is one hour, so this schedule cannot be created."
+  ],
+  "ref": "https://learn.microsoft.com/azure/automation/shared-resources/schedules"
+ }
+]
