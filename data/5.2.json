@@ -332,7 +332,7 @@
   "choices": [
    "SMB encryption with TCP port 445",
    "SMB compression with TCP port 443",
-   "SMB Direct with UDP port 4791",
+   "SMB Direct with RDMA network adapters",
    "SMB over QUIC with UDP port 443"
   ],
   "answer": [

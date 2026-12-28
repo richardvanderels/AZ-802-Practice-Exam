@@ -24,9 +24,11 @@ review and a review screen. Multi-part questions earn partial credit.
 These questions are original and were checked against Microsoft Learn, but not
 every fact was verified. Review them before you rely on them:
 
-- **Outdated monitoring agent (7.1.3):** the Learn page still names the Microsoft
-  Monitoring Agent, while Learn says the Log Analytics agent was retired on
-  2024-08-31. The default cluster alert conditions come from an older page.
+- **Monitoring agent (7.1.3):** the questions now say the Microsoft Monitoring Agent
+  was retired on 2024-08-31 and that Azure Monitor Agent replaces it. Some Learn
+  pages for Windows Admin Center still describe MMA, and how current WAC Setup
+  installs the agent is unconfirmed. The default cluster alert conditions were
+  removed because they came from an older page.
 - **Unverified names:** `SSH Direct` (hvc.exe) for Linux guests (3.1.2) was not
   found on Learn, so Linux guests are covered with PowerShell over SSH instead.
   The iSCSI Target Server feature name (5.3.9) was not confirmed. The `RDMA` claim
@@ -36,8 +38,9 @@ every fact was verified. Review them before you rely on them:
   `Optimize-Volume -Defrag`, `Get-NetTCPConnection`, the DISM log location (7.2),
   Cryptographic Operators, Nano Server and Essentials (6.2), LSA protection and
   AppLocker scope (6.1), passive file screens and SMB Direct on UDP 4791 (5.2, 4.2).
-- **Archived sources:** RODC caching behaviour (1.1) is cited to archived Windows
-  Server 2008 pages.
+- **Archived sources:** some RODC questions (1.1.4-04, -05, -06, -08) are still cited
+  to archived Windows Server 2008 pages, because no current Learn page was found for
+  prepopulation, stolen-RODC handling, or per-RODC krbtgt.
 - **Review depth:** the groups were written and checked by separate passes. No
   independent second reviewer read the whole bank, and the conversion and
   verification passes in `CONVERT.md` and `VERIFY.md` were not run.

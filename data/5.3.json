@@ -585,12 +585,12 @@
    "Correct: SET teams the adapters inside the Hyper-V virtual switch and supports RDMA on host virtual adapters, so the same ports serve VMs and storage.",
    "Correct: RoCE needs DCB with priority flow control end to end to avoid packet loss for RDMA traffic.",
    "Correct: After the adapters are behind a virtual switch, RDMA must be enabled on the host vNICs that carry SMB traffic.",
-   "Incorrect: LBFO teaming does not expose RDMA to the host virtual adapters, so SMB Direct would be lost. SET is the teaming method for this design.",
+   "Incorrect: NIC teaming based on LBFO disables the RDMA capability of the adapters, so SMB Direct would be lost. Switch Embedded Teaming is the teaming method that keeps RDMA available in this design.",
    "Incorrect: SMB Multichannel is what detects RDMA and uses several paths. Disabling it also disables SMB Direct and removes the failover between adapters.",
    "Incorrect: SR-IOV gives a virtual machine direct access to adapter hardware for guest networking. It does nothing for the host storage traffic over SMB Direct."
   ],
   "explanation": "Converged RDMA on Hyper-V combines SET, RDMA-enabled host vNICs and, for RoCE, lossless Ethernet through DCB. SMB Multichannel then uses the paths.",
-  "ref": "https://learn.microsoft.com/windows-server/storage/file-server/smb-direct"
+  "ref": "https://learn.microsoft.com/windows-server/networking/technologies/hpn/hpn-software-hardware-features"
  },
  {
   "id": "5.3.7-01",

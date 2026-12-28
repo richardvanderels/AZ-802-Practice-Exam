@@ -234,9 +234,9 @@
    "Correct: Credential Guard moves the derived credentials into the isolated LSA process (LSAIso.exe), which even an administrator in the normal operating system cannot read.",
    "Incorrect: Remote Credential Guard keeps credentials off the remote host during an RDP session by sending Kerberos requests back to the client. It does not isolate secrets of services and users on the server itself.",
    "Incorrect: memory integrity also uses virtualization-based security, but it checks the integrity of kernel-mode code. It does not move credentials out of LSASS. Use it against malicious drivers.",
-   "Incorrect: LSA protection runs LSASS as a protected process to block untrusted code from reading it. It does not use a virtualization-isolated container, which the scenario requires."
+   "Incorrect: LSA protection runs LSASS as a protected process so that nonprotected processes cannot read its memory or inject code. It does not use virtualization-based security to isolate the secrets, which the scenario requires."
   ],
-  "explanation": "Credential Guard uses virtualization-based security to keep NTLM hashes, Kerberos TGTs, and stored domain credentials in an isolated LSA process, which blocks pass-the-hash and pass-the-ticket attacks.",
+  "explanation": "Credential Guard uses virtualization-based security to keep NTLM hashes, Kerberos TGTs, and stored domain credentials in an isolated LSA process, which blocks pass-the-hash and pass-the-ticket attacks. LSA protection is a complementary defense and can be enabled together with it.",
   "ref": "https://learn.microsoft.com/windows/security/identity-protection/credential-guard/"
  },
  {

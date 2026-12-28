@@ -321,7 +321,7 @@
    "Incorrect: a System Insights remediation action runs a local PowerShell script for a capacity forecast. It is not part of Azure Monitor email alerting.",
    "Incorrect: exporting a log creates a static copy of past events. It is useful for offline analysis or support cases and does not configure any alert."
   ],
-  "explanation": "Azure features in Windows Admin Center require a registered gateway. The Azure Monitor tool then prepares the workspace and agent, and alert rules with notifications are created in the Azure portal.",
+  "explanation": "Azure features in Windows Admin Center require a registered gateway. The Azure Monitor tool then prepares the workspace and agent, and alert rules with notifications are created in the Azure portal. Older pages name the Microsoft Monitoring Agent for this setup; that agent is retired and Azure Monitor Agent replaces it.",
   "ref": "https://learn.microsoft.com/windows-server/manage/windows-admin-center/azure/azure-monitor"
  },
  {
@@ -329,23 +329,23 @@
   "obj": "7.1.3",
   "difficulty": "hard",
   "type": "yesno",
-  "stem": "A. Datum Corporation uses Windows Admin Center to set up the default Azure Monitor alerts for a Storage Spaces Direct cluster.\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  "stem": "A. Datum Corporation manages on-premises servers by using Windows Admin Center. You plan to send email alerts for these servers by using Azure Monitor. An administrator follows older documentation that installs the Microsoft Monitoring Agent (MMA).\n\nFor each of the following statements, select Yes if the statement is true. Otherwise, select No.",
   "choices": [
-   "The default alerts apply to all servers in the Log Analytics workspace.",
-   "The default processor alert has a condition of more than 85 percent utilization for 10 minutes.",
-   "The default memory alert fires when available memory falls below 10 percent of installed RAM."
+   "The Azure Monitor tool in Windows Admin Center requires you to register with Azure and sign in.",
+   "The email alerts for the servers can be created from the Azure portal.",
+   "The Microsoft Monitoring Agent is the supported agent to choose for new monitoring deployments."
   ],
   "answer": [
    0,
    1
   ],
   "rationale": [
-   "Yes: the default alerts configured in Windows Admin Center apply to all servers in the Log Analytics workspace, so plan the workspace scope before you opt in.",
-   "Yes: the documented default condition for the CPU utilization alert is over 85 percent for 10 minutes, the same percentage that the disk capacity alert uses.",
-   "No: the default memory utilization condition is an absolute value, available memory below 100 MB for 10 minutes, and not a percentage of installed RAM."
+   "Yes: you onboard a server from the Azure Monitor tool by first registering with Azure and signing in, and then running Setup to connect a Log Analytics workspace.",
+   "Yes: after onboarding, the Azure Monitor tool links to the Azure portal, where you create alert rules and choose who is notified by email.",
+   "No: the Microsoft Monitoring Agent, also called the Log Analytics agent, was retired on August 31, 2024. Azure Monitor Agent with data collection rules replaces it."
   ],
-  "explanation": "Windows Admin Center can create a set of default log-based alerts, each with a fixed default condition, and they apply to the servers that report to the Log Analytics workspace.",
-  "ref": "https://learn.microsoft.com/windows-server/storage/storage-spaces/configure-azure-monitor"
+  "explanation": "Windows Admin Center onboards a server to Azure Monitor, and alert rules are managed in the Azure portal. Some Learn pages for this tool still name the Microsoft Monitoring Agent, which is retired and replaced by Azure Monitor Agent.",
+  "ref": "https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-migration"
  },
  {
   "id": "7.1.4-01",

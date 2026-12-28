@@ -666,7 +666,7 @@
   "type": "single",
   "stem": "Contoso, Ltd. deploys a read-only domain controller with the default password replication policy. You need users from the branch office to be cached on the RODC, and you want to manage this through group membership.\n\nCaching on every RODC in the domain is acceptable.\n\nWhich group should you add the users to?",
   "explanation": "The built-in allowed group is part of the default Allowed list of every RODC and starts empty, so membership is what enables caching.",
-  "ref": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc730883(v=ws.10)",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups",
   "choices": [
    "Enterprise Read-only Domain Controllers",
    "Allowed RODC Password Replication Group",
@@ -690,7 +690,7 @@
   "type": "single",
   "stem": "Litware, Inc. has a read-only domain controller at a branch office. You need to know which accounts currently have passwords stored on the RODC.\n\nWhich list should you review?",
   "explanation": "The RODC keeps separate lists: who authenticated through it, whose passwords are stored on it, and the policy lists that allow or deny caching.",
-  "ref": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc754646(v=ws.10)",
+  "ref": "https://learn.microsoft.com/powershell/module/activedirectory/get-addomaincontrollerpasswordreplicationpolicyusage?view=windowsserver2025-ps",
   "choices": [
    "Accounts on the Allow list of the Password Replication Policy",
    "Accounts on the Deny list of the Password Replication Policy",
@@ -714,7 +714,7 @@
   "type": "single",
   "stem": "Fabrikam, Inc. adds a user named User1 to the Allowed RODC Password Replication Group. User1 is also a member of Domain Admins. The password replication policy of the RODC has default settings.\n\nWhich result should you expect when User1 signs in at the branch?",
   "explanation": "The Denied list takes precedence over the Allowed list. Domain Admins is in the Denied group by default, so administrator passwords stay off RODCs.",
-  "ref": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc730883(v=ws.10)",
+  "ref": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups",
   "choices": [
    "The sign-in is verified by a writable domain controller, and the password is then cached",
    "The sign-in is verified locally by the RODC, and the password remains cached",
